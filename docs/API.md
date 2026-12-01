@@ -1,6 +1,6 @@
 # API contract v1
 
-Base URL: same origin (https://split-the-bill.a215445.workers.dev). Bodies are JSON.
+Base URL: same origin (https://splitlah.a215445.workers.dev). Bodies are JSON.
 Money is always integer cents. Times are ISO 8601 strings.
 Error response: HTTP status + {"error": "<message a user can read>", "code": "<CODE>"}.
 Auth: create, demo and join return a token. Send it as "Authorization: Bearer <token>".

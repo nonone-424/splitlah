@@ -1,12 +1,12 @@
-# Team plan (1–8 Dec 2026)
+# SplitLah team plan (1–8 Dec 2026)
 
 **This is the one file we both keep up to date.** Open it on GitHub:
-https://github.com/nonone-424/split-the-bill/blob/main/docs/PLAN.md
+https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 Either of us may edit it directly on `main` (pencil icon on GitHub → Commit changes).
 Tick a box `[x]` when a task is done and live. Write blockers in section 4.
 
 Owners: **nonone-424** = backend + deploy (branch `be`) · **TOTO-LIN** = frontend (branch `fe`).
-Live URL: https://split-the-bill.a215445.workers.dev · Submit: evening of 7 Dec (deadline 8 Dec 12:00).
+Live URL: https://splitlah.a215445.workers.dev · Submit: evening of 7 Dec (deadline 8 Dec 12:00).
 ILMUcode writes the product code. If any code is written with another tool or by hand,
 add a row to docs/TOOLS-LOG.md.
 
@@ -55,7 +55,7 @@ write a specific ILMUcode prompt (files + goal)
 ## 2. nonone-424 plan (backend)
 
 ### Foundation
-- [x] Private repo nonone-424/split-the-bill, cloned, `git push` works
+- [x] Private repo nonone-424/splitlah, cloned, `git push` works
 - [x] wrangler logged in, can deploy to account A215445
 - [ ] Toto invited as GitHub `a215445-coder` (write). Waiting for him to accept
 - [x] Spec pack + this plan pushed to `main`

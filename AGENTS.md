@@ -1,4 +1,4 @@
-# Table Split - rules for AI coding agents
+# SplitLah - rules for AI coding agents
 
 Read this file, docs/API.md and docs/SPLIT-RULES.md before every task.
 
@@ -18,7 +18,7 @@ Judges must be able to try it alone: the home page has a "Try a demo table" butt
   endpoint, field name or error code without updating docs/API.md in the same commit.
 
 ## Tech
-- Backend: Cloudflare Worker in TypeScript (worker/src), Worker name "split-the-bill".
+- Backend: Cloudflare Worker in TypeScript (worker/src), Worker name "splitlah".
   Rooms live in a Durable Object (class Room, binding ROOMS). Static files come from web/out
   (binding ASSETS). Tests: vitest in worker/test.
 - Frontend: Next.js with TypeScript and static export (output: 'export'). Mobile-first, 375px.
