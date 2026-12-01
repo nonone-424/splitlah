@@ -57,7 +57,7 @@ write a specific ILMUcode prompt (files + goal)
 ### Foundation
 - [x] Private repo nonone-424/split-the-bill, cloned, `git push` works
 - [x] wrangler logged in, can deploy to account A215445
-- [x] TOTO-LIN added as collaborator
+- [ ] Toto invited as GitHub `a215445-coder` (write). Waiting for him to accept
 - [x] Spec pack + this plan pushed to `main`
 - [ ] ILMUcode signed in
 - [ ] ILMU API key from console.ilmu.ai → `npx wrangler secret put ILMU_API_KEY` (type it yourself; never in chat, code or a commit)
@@ -81,7 +81,7 @@ write a specific ILMUcode prompt (files + goal)
 ## 3. TOTO-LIN plan (frontend)
 
 ### Foundation
-- [ ] Accept the GitHub invite
+- [ ] Accept the GitHub invite (sent to `a215445-coder`; if you want to use `TOTO-LIN` instead, tell nonone-424)
 - [ ] ILMUcode signed in; Node.js installed
 - [ ] Clone the repo; create branch `fe` from `main`
 - [ ] Export every Figma page as PNG into `docs/design/` (one file per screen, clear names)
