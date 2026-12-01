@@ -5,6 +5,10 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 Either of us may edit it directly on `main` (pencil icon on GitHub → Commit changes).
 Tick a box `[x]` when a task is done and live. Write blockers in section 4.
 
+**How to do each task (steps, exact ILMUcode prompts, diagrams):**
+https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 ILMUcode 指令手册".
+This file says *what is done*; the guide says *how to do it*.
+
 Owners: **nonone-424** = backend + deploy (branch `be`) · **TOTO-LIN** = frontend (branch `fe`).
 Live URL: https://splitlah.a215445.workers.dev · Submit: evening of 7 Dec (deadline 8 Dec 12:00).
 ILMUcode writes the product code. If any code is written with another tool or by hand,
@@ -65,6 +69,7 @@ write a specific ILMUcode prompt (files + goal)
 ### Tasks
 - [ ] **B0 (1 Dec)** Worker skeleton (`worker/src/index.ts`, `wrangler.toml`, root `package.json`, `.gitignore`), branch `be`, deployed.
       Done when: `/api/health` on the live URL returns `{"ok":true}`.
+- [ ] **B0.5 (2 Dec, first thing)** `shared/types.ts` from docs/API.md, merged to `main` at once so the frontend can import it.
 - [ ] **B1 (2 Dec)** `worker/src/split.ts` + vitest tests in `worker/test`.
       Done when: the reference example (A=1334, B=2030, total 3364) and all extra tests in SPLIT-RULES.md pass.
 - [ ] **B2 (2 Dec)** Endpoint 1 `POST /api/receipt` with ilmu-glm-5.3-flash. Errors as API.md; the key never appears in any message.
@@ -89,7 +94,8 @@ write a specific ILMUcode prompt (files + goal)
 
 ### Tasks
 - [ ] **F0a (1 Dec)** Read AGENTS.md and docs/API.md from the frontend side. Open a GitHub Issue for each change needed (`CHANGE <n> | what | why`), or write "no changes" in section 4.
-- [ ] **F0 (2 Dec)** Next.js static-export skeleton in `web/` + `web/lib/api.ts` with mock mode.
+- [ ] **F0b (2 Dec, morning)** With ilmu-glm-5.3-flash, turn docs/design/*.png into docs/design/SPEC.md; check values in Figma Dev Mode.
+- [ ] **F0 (2 Dec)** Next.js static-export skeleton in `web/` + `web/lib/api.ts` with mock mode. **Merge to `main` by 2 Dec evening** (B3 builds web/out).
 - [ ] **F1 (2 Dec)** Home page, photo compression (< 4 MB before upload), receipt check page with "Read by AI - please check" label.
 - [ ] **F2 (3 Dec)** Payer page, invite link / QR, claim page; switch these endpoints to the live API.
 - [ ] **F3 (4 Dec)** Settlement breakdown, history, "Try a demo table" on the home page.
