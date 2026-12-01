@@ -40,6 +40,7 @@ export type Payer = {
   memberId: string;
   name: string;
   payNote: string;
+  qrImage: string | null;
 };
 
 // Endpoints 2, 3, 4, 5, 6, 7, 8, 9 — the room as returned in responses.
@@ -72,6 +73,7 @@ export type ErrorCode =
   | "BAD_REQUEST"
   | "BAD_TOKEN"
   | "ROOM_NOT_FOUND"
+  | "NOT_FOUND"
   | "BAD_IMAGE"
   | "IMAGE_TOO_LARGE"
   | "NO_ITEMS"
@@ -103,6 +105,7 @@ export type CreateRoomRequest = {
   title: string;
   payerName: string;
   payNote?: string;
+  qrImage?: string;
   items: Array<{ name: string; cents: number }>;
   serviceCents: number;
   sstCents: number;
