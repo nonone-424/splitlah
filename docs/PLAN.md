@@ -5,9 +5,13 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 Either of us may edit it directly on `main` (pencil icon on GitHub → Commit changes).
 Tick a box `[x]` when a task is done and live. Write blockers in section 4.
 
-**How to do each task (steps, exact ILMUcode prompts, diagrams):**
-https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 ILMUcode 指令手册".
-This file says *what is done*; the guide says *how to do it*.
+**How to do each task (steps, exact ILMUcode prompts, diagrams), three docs:**
+- Who does what, day plan, handoffs, where each command runs: https://claude.ai/artifact/4kpYuyRXdSwzZqco5mV776 — "SplitLah 任务分工总表"
+- Backend steps B0–B5 (nonone-424): https://claude.ai/artifact/3JLHjtAZLhay62xmniGjhD — "nonone-424 后端操作手册"
+- Frontend steps F0a–F4 (Toto): https://claude.ai/artifact/C1iJhuuZWTbqy5w5JwvpRF — "Toto 前端操作手册"
+
+This file says *what is done*; the guides say *how to do it*.
+(The old single guide SeMqVZ2brHBQdD1tDuiiCT is replaced.)
 
 Owners: **nonone-424** = backend + deploy (branch `be`) · **TOTO-LIN** = frontend (branch `fe`).
 Live URL: https://splitlah.a215445.workers.dev · Submit: evening of 7 Dec (deadline 8 Dec 12:00).
