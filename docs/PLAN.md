@@ -1,119 +1,124 @@
-# SplitLah team plan (1–8 Dec 2026)
+# SplitLah 团队计划(12月1日–8日 2026)
 
-**This is the one file we both keep up to date.** Open it on GitHub:
+**这是我们俩共同维护的唯一文件。** 在 GitHub 上打开:
 https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
-Either of us may edit it directly on `main` (pencil icon on GitHub → Commit changes).
-Tick a box `[x]` when a task is done and live. Write blockers in section 4.
+两人中的任何一人都可以直接在 `main` 上编辑(GitHub 上的铅笔图标 → Commit changes)。
+任务完成并上线后把方框勾成 `[x]`,遇到阻碍写在第 4 节。
 
-**How to do each task (steps, exact ILMUcode prompts, diagrams):**
-https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 ILMUcode 指令手册".
-This file says *what is done*; the guide says *how to do it*.
+**每个任务怎么做(步骤、准确的 ILMUcode 提示语、示意图):**
+https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 ILMUcode 指令手册"。
+本文件记录*做完了什么*;手册讲*怎么做*。
 
-Owners: **nonone-424** = backend + deploy (branch `be`) · **TOTO-LIN** = frontend (branch `fe`).
-Live URL: https://splitlah.a215445.workers.dev · Submit: evening of 7 Dec (deadline 8 Dec 12:00).
-ILMUcode writes the product code. If any code is written with another tool or by hand,
-add a row to docs/TOOLS-LOG.md.
+负责人:**nonone-424** = 后端 + 部署(分支 `be`)· **TOTO-LIN** = 前端(分支 `fe`)。
+线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 12:00)。
+产品代码由 ILMUcode 编写。如果任何代码是用其他工具或手写的,
+请在 docs/TOOLS-LOG.md 里加一行记录。
 
 ---
 
-## 1. Overall workflow
+## 1. 整体流程
 
-### Daily table
+### 每日安排表
 
-| Day | nonone-424 (backend) | TOTO-LIN (frontend) | Together |
+| 日期 | nonone-424(后端) | TOTO-LIN(前端) | 一起 |
 | --- | --- | --- | --- |
-| 1 Dec night | Foundation, B0 | Foundation, F0a | — |
-| 2 Dec | B1, B2 | F0, F1 | — |
-| 3 Dec | B3, merge + deploy | F2 (switch to live API) | Evening: try a room on two phones |
-| 4 Dec | B4, merge + deploy | F3 | **Evening: everything live** |
-| 5 Dec | B5 | F4 | Test together; **real dinner with friends** |
-| 6 Dec | Fix feedback; README | Fix feedback; screenshots | Film the video |
-| 7 Dec | Make repo public; final checks; **submit** | Edit the video | Check the submission |
-| 8 Dec AM | Buffer: confirm submission before 12:00 | — | — |
+| 12月1日晚 | 地基,B0 | 地基,F0a | — |
+| 12月2日 | B1、B2 | F0、F1 | — |
+| 12月3日 | B3,合并 + 部署 | F2(切换到线上 API) | 晚上:两部手机试用一个房间 |
+| 12月4日 | B4,合并 + 部署 | F3 | **晚上:全部上线** |
+| 12月5日 | B5 | F4 | 一起测试;**和朋友吃一顿真实的晚餐** |
+| 12月6日 | 修反馈;README | 修反馈;截图 | 拍视频 |
+| 12月7日 | 仓库转公开;最终检查;**提交** | 剪辑视频 | 检查提交内容 |
+| 12月8日上午 | 缓冲:12:00 前确认已提交 | — | — |
 
-### How we work at the same time
+### 两人如何同时工作
 
-1. **docs/API.md is the contract.** Both sides code against it from day 1, so nobody waits.
-2. **Frontend starts on a mock.** `web/lib/api.ts` has one function per endpoint. Mock mode returns
-   the exact shapes from API.md. `NEXT_PUBLIC_API_BASE` switches to the live Worker.
-   CORS allows http://localhost:3000, so `next dev` can call the live backend.
-3. **Backend ships endpoints in the order the frontend needs them** and deploys `main` after every
-   merge. Toto switches one endpoint at a time from mock to live.
-4. **Contract changes go through GitHub Issues, not chat.** Title: `CHANGE <endpoint no.> | what | why`.
-   nonone-424 edits docs/API.md in a PR and closes the issue. Neither AI edits the other person's files.
-5. **Merging:** open a PR from `be` or `fe` to `main`. nonone-424 merges and deploys.
-   Each morning: `git pull origin main` into your own branch.
-6. **One deploy = frontend + backend.** From B3 on: `npm --prefix web run build`, then
-   `npx wrangler deploy` (nonone-424 only, from `main` only).
+1. **docs/API.md 是契约。** 双方从第一天起就按它编码,谁都不用等谁。
+2. **前端先用模拟数据。** `web/lib/api.ts` 里每个接口一个函数。模拟模式返回
+   API.md 里的精确数据结构。`NEXT_PUBLIC_API_BASE` 用来切换到线上的 Worker。
+   CORS 允许 http://localhost:3000,所以 `next dev` 可以直接调线上后端。
+3. **后端按前端需要的顺序交付接口**,每次合并后把 `main` 部署上去。
+   Toto 每次只把一个接口从模拟切到线上。
+4. **契约变更走 GitHub Issue,不走聊天。** 标题格式:`CHANGE <接口编号> | 改什么 | 为什么`。
+   nonone-424 在 PR 里改 docs/API.md 并关闭 Issue。双方的 AI 都不编辑对方的文件。
+5. **合并:** 从 `be` 或 `fe` 向 `main` 开 PR。nonone-424 合并并部署。
+   每天早上:把 `origin main` pull 进自己的分支。
+6. **一次部署 = 前端 + 后端。** 从 B3 开始:`npm --prefix web run build`,然后
+   `npx wrangler deploy`(仅限 nonone-424,且只能在 `main` 上)。
 
-### Flow of one task
+### 单个任务的流程
 
 ```
-write a specific ILMUcode prompt (files + goal)
-  -> ILMUcode codes on your branch -> read the diff -> commit + push
-  -> PR to main -> nonone-424 merges + deploys -> check on the live URL -> tick the box here
+写一条明确的 ILMUcode 提示语(文件 + 目标)
+  -> ILMUcode 在你的分支上写代码 -> 读 diff -> commit + push
+  -> 向 main 开 PR -> nonone-424 合并 + 部署 -> 在线上地址检查 -> 在这里勾掉方框
 ```
 
 ---
 
-## 2. nonone-424 plan (backend)
+## 2. nonone-424 计划(后端)
 
-### Foundation
-- [x] Private repo nonone-424/splitlah, cloned, `git push` works
-- [x] wrangler logged in, can deploy to account A215445
-- [ ] Toto invited as GitHub `a215445-coder` (write). Waiting for him to accept
-- [x] Spec pack + this plan pushed to `main`
-- [ ] ILMUcode signed in
-- [ ] ILMU API key from console.ilmu.ai → `npx wrangler secret put ILMU_API_KEY` (type it yourself; never in chat, code or a commit)
+### 地基
 
-### Tasks
-- [ ] **B0 (1 Dec)** Worker skeleton (`worker/src/index.ts`, `wrangler.toml`, root `package.json`, `.gitignore`), branch `be`, deployed.
-      Done when: `/api/health` on the live URL returns `{"ok":true}`.
-- [ ] **B0.5 (2 Dec, first thing)** `shared/types.ts` from docs/API.md, merged to `main` at once so the frontend can import it.
-- [ ] **B1 (2 Dec)** `worker/src/split.ts` + vitest tests in `worker/test`.
-      Done when: the reference example (A=1334, B=2030, total 3364) and all extra tests in SPLIT-RULES.md pass.
-- [ ] **B2 (2 Dec)** Endpoint 1 `POST /api/receipt` with ilmu-glm-5.3-flash. Errors as API.md; the key never appears in any message.
-      Done when: a real receipt photo returns items on the live URL.
-- [ ] **B3 (3 Dec)** Durable Object `Room`; endpoints 2, 4, 5, 6, 7, 10; serve `web/out` as assets.
-      Done when: create → join from a second phone → claim works on the live URL.
-- [ ] **B4 (4 Dec)** Endpoints 3 (demo), 8 (settle), 9 (paid).
-      Done when: "Try a demo table" works for one person alone, and settle totals match the receipt.
-- [ ] **B5 (5 Dec)** Security pass: no secrets in history, safe error messages, rate limit 10/min on endpoint 1, rooms expire after 7 days.
-- [ ] **Docs (6–7 Dec)** README (one-liner, problem, features, screenshots, live link, how to run, team, "Built with ILMUcode"), repo public, submission.
+- [x] 私有仓库 nonone-424/splitlah,已克隆,`git push` 可用
+- [x] wrangler 已登录,可部署到账号 A215445
+- [ ] Toto 已受邀为 GitHub `a215445-coder`(写权限)。等他接受
+- [x] 规格包 + 本计划已推送到 `main`
+- [ ] ILMUcode 已登录
+- [ ] 从 console.ilmu.ai 拿到 ILMU API key → `npx wrangler secret put ILMU_API_KEY`(自己手动输入;绝不放进聊天、代码或提交里)
 
----
+### 任务
 
-## 3. TOTO-LIN plan (frontend)
-
-### Foundation
-- [ ] Accept the GitHub invite (sent to `a215445-coder`; if you want to use `TOTO-LIN` instead, tell nonone-424)
-- [ ] ILMUcode signed in; Node.js installed
-- [ ] Clone the repo; create branch `fe` from `main`
-- [ ] Export every Figma page as PNG into `docs/design/` (one file per screen, clear names)
-- No Cloudflare login needed.
-
-### Tasks
-- [ ] **F0a (1 Dec)** Read AGENTS.md and docs/API.md from the frontend side. Open a GitHub Issue for each change needed (`CHANGE <n> | what | why`), or write "no changes" in section 4.
-- [ ] **F0b (2 Dec, morning)** With ilmu-glm-5.3-flash, turn docs/design/*.png into docs/design/SPEC.md; check values in Figma Dev Mode.
-- [ ] **F0 (2 Dec)** Next.js static-export skeleton in `web/` + `web/lib/api.ts` with mock mode. **Merge to `main` by 2 Dec evening** (B3 builds web/out).
-- [ ] **F1 (2 Dec)** Home page, photo compression (< 4 MB before upload), receipt check page with "Read by AI - please check" label.
-- [ ] **F2 (3 Dec)** Payer page, invite link / QR, claim page; switch these endpoints to the live API.
-- [ ] **F3 (4 Dec)** Settlement breakdown, history, "Try a demo table" on the home page.
-- [ ] **F4 (5 Dec)** Mobile polish at 375 px; match `docs/design/*.png` exactly.
-- [ ] **Docs (6 Dec)** Screenshots in `docs/screenshots/`, `docs/user-test.md` (friends' feedback, quotes), video edit.
+- [ ] **B0(12月1日)Worker 骨架**(`worker/src/index.ts`、`wrangler.toml`、根目录 `package.json`、`.gitignore`),分支 `be`,已部署。
+      完成标准:线上地址的 `/api/health` 返回 `{"ok":true}`。
+- [ ] **B0.5(12月2日,第一件事)** 依据 docs/API.md 写 `shared/types.ts`,立刻合到 `main`,让前端能 import。
+- [ ] **B1(12月2日)** `worker/src/split.ts` + worker/test 里的 vitest 测试。
+      完成标准:SPLIT-RULES.md 里的参考示例(A=1334、B=2030、合计 3364)和所有附加测试全部通过。
+- [ ] **B2(12月2日)** 接口 1 `POST /api/receipt`,用 ilmu-glm-5.3-flash。错误码按 API.md;密钥绝不出现在任何报错信息里。
+      完成标准:一张真实收据照片在线上地址能返回菜品。
+- [ ] **B3(12月3日)** Durable Object `Room`;接口 2、4、5、6、7、10;把 `web/out` 作为静态资源托管。
+      完成标准:线上地址上,创建房间 → 第二部手机加入 → 勾选菜品,全部可用。
+- [ ] **B4(12月4日)** 接口 3(demo)、8(settle)、9(paid)。
+      完成标准:"Try a demo table" 一个人也能跑通,结算金额和收据一致。
+- [ ] **B5(12月5日)** 安全检查:历史提交无密钥、报错信息安全、接口 1 限流 10次/分钟、房间 7 天后过期。
+- [ ] **文档(12月6日–7日)** README(一句话简介、问题、功能、截图、线上链接、运行方法、团队、"Built with ILMUcode"),仓库转公开,提交。
 
 ---
 
-## 4. Blockers and notes
+## 3. TOTO-LIN 计划(前端)
 
-| Date | Who | Blocker or note | Resolved? |
+### 地基
+
+- [ ] 接受 GitHub 邀请(发给了 `a215445-coder`;如果想改用 `TOTO-LIN` 这个账号,告诉 nonone-424)
+- [ ] ILMUcode 已登录;已装 Node.js
+- [ ] 克隆仓库;从 `main` 建分支 `fe`
+- [ ] 把每个 Figma 页面导出为 PNG 放进 `docs/design/`(每个屏幕一个文件,命名清晰)
+- 不需要登录 Cloudflare。
+
+### 任务
+
+- [ ] **F0a(12月1日)** 从前端视角读 AGENTS.md 和 docs/API.md。需要改动的地方每个开一个 GitHub Issue(标题 `CHANGE <编号> | 改什么 | 为什么`),或者在第 4 节写"无改动"。
+- [ ] **F0b(12月2日,上午)** 用 ilmu-glm-5.3-flash 把 docs/design/*.png 转成 docs/design/SPEC.md;在 Figma Dev Mode 里核对数值。
+- [ ] **F0(12月2日)** web/ 里的 Next.js 静态导出骨架 + 带模拟模式的 `web/lib/api.ts`。**12月2日晚前合到 `main`**(B3 要构建 web/out)。
+- [ ] **F1(12月2日)** 首页、照片压缩(上传前 < 4 MB)、收据核对页并带 "Read by AI - please check" 标注。
+- [ ] **F2(12月3日)** 付款人页面、邀请链接 / 二维码、勾选页面;这些接口切换到线上 API。
+- [ ] **F3(12月4日)** 结算明细、历史记录、首页的 "Try a demo table"。
+- [ ] **F4(12月5日)** 按 375 px 做移动端打磨;和 `docs/design/*.png` 完全一致。
+- [ ] **文档(12月6日)** 截图放 `docs/screenshots/`、写 `docs/user-test.md`(朋友的反馈、原话)、剪视频。
+
+---
+
+## 4. 阻碍与记录
+
+| 日期 | 谁 | 阻碍或记录 | 已解决? |
 | --- | --- | --- | --- |
-| 1 Dec | nonone-424 | Official #support answer: other AI tools are OK for parts of the code if logged in docs/TOOLS-LOG.md | — |
+| 12月1日 | nonone-424 | 官方 #support 回答:部分代码用其他 AI 工具也可以,但要记录在 docs/TOOLS-LOG.md | — |
 
 ---
 
-## 5. Definition of done (every task)
-- ILMUcode was given the exact files and goal, and told to commit and push.
-- The diff was read before merging.
-- Checked on the live URL (or with `wrangler dev` before merge).
-- No keys in code, commits, logs or error messages. Fake names and amounts in tests.
+## 5. 每个任务的完成标准
+
+- 给 ILMUcode 明确的文件和目标,并让它 commit + push。
+- 合并前先读 diff。
+- 在线上地址检查(或合并前用 `wrangler dev` 验证)。
+- 代码、提交、日志、报错信息里没有密钥。测试里用假名字和假金额。
