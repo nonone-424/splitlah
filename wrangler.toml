@@ -1,0 +1,4 @@
+name = "splitlah"
+main = "worker/src/index.ts"
+compatibility_date = "2026-11-20"
+account_id = "5ad0e9332052b31722953195f3854b19"
