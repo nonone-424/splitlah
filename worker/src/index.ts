@@ -1,9 +1,20 @@
+import { handleReceipt, type Env } from "./receipt";
+import { json, preflight } from "./http";
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (request.method === "OPTIONS") {
+      return preflight();
+    }
+
     if (request.method === "GET" && url.pathname === "/api/health") {
-      return Response.json({ ok: true });
+      return json({ ok: true });
+    }
+
+    if (url.pathname === "/api/receipt") {
+      return handleReceipt(request, env);
     }
 
     if (request.method === "GET" && url.pathname === "/") {
@@ -12,9 +23,6 @@ export default {
       });
     }
 
-    return Response.json(
-      { error: "Not found", code: "NOT_FOUND" },
-      { status: 404 },
-    );
+    return json({ error: "Not found", code: "NOT_FOUND" }, 404);
   },
 };
