@@ -5,9 +5,13 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 两人中的任何一人都可以直接在 `main` 上编辑(GitHub 上的铅笔图标 → Commit changes)。
 任务完成并上线后把方框勾成 `[x]`,遇到阻碍写在第 4 节。
 
-**每个任务怎么做(步骤、准确的 ILMUcode 提示语、示意图):**
-https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 ILMUcode 指令手册"。
+**每个任务怎么做(步骤、准确的 ILMUcode 提示语、示意图),共三份手册:**
+- 谁做什么、每日安排、交接、每条命令在哪里运行:https://claude.ai/artifact/4kpYuyRXdSwzZqco5mV776 — "SplitLah 任务分工总表"
+- 后端步骤 B0–B5(nonone-424):https://claude.ai/artifact/3JLHjtAZLhay62xmniGjhD — "nonone-424 后端操作手册"
+- 前端步骤 F0a–F4(Toto):https://claude.ai/artifact/C1iJhuuZWTbqy5w5JwvpRF — "Toto 前端操作手册"
+
 本文件记录*做完了什么*;手册讲*怎么做*。
+(旧的单份手册 SeMqVZ2brHBQdD1tDuiiCT 已被上面三份取代。)
 
 负责人:**nonone-424** = 后端 + 部署(分支 `be`)· **TOTO-LIN** = 前端(分支 `fe`)。
 线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 12:00)。
