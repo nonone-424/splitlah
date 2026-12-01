@@ -20,6 +20,15 @@ totalCents, and the payer's memberId (m1).
    settle the members' totalCents must add up to totalCents exactly, and none may be
    negative. If not, refuse with 500 SPLIT_MISMATCH (this must never happen).
 8. A member with no claims owes 0 in every field.
+9. Even-split room (items empty): every member's subtotalCents is 0. Service and
+   SST are split evenly by headcount (largest-remainder method). The rounding
+   line is still carried by the payer alone. The remaining amount
+   (totalCents - service - SST - rounding) is split evenly by headcount and
+   recorded in adjustCents. Headcount is all members, including the payer.
+   The preview is computed the same way. Rule 8 does not apply: even with no
+   claims, every member owes their even share. Example: total 1000 with 3
+   members gives 334, 333, 333. Example: total 3364 (service 290, SST 174) with
+   2 members gives each service 145, SST 87, adjustCents 1450, total 1682.
 
 ## Reference example (must be a unit test)
 Receipt: i1 Nasi Lemak 850, i2 Teh Tarik x2 600, i3 Roti Canai x3 450, i4 Mee Goreng 1000.

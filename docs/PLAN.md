@@ -66,16 +66,16 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 
 - [x] 私有仓库 nonone-424/splitlah,已克隆,`git push` 可用
 - [x] wrangler 已登录,可部署到账号 A215445
-- [ ] Toto 已受邀为 GitHub `a215445-coder`(写权限)。等他接受
+- [x] Toto 已受邀为 GitHub `a215445-coder`(写权限)。等他接受
 - [x] 规格包 + 本计划已推送到 `main`
 - [ ] ILMUcode 已登录
 - [ ] 从 console.ilmu.ai 拿到 ILMU API key → `npx wrangler secret put ILMU_API_KEY`(自己手动输入;绝不放进聊天、代码或提交里)
 
 ### 任务
 
-- [ ] **B0(12月1日)Worker 骨架**(`worker/src/index.ts`、`wrangler.toml`、根目录 `package.json`、`.gitignore`),分支 `be`,已部署。
+- [x] **B0(12月1日)Worker 骨架**(`worker/src/index.ts`、`wrangler.toml`、根目录 `package.json`、`.gitignore`),分支 `be`,已部署。
       完成标准:线上地址的 `/api/health` 返回 `{"ok":true}`。
-- [ ] **B0.5(12月2日,第一件事)** 依据 docs/API.md 写 `shared/types.ts`,立刻合到 `main`,让前端能 import。
+- [x] **B0.5(12月2日,第一件事)** 依据 docs/API.md 写 `shared/types.ts`,立刻合到 `main`,让前端能 import。
 - [ ] **B1(12月2日)** `worker/src/split.ts` + worker/test 里的 vitest 测试。
       完成标准:SPLIT-RULES.md 里的参考示例(A=1334、B=2030、合计 3364)和所有附加测试全部通过。
 - [ ] **B2(12月2日)** 接口 1 `POST /api/receipt`,用 ilmu-glm-5.3-flash。错误码按 API.md;密钥绝不出现在任何报错信息里。
@@ -101,7 +101,7 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 
 ### 任务
 
-- [ ] **F0a(12月1日)** 从前端视角读 AGENTS.md 和 docs/API.md。需要改动的地方每个开一个 GitHub Issue(标题 `CHANGE <编号> | 改什么 | 为什么`),或者在第 4 节写"无改动"。
+- [x] **F0a(12月1日)** 从前端视角读 AGENTS.md 和 docs/API.md。需要改动的地方每个开一个 GitHub Issue(标题 `CHANGE <编号> | 改什么 | 为什么`),或者在第 4 节写"无改动"。
 - [ ] **F0b(12月2日,上午)** 用 ilmu-glm-5.3-flash 把 docs/design/*.png 转成 docs/design/SPEC.md;在 Figma Dev Mode 里核对数值。
 - [ ] **F0(12月2日)** web/ 里的 Next.js 静态导出骨架 + 带模拟模式的 `web/lib/api.ts`。**12月2日晚前合到 `main`**(B3 要构建 web/out)。
 - [ ] **F1(12月2日)** 首页、照片压缩(上传前 < 4 MB)、收据核对页并带 "Read by AI - please check" 标注。

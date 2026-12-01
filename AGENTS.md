@@ -41,8 +41,11 @@ Judges must be able to try it alone: the home page has a "Try a demo table" butt
 - Anything read by AI is labelled in the UI: "Read by AI - please check".
 
 ## Git
-- Work on your own branch (be or fe). Commit only when asked, with a clear message.
-  Push only when asked.
+- Work on your own branch (be or fe).
+- Do not stop to ask. When a task is finished and its tests and type check (or build)
+  pass, commit it with a clear message and push to your own branch (origin be or
+  origin fe) straight away. Stage only the files the task changed (never git add -A or
+  git add .). Then show a short summary of what changed and the test result.
 - Never run interactive commands (vim, git rebase -i, git add -p). Never force-push.
 - main is what gets deployed. Changes reach main through a GitHub pull request.
 - Only deploy from main.
