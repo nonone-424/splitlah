@@ -66,6 +66,25 @@ export function stripCodeFences(text: string): string {
   return trimmed;
 }
 
+interface AnthropicResponse {
+  stop_reason?: string;
+  content?: Array<{ type: string; text?: string }>;
+}
+
+// A reply cut off at max_tokens cannot be trusted: treat it as a failure.
+export function isTruncated(response: AnthropicResponse): boolean {
+  return response.stop_reason === "max_tokens";
+}
+
+// Extract the JSON object from a reply that may have extra sentences around
+// it: take everything from the first "{" to the last "}".
+export function extractJson(text: string): string {
+  const first = text.indexOf("{");
+  const last = text.lastIndexOf("}");
+  if (first === -1 || last === -1 || last < first) return text;
+  return text.slice(first, last + 1);
+}
+
 interface ModelReceipt {
   items?: Array<{ name?: string; price?: string }>;
   service?: string;
@@ -80,9 +99,10 @@ function optionalCents(raw: string | undefined): number {
   return cents === null ? 0 : cents;
 }
 
-// Parse the model's JSON reply into the API response shape.
+// Parse the model's JSON reply into the API response shape. The model may add
+// a sentence or a code fence around the JSON; extract the object first.
 export function parseReceiptReply(replyText: string): ReceiptResult {
-  const parsed: ModelReceipt = JSON.parse(stripCodeFences(replyText));
+  const parsed: ModelReceipt = JSON.parse(extractJson(stripCodeFences(replyText)));
 
   const items: ReceiptResult["items"] = [];
   for (const entry of parsed.items ?? []) {
@@ -111,10 +131,6 @@ export function parseReceiptReply(replyText: string): ReceiptResult {
   };
 }
 
-interface AnthropicResponse {
-  content?: Array<{ type: string; text?: string }>;
-}
-
 async function callIlm(
   env: Env,
   mediaType: string,
@@ -124,12 +140,13 @@ async function callIlm(
     method: "POST",
     headers: {
       "x-api-key": env.ILMU_API_KEY!,
+      Authorization: `Bearer ${env.ILMU_API_KEY}`,
       "anthropic-version": "2023-06-01",
       "content-type": "application/json",
     },
     body: JSON.stringify({
       model: env.ILMU_MODEL,
-      max_tokens: 2048,
+      max_tokens: 8192,
       messages: [
         {
           role: "user",
@@ -146,11 +163,19 @@ async function callIlm(
     signal: AbortSignal.timeout(30_000),
   });
 
+  // Log the status only: never the key, never the provider's response body.
+  console.log("ilmu status", response.status);
+
   if (!response.ok) {
     throw new Error("ai_error");
   }
 
   const body = (await response.json()) as AnthropicResponse;
+  if (isTruncated(body)) {
+    throw new Error("ai_error");
+  }
+
+  // Only text blocks carry the reply; thinking blocks are skipped.
   const textBlock = body.content?.find((block) => block.type === "text");
   if (!textBlock || !textBlock.text) {
     throw new Error("ai_error");
@@ -181,9 +206,9 @@ export async function handleReceipt(request: Request, env: Env): Promise<Respons
     return error(400, "BAD_IMAGE", "Only jpeg, png or webp photos are accepted.");
   }
 
-  // Base64 length: 4 characters encode 3 bytes.
+  // API.md: the whole data URL string is at most 4 MB. Base64: 4 chars = 3 bytes.
   const decodedBytes = Math.floor((base64Data.length * 3) / 4);
-  if (decodedBytes > MAX_IMAGE_BYTES) {
+  if (image.length > MAX_IMAGE_BYTES || decodedBytes > MAX_IMAGE_BYTES) {
     return error(413, "IMAGE_TOO_LARGE", "Photo must be under 4 MB.");
   }
 
