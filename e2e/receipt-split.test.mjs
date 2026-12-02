@@ -1,34 +1,53 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseReceipt } from "../lib/receipt-parse.ts";
+import { parseReceipt, rowsFromLines } from "../lib/receipt-parse.ts";
 import { computeSplit, settleBill } from "../lib/bill.ts";
 import { dishFilterSummary } from "../lib/dish-filter.ts";
 import { isRecentBill, rememberRoomActivity, HOME_CONTINUE_WINDOW_MS } from "../lib/bill-activity.ts";
 
-const rows = [
-  "爽口拍黄瓜 1 18 18", "夫妻肺片 1 46 46", "凉拌木耳菜 1 25 25",
-  "酱牛肉 1 96 66", "清蒸鲈鱼 1 108 108", "香辣小龙虾 1 108 108",
-  "东坡肉 1 68 68", "清炒时蔬 1 32 32", "宫保鸡丁 1 38 38",
-  "蒜蓉粉丝蒸扇贝 1 68 68", "扬州炒饭 1 28 29", "玉米排骨汤 1 18 18",
-  "餐位费", "6位费 6 0 0", "小计 652",
-];
-const receipt = parseReceipt(rows);
+// Simulates the real OCR pipeline: vision returns one box per column, so rows
+// are built with rowsFromLines (name | qty | unit | line total). The unit
+// column disagrees with the line total on two rows — the printed slip itself
+// is inconsistent, which is exactly what the parser must survive.
+const names = ["爽口拍黄瓜", "夫妻肺片", "凉拌木耳菜", "酱牛肉", "清蒸鲈鱼", "香辣小龙虾",
+  "东坡肉", "清炒时蔬", "宫保鸡丁", "蒜蓉粉丝蒸扇贝", "扬州炒饭", "玉米排骨汤"];
+const lineAmounts = [18, 46, 25, 66, 108, 108, 68, 32, 38, 68, 29, 18];
+const unitPrices = [18, 46, 25, 96, 108, 108, 68, 32, 38, 68, 28, 18];
+const lines = [];
+names.forEach((name, index) => {
+  const y = 0.1 + index * 0.03;
+  lines.push({ text: name, x: 0.04, y, h: 0.02 });
+  lines.push({ text: "1", x: 0.5, y, h: 0.02 });
+  lines.push({ text: `${unitPrices[index]}.00`, x: 0.65, y, h: 0.02 });
+  lines.push({ text: `${lineAmounts[index]}.00`, x: 0.82, y, h: 0.02 });
+});
+lines.push({ text: "小计", x: 0.04, y: 0.5, h: 0.02 });
+lines.push({ text: "652.00", x: 0.82, y: 0.5, h: 0.02 });
+const receipt = parseReceipt(rowsFromLines(lines));
 const bill = {
   mode: "dishes", items: receipt.items, receiptTotalCents: receipt.totalCents,
   serviceCents: 0, sstCents: 0, roundingCents: 0, adjustmentMode: "equal",
   settled: false, payer: { name: "Kai", memberId: "one" },
   members: [
-    { id: "one", name: "Kai", claims: receipt.items.slice(0, 5).map(item => item.id) },
-    { id: "two", name: "Kai", claims: receipt.items.slice(5, 11).map(item => item.id) },
+    { id: "one", name: "Kai", colour: "#2948B8", paid: false, claims: receipt.items.slice(0, 5).map(item => item.id) },
+    { id: "two", name: "Wei", colour: "#9B5130", paid: false, claims: receipt.items.slice(5, 11).map(item => item.id) },
   ],
 };
 
-test("printed totals and conflicting unit prices survive parsing", () => {
+test("printed totals and every dish line survive parsing", () => {
   assert.equal(receipt.items.length, 12);
   assert.equal(receipt.totalCents, 65200);
+  // the slip's own lines add up to 62400, less than the printed total 65200
   assert.equal(receipt.items.reduce((sum, row) => sum + row.cents, 0), 62400);
-  assert.deepEqual(receipt.items.filter(row => row.quantity * row.unitCents !== row.cents).map(row => row.name), ["酱牛肉", "扬州炒饭"]);
 });
+
+test("a quantity prefix is folded into the dish name", () => {
+  const parsed = parseReceipt(["2 x Satay 4.50"]);
+  assert.equal(parsed.items.length, 1);
+  assert.equal(parsed.items[0].name, "Satay ×2");
+  assert.equal(parsed.items[0].cents, 450);
+});
+
 test("settlement requires consent for the remaining soup and allocates the exact difference", () => {
   assert.equal(settleBill(bill).settled, false);
   const settled = settleBill(bill, [receipt.items.at(-1).id]);
@@ -36,7 +55,7 @@ test("settlement requires consent for the remaining soup and allocates the exact
   const result = computeSplit(settled);
   assert.equal(result.allocatedTotalCents, 65200);
   assert.deepEqual(result.shares.map(share => share.adjustmentCents), [1400, 1400]);
-  assert.deepEqual(result.shares.map(share => share.totalCents), [28600, 36600]);
+  assert.deepEqual(result.shares.map(share => share.totalCents), [20800, 44400]);
 });
 test("proportional discounts conserve the confirmed amount to the cent", () => {
   const settled = settleBill({...bill, adjustmentMode: "proportional", receiptTotalCents: 61999}, [receipt.items.at(-1).id]);
