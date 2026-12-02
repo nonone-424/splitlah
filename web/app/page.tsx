@@ -98,26 +98,35 @@ function UploadIcon() {
 
 function ReceiptArt() {
   return (
-    <svg width="230" height="190" viewBox="0 0 230 190" fill="none" aria-hidden>
-      <ellipse cx="115" cy="160" rx="100" ry="18" fill="#F5E9B8" />
-      <g transform="rotate(-6 80 90)">
-        <path d="M40 30h90v120l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6V30z" fill="#fff" stroke="#2545E0" strokeWidth="3" />
-        <text x="85" y="58" textAnchor="middle" fill="#2545E0" fontSize="16" fontStyle="italic" fontWeight="bold">Kopitiam</text>
-        <text x="52" y="82" fontSize="9" fill="#1F2937">Nasi lemak</text>
-        <text x="122" y="82" fontSize="9" fill="#1F2937">RM 8.00</text>
-        <text x="52" y="96" fontSize="9" fill="#1F2937">Mee goreng</text>
-        <text x="122" y="96" fontSize="9" fill="#1F2937">RM 10.00</text>
-        <text x="52" y="110" fontSize="9" fill="#1F2937">Satay</text>
-        <text x="122" y="110" fontSize="9" fill="#1F2937">RM 4.00</text>
-        <text x="52" y="124" fontSize="9" fill="#1F2937">Iced tea</text>
-        <text x="122" y="124" fontSize="9" fill="#1F2937">RM 4.00</text>
-        <text x="52" y="140" fontSize="10" fontWeight="bold" fill="#1F2937">Total</text>
-        <text x="122" y="140" fontSize="10" fontWeight="bold" fill="#2545E0">RM 36.00</text>
+    <svg width="260" height="200" viewBox="0 0 260 200" fill="none" aria-hidden>
+      <ellipse cx="130" cy="172" rx="110" ry="16" fill="#F5E9B8" />
+      <g transform="rotate(-6 78 90)">
+        <path d="M30 28h92v124l-8-6-7 6-8-6-7 6-8-6-7 6-8-6-7 6-8-6-7 6-8-6-7 6V28z" fill="#fff" stroke="#2545E0" strokeWidth="3" />
+        <text x="76" y="56" textAnchor="middle" fill="#2545E0" fontSize="15" fontStyle="italic" fontWeight="bold" textDecoration="underline">Kopitiam</text>
+        <line x1="40" y1="64" x2="112" y2="64" stroke="#2545E0" strokeWidth="1" strokeDasharray="3 2" />
+        <text x="42" y="82" fontSize="9" fill="#1F2937">Nasi lemak</text>
+        <text x="114" y="82" fontSize="9" fill="#1F2937">RM 8.00</text>
+        <text x="42" y="96" fontSize="9" fill="#1F2937">Mee goreng</text>
+        <text x="114" y="96" fontSize="9" fill="#1F2937">RM 10.00</text>
+        <text x="42" y="110" fontSize="9" fill="#1F2937">Satay</text>
+        <text x="114" y="110" fontSize="9" fill="#1F2937">RM 4.00</text>
+        <text x="42" y="124" fontSize="9" fill="#1F2937">Iced tea</text>
+        <text x="114" y="124" fontSize="9" fill="#1F2937">RM 4.00</text>
+        <text x="42" y="141" fontSize="11" fontWeight="bold" fill="#1F2937">Total</text>
+        <text x="114" y="141" fontSize="11" fontWeight="bold" fill="#2545E0">RM 36.00</text>
       </g>
-      <circle cx="170" cy="90" r="26" fill="#fff" stroke="#2545E0" strokeWidth="3" />
-      <path d="M144 82h52" stroke="#2545E0" strokeWidth="3" />
-      <circle cx="170" cy="90" r="12" fill="#B56A3C" />
-      <path d="M198 64l6-8M204 72l8-4" stroke="#E8862E" strokeWidth="3" strokeLinecap="round" />
+      <g transform="translate(186 44)">
+        <ellipse cx="0" cy="88" rx="32" ry="9" fill="#B98A2E" opacity="0.5" />
+        <path d="M-25 14h50v32a25 25 0 0 1-50 0V14z" fill="#fff" stroke="#2545E0" strokeWidth="3" />
+        <ellipse cx="0" cy="14" rx="25" ry="7" fill="#B56A3C" stroke="#2545E0" strokeWidth="3" />
+        <path d="M25 22c13 0 15-10 9-16" stroke="#2545E0" strokeWidth="3" fill="none" />
+        <circle cx="7" cy="34" r="4" fill="#E8862E" />
+        <circle cx="-7" cy="40" r="3" fill="#E8862E" />
+      </g>
+      <g stroke="#E8862E" strokeWidth="3" strokeLinecap="round">
+        <path d="M238 48l8-10" />
+        <path d="M246 62l12-4" />
+      </g>
     </svg>
   );
 }
