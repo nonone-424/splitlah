@@ -67,6 +67,19 @@ export class Room implements DurableObject {
       return this.join(state, body);
     }
 
+    // POST /claim and /done — endpoints 6 and 7. Both need a Bearer token.
+    if (request.method === "POST" && (url.pathname === "/claim" || url.pathname === "/done")) {
+      const state = await this.requireState();
+      if (!state) return notFound();
+      const body = await request.json().catch(() => null);
+      const auth = this.authenticate(state, request);
+      if (!auth) return unauthorized();
+      if (url.pathname === "/claim") {
+        return this.claim(state, auth.memberId, body);
+      }
+      return this.setDone(state, auth.memberId, body);
+    }
+
     // GET /get?since=N — endpoint 4.
     if (request.method === "GET" && url.pathname === "/get") {
       const state = await this.requireState();
@@ -79,6 +92,71 @@ export class Room implements DurableObject {
     }
 
     return Response.json({ error: "Not found", code: "NOT_FOUND" }, { status: 404 });
+  }
+
+  // The Bearer token maps to a member; unknown tokens get 401 BAD_TOKEN.
+  private authenticate(state: RoomState, request: Request): { memberId: string } | undefined {
+    const header = request.headers.get("authorization") ?? "";
+    const match = header.match(/^Bearer ([0-9a-f]{32})$/i);
+    const token = match?.[1] ?? "";
+    const entry = state.tokens[token];
+    return entry ? { memberId: entry.memberId } : undefined;
+  }
+
+  private async claim(state: RoomState, memberId: string, body: unknown): Promise<Response> {
+    if (!body || typeof body !== "object") {
+      return badRequest("Send a JSON body.");
+    }
+    if (typeof (body as { claimed?: unknown }).claimed !== "boolean") {
+      return badRequest("claimed must be true or false.");
+    }
+    const claimed = (body as { claimed: boolean }).claimed;
+    const itemId =
+      typeof (body as { itemId?: unknown }).itemId === "string"
+        ? (body as { itemId: string }).itemId
+        : "";
+    if (!state.items.some((item) => item.id === itemId)) {
+      return badItem();
+    }
+    if (state.settled) {
+      return conflict("ROOM_SETTLED", "This room is already settled.");
+    }
+
+    const member = state.members.find((m) => m.id === memberId);
+    if (!member) return unauthorized();
+    if (claimed) {
+      if (!member.claims.includes(itemId)) {
+        member.claims.push(itemId);
+      }
+    } else {
+      member.claims = member.claims.filter((id) => id !== itemId);
+    }
+    // Claiming a dish means picking again: the member is no longer done.
+    member.done = false;
+    state.revision += 1;
+
+    const room = await this.commit(state);
+    return Response.json({ room }, { status: 200 });
+  }
+
+  private async setDone(state: RoomState, memberId: string, body: unknown): Promise<Response> {
+    if (!body || typeof body !== "object") {
+      return badRequest("Send a JSON body.");
+    }
+    if (typeof (body as { done?: unknown }).done !== "boolean") {
+      return badRequest("done must be true or false.");
+    }
+    if (state.settled) {
+      return conflict("ROOM_SETTLED", "This room is already settled.");
+    }
+
+    const member = state.members.find((m) => m.id === memberId);
+    if (!member) return unauthorized();
+    member.done = (body as { done: boolean }).done;
+    state.revision += 1;
+
+    const room = await this.commit(state);
+    return Response.json({ room }, { status: 200 });
   }
 
   // Rooms expire 7 days after creation: delete everything.
@@ -345,6 +423,20 @@ function badRequest(message: string): Response {
 
 function conflict(code: string, message: string): Response {
   return Response.json({ error: message, code }, { status: 409 });
+}
+
+function badItem(): Response {
+  return Response.json(
+    { error: "That dish is not on this receipt.", code: "BAD_ITEM" },
+    { status: 400 },
+  );
+}
+
+function unauthorized(): Response {
+  return Response.json(
+    { error: "Send a valid Bearer token.", code: "BAD_TOKEN" },
+    { status: 401 },
+  );
 }
 
 function notFound(): Response {

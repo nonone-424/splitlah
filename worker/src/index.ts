@@ -65,8 +65,10 @@ export default {
       );
     }
 
-    // Endpoints 4 and 5: /api/rooms/{code}[/join] — forward to the DO.
-    const roomMatch = url.pathname.match(/^\/api\/rooms\/([A-Za-z0-9]+)(\/join)?$/);
+    // Endpoints 4, 5, 6 and 7: /api/rooms/{code}[/join|/claim|/done].
+    const roomMatch = url.pathname.match(
+      /^\/api\/rooms\/([A-Za-z0-9]+)(\/(join|claim|done))?$/,
+    );
     if (roomMatch) {
       const code = roomMatch[1].toUpperCase();
       if (!CODE_PATTERN.test(code)) {
@@ -75,22 +77,30 @@ export default {
           404,
         );
       }
-      const isJoin = Boolean(roomMatch[2]);
-      if (isJoin && request.method !== "POST") {
-        return json({ error: "Use POST to join.", code: "BAD_REQUEST" }, 400);
+      const action = roomMatch[2] ? (roomMatch[3] as "join" | "claim" | "done") : null;
+      if (action && request.method !== "POST") {
+        return json({ error: `Use POST to ${action}.`, code: "BAD_REQUEST" }, 400);
       }
-      if (!isJoin && request.method !== "GET") {
+      if (!action && request.method !== "GET") {
         return json({ error: "Use GET to read a room.", code: "BAD_REQUEST" }, 400);
       }
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-      if (isJoin) {
+      if (action) {
         const body = await readJson(request);
         if (!body) {
           return json({ error: "Send a JSON body.", code: "BAD_REQUEST" }, 400);
         }
-        const response = await stub.fetch("https://room/join", {
+        const headers: Record<string, string> = {
+          "content-type": "application/json",
+        };
+        // claim and done need the caller's Bearer token in the DO too.
+        const authorization = request.headers.get("authorization");
+        if (authorization) {
+          headers.authorization = authorization;
+        }
+        const response = await stub.fetch(`https://room/${action}`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers,
           body: JSON.stringify(body),
         });
         return withCorsResponse(response);
