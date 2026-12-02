@@ -14,7 +14,7 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 (旧的单份手册 SeMqVZ2brHBQdD1tDuiiCT 已被上面三份取代。)
 
 负责人:**nonone-424** = 后端 + 部署(分支 `be`)· **TOTO-LIN** = 前端(分支 `fe`)。
-线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 12:00)。
+线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 11:59am，在 hackathon.ilmu.ai 提交：线上地址 + 最长 2 分钟的演示视频 + GitHub 链接和真实用户证明)。
 产品代码由 ILMUcode 编写。如果任何代码是用其他工具或手写的,
 请在 docs/TOOLS-LOG.md 里加一行记录。
 
@@ -33,7 +33,7 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 | 12月5日 | B5 | F4 | 一起测试;**和朋友吃一顿真实的晚餐** |
 | 12月6日 | 修反馈;README | 修反馈;截图 | 拍视频 |
 | 12月7日 | 仓库转公开;最终检查;**提交** | 剪辑视频 | 检查提交内容 |
-| 12月8日上午 | 缓冲:12:00 前确认已提交 | — | — |
+| 12月8日上午 | 缓冲:11:59 前确认已提交 | — | — |
 
 ### 两人如何同时工作
 
