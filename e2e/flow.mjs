@@ -118,7 +118,7 @@ const context = await browser.newContext({
 await context.addInitScript(() => { window.__skipSplash = true; });
 
 // Mock the room API: the dev server has no /api/routes, and the regression
-// suite must not depend on the live Netlify backend. The mock applies the same
+// suite must not depend on the live backend. The mock applies the same
 // naive mutations locally so publish → join → claim → settle → paid all work.
 const roomState = new Map();
 const hex = (n, ch) => ch.repeat(n);
