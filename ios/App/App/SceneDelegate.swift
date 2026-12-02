@@ -234,6 +234,7 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
 
         // white outer frame + brand-blue corner brackets
         let frame = UIView(frame: cutRect)
+        frameView = frame
         frame.backgroundColor = .clear
         frame.layer.cornerRadius = 28
         frame.layer.borderWidth = 1
@@ -295,17 +296,6 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         view.addSubview(cancel)
 
-        // laser sweep: continuous ping-pong (top <-> bottom) via CAAnimation
-        scanLine.frame.origin.y = 8
-        let sweep = CABasicAnimation(keyPath: "position.y")
-        sweep.fromValue = NSNumber(value: Float(8 + 1.5))
-        sweep.toValue = NSNumber(value: Float(side - 11 + 1.5))
-        sweep.duration = 1.6
-        sweep.autoreverses = true
-        sweep.repeatCount = .infinity
-        sweep.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        scanLine.layer.add(sweep, forKey: "sweep")
-
         DispatchQueue.global(qos: .userInitiated).async { [session] in
             session.startRunning()
         }
@@ -315,6 +305,18 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         super.viewDidLayoutSubviews()
         previewLayer.frame = view.bounds
     }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // laser sweep: ping-pong top <-> bottom, started once the view is on screen
+        let distance = (frameView?.frame.height ?? 300) - 16 - 6
+        scanLine.frame.origin.y = 8
+        UIView.animate(withDuration: 1.6, delay: 0, options: [.curveEaseInOut, .autoreverse, UIView.AnimationOptions(rawValue: UIView.AnimationOptions.repeat.rawValue).union(.autoreverse)], animations: {
+            self.scanLine.frame.origin.y = 8 + distance
+        })
+    }
+
+    private var frameView: UIView?
 
     @objc private func cancelTapped() { finish(value: nil, error: "cancelled") }
 
