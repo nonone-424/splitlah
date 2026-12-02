@@ -1,16 +1,16 @@
 // One switch per API function. false = return mock data without calling fetch.
-// Flip to true as the backend endpoints go live (B3, B4).
+// All endpoints are live since B3/B4: everything true (F3 requirement).
 export const LIVE = {
-  readReceipt: false,
-  createRoom: false,
-  createDemo: false,
-  getRoom: false,
-  joinRoom: false,
-  claimItem: false,
-  setDone: false,
-  settleRoom: false,
-  markPaid: false,
-  health: false,
+  readReceipt: true,
+  createRoom: true,
+  createDemo: true,
+  getRoom: true,
+  joinRoom: true,
+  claimItem: true,
+  setDone: true,
+  settleRoom: true,
+  markPaid: true,
+  health: true,
 } as const;
 
 export type LiveKey = keyof typeof LIVE;
