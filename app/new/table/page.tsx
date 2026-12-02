@@ -185,7 +185,7 @@ export default function TablePage() {
       </div>
       <dialog ref={dialog} className="settle-confirm" aria-labelledby="settle-title" aria-describedby="settle-message">
         <h2 id="settle-title">Settle this table?</h2>
-        <p id="settle-message">{confirmation.count > 0 && `${confirmation.count} unclaimed dishes will be split equally among everyone. `}{confirmation.unfinished > 0 && `${confirmation.unfinished} members are still picking.`}</p>
+        <p id="settle-message">{confirmation.count > 0 && `${confirmation.count} unclaimed ${confirmation.count === 1 ? "dish" : "dishes"} will be split equally among everyone. `}{confirmation.unfinished > 0 && `${confirmation.unfinished} ${confirmation.unfinished === 1 ? "member is" : "members are"} still picking.`}</p>
         <ul className="settlement-preview">{computeSplit(settleBill(bill,unclaimed)).shares.map(s=><li key={s.memberId}>{bill.members.find(m=>m.id===s.memberId)?.name} <strong>{rm(s.totalCents)}</strong></li>)}</ul>
         <Button onClick={() => settle(true)}>Confirm and settle</Button>
         <Button variant="secondary" onClick={() => dialog.current?.close()}>Cancel</Button>
