@@ -184,6 +184,7 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
     private let session = AVCaptureSession()
     private let previewLayer = AVCaptureVideoPreviewLayer()
     private var settled = false
+    private var scanLine = UIView()
     private var reticleTimer: Timer?
 
     init(call: CAPPluginCall) {
@@ -192,6 +193,8 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override var prefersStatusBarHidden: Bool { true }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -212,65 +215,98 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         previewLayer.frame = view.bounds
         view.layer.insertSublayer(previewLayer, at: 0)
 
-        // dark vignette around the reticle
+        let side: CGFloat = min(view.bounds.width, view.bounds.height) * 0.70
+        let cutRect = CGRect(x: (view.bounds.width - side) / 2,
+                             y: (view.bounds.height - side) / 2 - 30,
+                             width: side, height: side)
+
+        // dark vignette with a rounded square hole around the reticle
         let dim = UIView(frame: view.bounds)
         dim.backgroundColor = .clear
-        let side: CGFloat = min(view.bounds.width, view.bounds.height) * 0.66
-        let cutRect = CGRect(x: (view.bounds.width - side) / 2, y: view.bounds.height * 0.30,
-                             width: side, height: side)
         let shape = UIBezierPath(rect: view.bounds)
-        shape.append(UIBezierPath(roundedRect: cutRect, cornerRadius: 24))
+        shape.append(UIBezierPath(roundedRect: cutRect, cornerRadius: 28))
         let mask = CAShapeLayer()
         mask.path = shape.cgPath
         mask.fillRule = .evenOdd
         dim.layer.mask = mask
-        dim.layer.backgroundColor = UIColor(red: 0.07, green: 0.10, blue: 0.24, alpha: 0.55).cgColor
+        dim.layer.backgroundColor = UIColor(red: 0.07, green: 0.10, blue: 0.24, alpha: 0.62).cgColor
         view.addSubview(dim)
 
-        // corner reticle
-        let rect = cutRect
-        let corners = UIView(frame: rect)
-        corners.backgroundColor = .clear
-        let cornerLength: CGFloat = 28
-        let stroke = UIColor(red: 1, green: 0.96, blue: 0.9, alpha: 1)
+        // white outer frame + brand-blue corner brackets
+        let frame = UIView(frame: cutRect)
+        frame.backgroundColor = .clear
+        frame.layer.cornerRadius = 28
+        frame.layer.borderWidth = 1
+        frame.layer.borderColor = UIColor.white.withAlphaComponent(0.55).cgColor
+        view.addSubview(frame)
+
+        let cornerLength: CGFloat = 34
+        let brand = UIColor(red: 0.094, green: 0.263, blue: 0.871, alpha: 1)  // --blue #1843DE
         for (ox, oy, dx, dy) in [(0, 0, cornerLength, 0), (0, 0, 0, cornerLength),
                                  (side, 0, -cornerLength, 0), (side, 0, 0, cornerLength),
                                  (0, side, cornerLength, 0), (0, side, 0, -cornerLength),
                                  (side, side, -cornerLength, 0), (side, side, 0, -cornerLength)] {
-            let line = UIView(frame: CGRect(x: ox, y: oy, width: dx, height: dy))
             let absX = dx < 0 ? ox + dx : ox
             let absY = dy < 0 ? oy + dy : oy
-            line.frame = CGRect(x: absX, y: absY, width: abs(dx), height: abs(dy))
-            line.backgroundColor = stroke
-            corners.addSubview(line)
+            let line = UIView(frame: CGRect(x: absX, y: absY, width: abs(dx), height: abs(dy)))
+            line.backgroundColor = brand
+            line.layer.cornerRadius = 3
+            frame.addSubview(line)
         }
-        view.addSubview(corners)
+
+        // scanning laser line sweeping inside the reticle
+        scanLine = UIView(frame: CGRect(x: 10, y: 10, width: side - 20, height: 3))
+        scanLine.layer.cornerRadius = 1.5
+        scanLine.backgroundColor = brand.withAlphaComponent(0.9)
+        view.addSubview(scanLine)
+
+        // headline + hint
+        let title = UILabel()
+        title.text = "Scan invitation QR"
+        title.textColor = .white
+        title.font = .systemFont(ofSize: 20, weight: .bold)
+        title.textAlignment = .center
+        title.frame = CGRect(x: 24, y: cutRect.minY - 72, width: view.bounds.width - 48, height: 28)
+        view.addSubview(title)
 
         let hint = UILabel()
-        hint.text = "Point the camera at the invitation QR"
-        hint.textColor = UIColor(red: 1, green: 0.96, blue: 0.9, alpha: 0.92)
-        hint.font = .systemFont(ofSize: 15, weight: .medium)
+        hint.text = "Point the camera at the QR code on your friend's screen"
+        hint.textColor = UIColor(white: 1, alpha: 0.85)
+        hint.font = .systemFont(ofSize: 14)
+        hint.numberOfLines = 2
         hint.textAlignment = .center
-        hint.frame = CGRect(x: 24, y: rect.maxY + 28, width: view.bounds.width - 48, height: 24)
+        hint.frame = CGRect(x: 32, y: cutRect.maxY + 24, width: view.bounds.width - 64, height: 40)
         view.addSubview(hint)
+
+        // bottom brand line
+        let brandLine = UILabel()
+        brandLine.text = "AA · Split the bill."
+        brandLine.textColor = UIColor(white: 1, alpha: 0.55)
+        brandLine.font = .systemFont(ofSize: 13, weight: .medium)
+        brandLine.textAlignment = .center
+        brandLine.frame = CGRect(x: 24, y: view.bounds.height - 64, width: view.bounds.width - 48, height: 20)
+        view.addSubview(brandLine)
 
         let cancel = UIButton(type: .system)
         cancel.setTitle("Cancel", for: .normal)
-        cancel.setTitleColor(UIColor(red: 1, green: 0.96, blue: 0.9, alpha: 1), for: .normal)
+        cancel.setTitleColor(.white, for: .normal)
         cancel.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
-        cancel.frame = CGRect(x: 24, y: view.safeAreaInsets.top + 12, width: 80, height: 44)
+        cancel.frame = CGRect(x: 24, y: view.safeAreaInsets.top + 8, width: 90, height: 44)
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         view.addSubview(cancel)
 
-        // gentle reticle pulse so the screen feels alive
-        corners.alpha = 0.75
-        reticleTimer = Timer.scheduledTimer(withTimeInterval: 0.9, repeats: true) { _ in
-            UIView.animate(withDuration: 0.9, delay: 0, options: [.autoreverse, .curveEaseInOut], animations: {
-                corners.alpha = 1.0
-            }) { _ in
-                corners.alpha = 0.75
-            }
+        // laser sweep animation: top -> bottom -> top
+        let sweepDistance = side - 40
+        scanLine.frame.origin.y = cutRect.minY + 20
+        reticleTimer = Timer.scheduledTimer(withTimeInterval: 1.8, repeats: true) { _ in
+            UIView.animate(withDuration: 1.6, delay: 0, options: [.curveEaseInOut],
+                           animations: { self.scanLine.frame.origin.y = cutRect.maxY - 22 },
+                           completion: { _ in
+                UIView.animate(withDuration: 1.6, delay: 0, options: [.curveEaseInOut],
+                               animations: { self.scanLine.frame.origin.y = cutRect.minY + 20 })
+            })
         }
+        _ = sweepDistance
 
         DispatchQueue.global(qos: .userInitiated).async { [session] in
             session.startRunning()
