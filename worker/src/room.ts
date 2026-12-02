@@ -3,7 +3,14 @@
 // mapping to memberId + role, never serialized into any room JSON.
 
 import type { Item, Member, Payer, Room as RoomJson, Share } from "../../shared/types";
-import { computePreview, type SplitMember } from "./split";
+import { DEMO_SEED_MEMBERS } from "./demo";
+import {
+  computePreview,
+  computeSettlement,
+  SplitMismatchError,
+  type SplitInput,
+  type SplitMember,
+} from "./split";
 
 const ROOM_MAX_MEMBERS = 30;
 const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -43,8 +50,9 @@ export class Room implements DurableObject {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
-    // POST /create?code=X — endpoint 2: create the room in this object.
-    // The code comes from the router, which owns idFromName(code).
+    // POST /create?code=X[&seed=demo] — endpoint 2 (and 3): create the room in
+    // this object. The code comes from the router, which owns idFromName(code).
+    // seed=demo (endpoint 3) adds the judge-demo members on top of the body.
     if (request.method === "POST" && url.pathname === "/create") {
       const existing = await this.ctx.storage.get<RoomState>("state");
       if (existing) {
@@ -56,7 +64,8 @@ export class Room implements DurableObject {
       }
       const body = (await request.json().catch(() => null)) as CreateRoomBody | null;
       if (!body) return badRequest("Send a JSON body.");
-      return this.createRoom(code, body);
+      const seed = url.searchParams.get("seed") === "demo" ? DEMO_SEED_MEMBERS : [];
+      return this.createRoom(code, body, seed);
     }
 
     // POST /join — endpoint 5.
@@ -67,17 +76,30 @@ export class Room implements DurableObject {
       return this.join(state, body);
     }
 
-    // POST /claim and /done — endpoints 6 and 7. Both need a Bearer token.
-    if (request.method === "POST" && (url.pathname === "/claim" || url.pathname === "/done")) {
+    // POST /claim, /done, /settle and /paid — endpoints 6-9. All need a
+    // Bearer token except settle which checks the host role itself.
+    if (
+      request.method === "POST"
+      && (url.pathname === "/claim" || url.pathname === "/done"
+        || url.pathname === "/settle" || url.pathname === "/paid")
+    ) {
       const state = await this.requireState();
       if (!state) return notFound();
-      const body = await request.json().catch(() => null);
       const auth = this.authenticate(state, request);
       if (!auth) return unauthorized();
       if (url.pathname === "/claim") {
+        const body = await request.json().catch(() => null);
         return this.claim(state, auth.memberId, body);
       }
-      return this.setDone(state, auth.memberId, body);
+      if (url.pathname === "/done") {
+        const body = await request.json().catch(() => null);
+        return this.setDone(state, auth.memberId, body);
+      }
+      if (url.pathname === "/settle") {
+        return this.settle(state, auth);
+      }
+      const body = await request.json().catch(() => null);
+      return this.setPaid(state, auth.memberId, body);
     }
 
     // GET /get?since=N — endpoint 4.
@@ -95,12 +117,15 @@ export class Room implements DurableObject {
   }
 
   // The Bearer token maps to a member; unknown tokens get 401 BAD_TOKEN.
-  private authenticate(state: RoomState, request: Request): { memberId: string } | undefined {
+  private authenticate(
+    state: RoomState,
+    request: Request,
+  ): { memberId: string; role: "host" | "member" } | undefined {
     const header = request.headers.get("authorization") ?? "";
     const match = header.match(/^Bearer ([0-9a-f]{32})$/i);
     const token = match?.[1] ?? "";
     const entry = state.tokens[token];
-    return entry ? { memberId: entry.memberId } : undefined;
+    return entry ? { memberId: entry.memberId, role: entry.role } : undefined;
   }
 
   private async claim(state: RoomState, memberId: string, body: unknown): Promise<Response> {
@@ -159,6 +184,90 @@ export class Room implements DurableObject {
     return Response.json({ room }, { status: 200 });
   }
 
+  // Endpoint 8: settle — host only, every dish claimed (except even-split
+  // rooms), then freeze the final shares. A split that does not add up
+  // refuses with 500 SPLIT_MISMATCH and leaves the room unsettled.
+  private async settle(
+    state: RoomState,
+    auth: { memberId: string; role: "host" | "member" },
+  ): Promise<Response> {
+    if (auth.role !== "host") {
+      return Response.json(
+        { error: "Only the host can settle this room.", code: "NOT_HOST" },
+        { status: 403 },
+      );
+    }
+    if (state.settled) {
+      return conflict("ROOM_SETTLED", "This room is already settled.");
+    }
+
+    // Rule 7: every dish must be claimed. Even-split rooms have no dishes
+    // and may settle immediately.
+    const unclaimedItemIds = state.items
+      .filter((item) => !state.members.some((m) => m.claims.includes(item.id)))
+      .map((item) => item.id);
+    if (unclaimedItemIds.length > 0) {
+      return Response.json(
+        {
+          error: "Some dishes are still unclaimed.",
+          code: "UNCLAIMED_ITEMS",
+          itemIds: unclaimedItemIds,
+        },
+        { status: 409 },
+      );
+    }
+
+    let shares: Share[];
+    try {
+      shares = computeSettlement(this.splitInput(state));
+    } catch (error) {
+      if (error instanceof SplitMismatchError) {
+        return Response.json(
+          {
+            error: "The split does not add up to the bill total.",
+            code: "SPLIT_MISMATCH",
+          },
+          { status: 500 },
+        );
+      }
+      throw error;
+    }
+
+    state.settled = true;
+    state.settlement = { shares, settledAt: new Date().toISOString() };
+    state.revision += 1;
+
+    const room = await this.commit(state);
+    return Response.json({ room }, { status: 200 });
+  }
+
+  // Endpoint 9: a member (never the payer) marks themselves paid.
+  private async setPaid(state: RoomState, memberId: string, body: unknown): Promise<Response> {
+    if (!body || typeof body !== "object") {
+      return badRequest("Send a JSON body.");
+    }
+    if (typeof (body as { paid?: unknown }).paid !== "boolean") {
+      return badRequest("paid must be true or false.");
+    }
+    if (!state.settled) {
+      return conflict("NOT_SETTLED", "This room is not settled yet.");
+    }
+    if (memberId === state.payer.memberId) {
+      return Response.json(
+        { error: "The payer cannot mark themselves paid.", code: "PAYER_CANNOT_PAY" },
+        { status: 403 },
+      );
+    }
+
+    const member = state.members.find((m) => m.id === memberId);
+    if (!member) return unauthorized();
+    member.paid = (body as { paid: boolean }).paid;
+    state.revision += 1;
+
+    const room = await this.commit(state);
+    return Response.json({ room }, { status: 200 });
+  }
+
   // Rooms expire 7 days after creation: delete everything.
   async alarm(): Promise<void> {
     await this.ctx.storage.deleteAll();
@@ -169,7 +278,11 @@ export class Room implements DurableObject {
     return state && state.code ? state : undefined;
   }
 
-  private async createRoom(code: string, body: CreateRoomBody): Promise<Response> {
+  private async createRoom(
+    code: string,
+    body: CreateRoomBody,
+    seed: typeof DEMO_SEED_MEMBERS = [],
+  ): Promise<Response> {
     const problem = validateCreateRoom(body);
     if (problem) return problem;
 
@@ -195,6 +308,17 @@ export class Room implements DurableObject {
       role: "host",
     };
 
+    // Seeded demo members (endpoint 3) join after the payer, in order. They
+    // never own tokens: only the caller plays "You", the payer and host.
+    const seededMembers: StoredMember[] = seed.map((entry, index) => ({
+      id: `m${index + 2}`,
+      name: entry.name,
+      claims: entry.claims.filter((id) => items.some((item) => item.id === id)),
+      done: entry.done,
+      paid: false,
+      role: "member",
+    }));
+
     const createdAt = new Date().toISOString();
     const state: RoomState = {
       code,
@@ -212,7 +336,7 @@ export class Room implements DurableObject {
       sstCents: body.sstCents as number,
       roundingCents: body.roundingCents as number,
       totalCents: body.totalCents as number,
-      members: [payerMember],
+      members: [payerMember, ...seededMembers],
       settled: false,
       settlement: null,
       tokens: { [token]: { memberId: "m1", role: "host" } },
@@ -271,17 +395,9 @@ export class Room implements DurableObject {
     return this.toRoomJson(state);
   }
 
-  // The public room JSON: tokens are stripped, preview is computed live.
-  private toRoomJson(state: RoomState): RoomJson {
-    const members: Member[] = state.members.map((member) => ({
-      id: member.id,
-      name: member.name,
-      claims: member.claims,
-      done: member.done,
-      paid: member.paid,
-    }));
-
-    const preview = computePreview({
+  // The shared SplitInput for preview and settlement.
+  private splitInput(state: RoomState): SplitInput {
+    return {
       items: state.items,
       members: state.members.map((member): SplitMember => ({
         id: member.id,
@@ -295,7 +411,20 @@ export class Room implements DurableObject {
       roundingCents: state.roundingCents,
       totalCents: state.totalCents,
       payerId: state.payer.memberId,
-    });
+    };
+  }
+
+  // The public room JSON: tokens are stripped, preview is computed live.
+  private toRoomJson(state: RoomState): RoomJson {
+    const members: Member[] = state.members.map((member) => ({
+      id: member.id,
+      name: member.name,
+      claims: member.claims,
+      done: member.done,
+      paid: member.paid,
+    }));
+
+    const preview = computePreview(this.splitInput(state));
 
     const unclaimedItemIds = state.items
       .filter((item) => !state.members.some((m) => m.claims.includes(item.id)))
