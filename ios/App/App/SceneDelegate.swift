@@ -254,11 +254,11 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
             frame.addSubview(line)
         }
 
-        // scanning laser line sweeping inside the reticle
-        scanLine = UIView(frame: CGRect(x: 10, y: 10, width: side - 20, height: 3))
+        // scanning laser line sweeping the full height inside the reticle
+        scanLine = UIView(frame: CGRect(x: 8, y: 8, width: side - 16, height: 3))
         scanLine.layer.cornerRadius = 1.5
         scanLine.backgroundColor = brand.withAlphaComponent(0.9)
-        view.addSubview(scanLine)
+        frame.addSubview(scanLine)
 
         // headline + hint
         let title = UILabel()
@@ -295,18 +295,16 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         view.addSubview(cancel)
 
-        // laser sweep animation: top -> bottom -> top
-        let sweepDistance = side - 40
-        scanLine.frame.origin.y = cutRect.minY + 20
-        reticleTimer = Timer.scheduledTimer(withTimeInterval: 1.8, repeats: true) { _ in
-            UIView.animate(withDuration: 1.6, delay: 0, options: [.curveEaseInOut],
-                           animations: { self.scanLine.frame.origin.y = cutRect.maxY - 22 },
+        // laser sweep animation: reticle top -> bottom -> top
+        scanLine.frame.origin.y = 8
+        reticleTimer = Timer.scheduledTimer(withTimeInterval: 1.9, repeats: true) { _ in
+            UIView.animate(withDuration: 1.7, delay: 0, options: [.curveEaseInOut],
+                           animations: { self.scanLine.frame.origin.y = side - 11 },
                            completion: { _ in
-                UIView.animate(withDuration: 1.6, delay: 0, options: [.curveEaseInOut],
-                               animations: { self.scanLine.frame.origin.y = cutRect.minY + 20 })
+                UIView.animate(withDuration: 1.7, delay: 0, options: [.curveEaseInOut],
+                               animations: { self.scanLine.frame.origin.y = 8 })
             })
         }
-        _ = sweepDistance
 
         DispatchQueue.global(qos: .userInitiated).async { [session] in
             session.startRunning()
