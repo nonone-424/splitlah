@@ -295,16 +295,16 @@ class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsD
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         view.addSubview(cancel)
 
-        // laser sweep animation: reticle top -> bottom -> top
+        // laser sweep: continuous ping-pong (top <-> bottom) via CAAnimation
         scanLine.frame.origin.y = 8
-        reticleTimer = Timer.scheduledTimer(withTimeInterval: 1.9, repeats: true) { _ in
-            UIView.animate(withDuration: 1.7, delay: 0, options: [.curveEaseInOut],
-                           animations: { self.scanLine.frame.origin.y = side - 11 },
-                           completion: { _ in
-                UIView.animate(withDuration: 1.7, delay: 0, options: [.curveEaseInOut],
-                               animations: { self.scanLine.frame.origin.y = 8 })
-            })
-        }
+        let sweep = CABasicAnimation(keyPath: "position.y")
+        sweep.fromValue = NSNumber(value: Float(8 + 1.5))
+        sweep.toValue = NSNumber(value: Float(side - 11 + 1.5))
+        sweep.duration = 1.6
+        sweep.autoreverses = true
+        sweep.repeatCount = .infinity
+        sweep.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        scanLine.layer.add(sweep, forKey: "sweep")
 
         DispatchQueue.global(qos: .userInitiated).async { [session] in
             session.startRunning()
