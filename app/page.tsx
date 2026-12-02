@@ -15,7 +15,7 @@ import { isRecentBill } from "../lib/bill-activity";
 import { memberUrl, fileToDataUrl, SAMPLE_RECEIPT } from "../lib/practice-room";
 import { money } from "../lib/money";
 import { setPendingReceipt } from "../lib/pending-photo";
-import { canReadReceipts, readNativeQr } from "../lib/receipt-ocr";
+import { canReadReceipts, readNativeQr, scanNativeQr } from "../lib/receipt-ocr";
 import { shared, roomRequest, roomOrigin } from "../lib/shared-room";
 
 export default function HomePage() {
@@ -68,7 +68,22 @@ export default function HomePage() {
   }
   async function scanInvite() {
     setJoinError("");
-    try { const file=await nativePhoto("camera"); if(!file)return; const result=await readNativeQr(await fileToDataUrl(file)); join(result.value); } catch {setJoinError("Could not read the invitation QR. Try again or paste the link.");}
+    try {
+      // Live in-app scanner overlay (styled viewfinder, real-time detection).
+      const result = await scanNativeQr();
+      join(result.value);
+    } catch (error) {
+      if (/cancel/i.test(String(error))) return; // user closed the scanner
+      // fallback: take a photo with the system camera, then read the QR from it
+      try {
+        const file = await nativePhoto("camera");
+        if (!file) return;
+        const result = await readNativeQr(await fileToDataUrl(file));
+        join(result.value);
+      } catch {
+        setJoinError("Could not read the invitation QR. Try again or paste the link.");
+      }
+    }
   }
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import Vision
+import AVFoundation
 import CoreImage
 import WebKit
 import Photos
@@ -14,7 +15,8 @@ public class ReceiptOcrPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "recognize", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "readQr", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "readQr", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scanQr", returnType: CAPPluginReturnPromise)
     ]
 
     private func imageFromCall(_ call: CAPPluginCall) -> UIImage? {
@@ -43,6 +45,17 @@ public class ReceiptOcrPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let payload = request.results?.first?.payloadStringValue else { call.reject("No QR found"); return }
                 call.resolve(["value": payload])
             } catch { call.reject("Could not read QR", nil, error) }
+        }
+    }
+
+    /// Live in-app QR scanner: styled camera overlay instead of the system camera.
+    @objc func scanQr(_ call: CAPPluginCall) {
+        guard AVCaptureDevice.default(for: .video) != nil else {
+            call.reject("No camera on this device"); return
+        }
+        DispatchQueue.main.async {
+            let scanner = QRScannerViewController(call: call)
+            self.bridge?.viewController?.present(scanner, animated: true)
         }
     }
 
@@ -160,5 +173,137 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
+    }
+}
+
+/// Full-screen live QR scanner styled for the app: dark viewfinder, animated
+/// corner reticle, app-branded hint text. Resolves the plugin call with the
+/// first QR payload that looks like an invitation link.
+class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
+    private let call: CAPPluginCall
+    private let session = AVCaptureSession()
+    private let previewLayer = AVCaptureVideoPreviewLayer()
+    private var settled = false
+    private var reticleTimer: Timer?
+
+    init(call: CAPPluginCall) {
+        self.call = call
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 0.07, green: 0.10, blue: 0.24, alpha: 1)
+
+        let device = AVCaptureDevice.default(for: .video)
+        guard let device, let input = try? AVCaptureDeviceInput(device: device) else {
+            finish(value: nil, error: "Camera unavailable"); return
+        }
+        let output = AVCaptureMetadataOutput()
+        session.addInput(input)
+        session.addOutput(output)
+        output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
+        output.metadataObjectTypes = [.qr]
+
+        previewLayer.session = session
+        previewLayer.videoGravity = .resizeAspectFill
+        previewLayer.frame = view.bounds
+        view.layer.insertSublayer(previewLayer, at: 0)
+
+        // dark vignette around the reticle
+        let dim = UIView(frame: view.bounds)
+        dim.backgroundColor = .clear
+        let side: CGFloat = min(view.bounds.width, view.bounds.height) * 0.66
+        let cutRect = CGRect(x: (view.bounds.width - side) / 2, y: view.bounds.height * 0.30,
+                             width: side, height: side)
+        let shape = UIBezierPath(rect: view.bounds)
+        shape.append(UIBezierPath(roundedRect: cutRect, cornerRadius: 24))
+        let mask = CAShapeLayer()
+        mask.path = shape.cgPath
+        mask.fillRule = .evenOdd
+        dim.layer.mask = mask
+        dim.layer.backgroundColor = UIColor(red: 0.07, green: 0.10, blue: 0.24, alpha: 0.55).cgColor
+        view.addSubview(dim)
+
+        // corner reticle
+        let rect = cutRect
+        let corners = UIView(frame: rect)
+        corners.backgroundColor = .clear
+        let cornerLength: CGFloat = 28
+        let stroke = UIColor(red: 1, green: 0.96, blue: 0.9, alpha: 1)
+        for (ox, oy, dx, dy) in [(0, 0, cornerLength, 0), (0, 0, 0, cornerLength),
+                                 (side, 0, -cornerLength, 0), (side, 0, 0, cornerLength),
+                                 (0, side, cornerLength, 0), (0, side, 0, -cornerLength),
+                                 (side, side, -cornerLength, 0), (side, side, 0, -cornerLength)] {
+            let line = UIView(frame: CGRect(x: ox, y: oy, width: dx, height: dy))
+            let absX = dx < 0 ? ox + dx : ox
+            let absY = dy < 0 ? oy + dy : oy
+            line.frame = CGRect(x: absX, y: absY, width: abs(dx), height: abs(dy))
+            line.backgroundColor = stroke
+            corners.addSubview(line)
+        }
+        view.addSubview(corners)
+
+        let hint = UILabel()
+        hint.text = "Point the camera at the invitation QR"
+        hint.textColor = UIColor(red: 1, green: 0.96, blue: 0.9, alpha: 0.92)
+        hint.font = .systemFont(ofSize: 15, weight: .medium)
+        hint.textAlignment = .center
+        hint.frame = CGRect(x: 24, y: rect.maxY + 28, width: view.bounds.width - 48, height: 24)
+        view.addSubview(hint)
+
+        let cancel = UIButton(type: .system)
+        cancel.setTitle("Cancel", for: .normal)
+        cancel.setTitleColor(UIColor(red: 1, green: 0.96, blue: 0.9, alpha: 1), for: .normal)
+        cancel.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        cancel.frame = CGRect(x: 24, y: view.safeAreaInsets.top + 12, width: 80, height: 44)
+        cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
+        view.addSubview(cancel)
+
+        // gentle reticle pulse so the screen feels alive
+        corners.alpha = 0.75
+        reticleTimer = Timer.scheduledTimer(withTimeInterval: 0.9, repeats: true) { _ in
+            UIView.animate(withDuration: 0.9, delay: 0, options: [.autoreverse, .curveEaseInOut], animations: {
+                corners.alpha = 1.0
+            }) { _ in
+                corners.alpha = 0.75
+            }
+        }
+
+        DispatchQueue.global(qos: .userInitiated).async { [session] in
+            session.startRunning()
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        previewLayer.frame = view.bounds
+    }
+
+    @objc private func cancelTapped() { finish(value: nil, error: "cancelled") }
+
+    func metadataOutput(_ output: AVCaptureMetadataOutput,
+                        didOutput metadataObjects: [AVMetadataObject],
+                        from connection: AVCaptureConnection) {
+        guard !settled,
+              let code = metadataObjects.compactMap({ $0 as? AVMetadataMachineReadableCodeObject }).first,
+              code.type == .qr,
+              let payload = code.stringValue else { return }
+        settled = true
+        session.stopRunning()
+        finish(value: payload, error: nil)
+    }
+
+    private func finish(value: String?, error: String?) {
+        reticleTimer?.invalidate()
+        DispatchQueue.main.async {
+            self.dismiss(animated: true) {
+                if let value = value { self.call.resolve(["value": value]) }
+                else if error == "cancelled" { self.call.reject("cancelled") }
+                else { self.call.reject(error ?? "Scanner failed") }
+            }
+        }
     }
 }
