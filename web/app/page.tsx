@@ -1,27 +1,10 @@
 "use client";
 
-// Home page per docs/design/SPEC.md 01-home. F1: actions wired to mock API.
+// Home page per docs/design/SPEC.md 01-home. Actions wired to the live API.
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { createDemo, ApiError } from "../lib/api";
 
 export default function Home() {
   const router = useRouter();
-  const [demoLoading, setDemoLoading] = useState(false);
-  const [demoError, setDemoError] = useState("");
-
-  async function startDemo() {
-    setDemoLoading(true);
-    setDemoError("");
-    try {
-      const res = await createDemo();
-      router.push(`/room?code=${res.code}`);
-    } catch (e) {
-      setDemoError(e instanceof ApiError ? e.message : "Could not start the demo table");
-      setDemoLoading(false);
-    }
-  }
-
   return (
     <main className="px-6 py-6 max-w-[430px] w-full mx-auto flex flex-col min-h-screen">
       <header className="flex items-center justify-between pt-2">
@@ -60,10 +43,6 @@ export default function Home() {
         <a href="/join" className="text-link">
           Join a table
         </a>
-        <button onClick={startDemo} disabled={demoLoading} className="text-link pt-2 disabled:opacity-60">
-          {demoLoading ? "Starting demo…" : "Try a demo table"}
-        </button>
-        {demoError && <p className="text-red-600 text-[13px] text-center">{demoError}</p>}
       </div>
     </main>
   );
