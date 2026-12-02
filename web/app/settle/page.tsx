@@ -96,6 +96,14 @@ function SettleInner() {
   const settled = room.settlement?.shares ?? room.preview;
   const reported = room.members.filter((m) => m.paid && m.id !== room.payer.memberId).length;
   const owing = room.members.filter((m) => m.id !== room.payer.memberId).length;
+  const paidShares = room.settlement?.shares ?? room.preview;
+  const receivedCents = room.members
+    .filter((m) => m.paid || m.id === room.payer.memberId)
+    .reduce((sum, m) => {
+      const s = paidShares.find((sh) => sh.memberId === m.id);
+      return sum + (s?.totalCents ?? 0);
+    }, 0);
+  const awaitingCents = Math.max(0, room.totalCents - receivedCents);
 
   return (
     <main className="px-6 py-6 max-w-[430px] w-full mx-auto flex flex-col min-h-screen">
@@ -111,7 +119,7 @@ function SettleInner() {
       </div>
       <div className="mt-3 rounded-xl bg-tint text-center py-4">
         <p className="text-[13px] text-gray-500">Awaiting transfer updates</p>
-        <p className="text-[22px] font-bold text-primary">{formatRM(room.totalCents)}</p>
+        <p className="text-[22px] font-bold text-primary">{formatRM(awaitingCents)}</p>
         <p className="text-[13px] text-gray-500">{reported} of {owing} reported</p>
       </div>
 

@@ -132,7 +132,9 @@ export default function HistoryPage() {
                 {!e.room?.settled && e.room && <p className="text-primary text-[14px] mt-1">Continue bill ›</p>}
               </div>
               {e.room && (
-                <p className="text-[15px] font-semibold">›</p>
+                <p className="text-[15px] font-semibold whitespace-nowrap">
+                  {formatRM(e.room.totalCents)} <span className="text-gray-400">›</span>
+                </p>
               )}
             </div>
           </a>
