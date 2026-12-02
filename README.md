@@ -9,4 +9,3 @@ Split the bill with friends from one receipt photo. Built with ILMUcode.
 - Rooms live in a Cloudflare Durable Object (SQLite). The receipt reader runs in the
   Worker; the API key is a Worker secret and never reaches the client.
 - iOS shell: Capacitor project in `ios/` (loads the live URL).
-- Based on our earlier prototype (before 1 Dec).
