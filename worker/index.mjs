@@ -45,9 +45,19 @@ function firstJson(text) {
   }
 }
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+};
+
 function corsHeaders(request, url) {
   const origin = request.headers.get("origin");
-  const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", Vary: "Origin" };
+  const headers = {
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    Vary: "Origin",
+    ...SECURITY_HEADERS,
+  };
   if (origin && (origin === url.origin || origin === "capacitor://localhost")) {
     headers["Access-Control-Allow-Origin"] = origin;
     headers["Access-Control-Allow-Headers"] = "Content-Type";
@@ -206,11 +216,17 @@ export default {
     if (url.pathname === "/api/receipt") return receipt(request, url, env);
     if (url.pathname.startsWith("/api/rooms/")) return rooms(request, env, url);
     const asset = await env.ASSETS.fetch(request);
+    // Security headers on every response, cached assets included.
+    const headers = new Headers(asset.headers);
+    headers.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.ilmu.ai; frame-ancestors 'none'");
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Referrer-Policy", "no-referrer");
+    headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(), payment=()");
     const type = asset.headers.get("content-type") || "";
-    if (!type.includes("text/html")) return asset;
+    if (!type.includes("text/html")) return new Response(asset.body, { status: asset.status, headers });
     // The iPhone shell loads this URL, so never let a stale HTML document keep
     // pointing at old chunks.
-    const headers = new Headers(asset.headers);
     headers.set("Cache-Control", "no-cache, must-revalidate");
     return new Response(asset.body, { status: asset.status, headers });
   },
