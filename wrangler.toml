@@ -3,6 +3,15 @@ main = "worker/src/index.ts"
 compatibility_date = "2026-11-20"
 account_id = "5ad0e9332052b31722953195f3854b19"
 
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "Room" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
 [vars]
 ILMU_BASE_URL = "https://api.ilmu.ai/anthropic"
 ILMU_MODEL = "ilmu-glm-5.3-flash"
