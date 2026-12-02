@@ -323,7 +323,7 @@ function RoomInner() {
 
           {isHost && (
             <div className="mt-auto space-y-4 pb-2 pt-6">
-              <button className="btn-outline" onClick={openInvite}>Invite more friends</button>
+              <button className="btn-primary" onClick={openInvite}>Invite more friends</button>
               <button className="btn-primary" disabled={busy} onClick={() => setConfirming(true)}>
                 Settle bill
               </button>
