@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseReceiptReply, priceToCents, stripCodeFences } from "../src/receipt";
+import {
+  isTruncated,
+  parseReceiptReply,
+  priceToCents,
+  stripCodeFences,
+} from "../src/receipt";
 
 describe("priceToCents (string arithmetic, rule: integer sen)", () => {
   it.each([
@@ -98,5 +103,30 @@ describe("parseReceiptReply", () => {
 
   it("throws on JSON that cannot be read (caller maps to 502 AI_FAILED)", () => {
     expect(() => parseReceiptReply("not json at all")).toThrowError();
+  });
+
+  it("parses JSON with extra sentences around it", () => {
+    const reply = 'Sure! Here is the receipt:\n{"items":[{"name":"Nasi Lemak","price":"8.50"}],"total":"8.50"}\nHope that helps.';
+    const result = parseReceiptReply(reply);
+    expect(result.items).toEqual([{ name: "Nasi Lemak", cents: 850 }]);
+    expect(result.totalCents).toBe(850);
+  });
+
+  it("parses JSON inside a fence with extra text outside it", () => {
+    const reply = 'Here you go:\n```json\n{"items":[{"name":"Kuih","price":"1.20"}]}\n```\nAnything else?';
+    const result = parseReceiptReply(reply);
+    expect(result.items).toEqual([{ name: "Kuih", cents: 120 }]);
+  });
+});
+
+describe("isTruncated (stop_reason handling)", () => {
+  it("treats stop_reason max_tokens as truncated", () => {
+    expect(isTruncated({ stop_reason: "max_tokens" })).toBe(true);
+  });
+
+  it("treats end_turn, stop_sequence and missing as not truncated", () => {
+    expect(isTruncated({ stop_reason: "end_turn" })).toBe(false);
+    expect(isTruncated({ stop_reason: "stop_sequence" })).toBe(false);
+    expect(isTruncated({})).toBe(false);
   });
 });
