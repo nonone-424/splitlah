@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-cream text-gray-800 antialiased;
+}
+
+.btn-primary {
+  @apply w-full h-12 rounded-[10px] bg-primary text-white font-semibold text-[15px] flex items-center justify-center gap-2;
+}
+
+.btn-outline {
+  @apply w-full h-12 rounded-[10px] bg-white border-[1.5px] border-primary text-primary font-semibold text-[15px] flex items-center justify-center gap-2;
+}
+
+.text-link {
+  @apply text-primary font-semibold text-[15px] text-center block;
+}
+
+.field-label {
+  @apply text-[15px] font-semibold text-gray-800 mb-1.5 block;
+}
+
+.field-input {
+  @apply w-full h-11 bg-white border-[1.5px] border-gray-300 rounded-lg px-3 text-[15px] outline-none focus:border-primary;
+}
