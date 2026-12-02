@@ -1,4 +1,4 @@
-# Table Split (SplitLah)
+# AA (SplitLah)
 
 Split the bill with friends — from one receipt photo. Built with ILMUcode.
 
