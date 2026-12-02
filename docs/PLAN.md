@@ -5,12 +5,16 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 两人中的任何一人都可以直接在 `main` 上编辑(GitHub 上的铅笔图标 → Commit changes)。
 任务完成并上线后把方框勾成 `[x]`,遇到阻碍写在第 4 节。
 
-**每个任务怎么做(步骤、准确的 ILMUcode 提示语、示意图):**
-https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 ILMUcode 指令手册"。
+**每个任务怎么做(步骤、准确的 ILMUcode 提示语、示意图),共三份手册:**
+- 谁做什么、每日安排、交接、每条命令在哪里运行:https://claude.ai/artifact/4kpYuyRXdSwzZqco5mV776 — "SplitLah 任务分工总表"
+- 后端步骤 B0–B5(nonone-424):https://claude.ai/artifact/3JLHjtAZLhay62xmniGjhD — "nonone-424 后端操作手册"
+- 前端步骤 F0a–F4(Toto):https://claude.ai/artifact/C1iJhuuZWTbqy5w5JwvpRF — "Toto 前端操作手册"
+
 本文件记录*做完了什么*;手册讲*怎么做*。
+(旧的单份手册 SeMqVZ2brHBQdD1tDuiiCT 已被上面三份取代。)
 
 负责人:**nonone-424** = 后端 + 部署(分支 `be`)· **TOTO-LIN** = 前端(分支 `fe`)。
-线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 12:00)。
+线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 11:59am，在 hackathon.ilmu.ai 提交：线上地址 + 最长 2 分钟的演示视频 + GitHub 链接和真实用户证明)。
 产品代码由 ILMUcode 编写。如果任何代码是用其他工具或手写的,
 请在 docs/TOOLS-LOG.md 里加一行记录。
 
@@ -29,7 +33,7 @@ https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 
 | 12月5日 | B5 | F4 | 一起测试;**和朋友吃一顿真实的晚餐** |
 | 12月6日 | 修反馈;README | 修反馈;截图 | 拍视频 |
 | 12月7日 | 仓库转公开;最终检查;**提交** | 剪辑视频 | 检查提交内容 |
-| 12月8日上午 | 缓冲:12:00 前确认已提交 | — | — |
+| 12月8日上午 | 缓冲:11:59 前确认已提交 | — | — |
 
 ### 两人如何同时工作
 
@@ -62,19 +66,19 @@ https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 
 
 - [x] 私有仓库 nonone-424/splitlah,已克隆,`git push` 可用
 - [x] wrangler 已登录,可部署到账号 A215445
-- [ ] Toto 已受邀为 GitHub `a215445-coder`(写权限)。等他接受
+- [x] Toto 已受邀为 GitHub `a215445-coder`(写权限)。等他接受
 - [x] 规格包 + 本计划已推送到 `main`
 - [ ] ILMUcode 已登录
 - [ ] 从 console.ilmu.ai 拿到 ILMU API key → `npx wrangler secret put ILMU_API_KEY`(自己手动输入;绝不放进聊天、代码或提交里)
 
 ### 任务
 
-- [ ] **B0(12月1日)Worker 骨架**(`worker/src/index.ts`、`wrangler.toml`、根目录 `package.json`、`.gitignore`),分支 `be`,已部署。
+- [x] **B0(12月1日)Worker 骨架**(`worker/src/index.ts`、`wrangler.toml`、根目录 `package.json`、`.gitignore`),分支 `be`,已部署。
       完成标准:线上地址的 `/api/health` 返回 `{"ok":true}`。
-- [ ] **B0.5(12月2日,第一件事)** 依据 docs/API.md 写 `shared/types.ts`,立刻合到 `main`,让前端能 import。
-- [ ] **B1(12月2日)** `worker/src/split.ts` + worker/test 里的 vitest 测试。
+- [x] **B0.5(12月2日,第一件事)** 依据 docs/API.md 写 `shared/types.ts`,立刻合到 `main`,让前端能 import。
+- [x] **B1(12月2日)** `worker/src/split.ts` + worker/test 里的 vitest 测试。
       完成标准:SPLIT-RULES.md 里的参考示例(A=1334、B=2030、合计 3364)和所有附加测试全部通过。
-- [ ] **B2(12月2日)** 接口 1 `POST /api/receipt`,用 ilmu-glm-5.3-flash。错误码按 API.md;密钥绝不出现在任何报错信息里。
+- [x] **B2(12月2日)** 接口 1 `POST /api/receipt`,用 ilmu-glm-5.3-flash。错误码按 API.md;密钥绝不出现在任何报错信息里。
       完成标准:一张真实收据照片在线上地址能返回菜品。
 - [ ] **B3(12月3日)** Durable Object `Room`;接口 2、4、5、6、7、10;把 `web/out` 作为静态资源托管。
       完成标准:线上地址上,创建房间 → 第二部手机加入 → 勾选菜品,全部可用。
@@ -97,7 +101,7 @@ https://claude.ai/artifact/SeMqVZ2brHBQdD1tDuiiCT — "SplitLah 两人分工与 
 
 ### 任务
 
-- [ ] **F0a(12月1日)** 从前端视角读 AGENTS.md 和 docs/API.md。需要改动的地方每个开一个 GitHub Issue(标题 `CHANGE <编号> | 改什么 | 为什么`),或者在第 4 节写"无改动"。
+- [x] **F0a(12月1日)** 从前端视角读 AGENTS.md 和 docs/API.md。需要改动的地方每个开一个 GitHub Issue(标题 `CHANGE <编号> | 改什么 | 为什么`),或者在第 4 节写"无改动"。
 - [ ] **F0b(12月2日,上午)** 用 ilmu-glm-5.3-flash 把 docs/design/*.png 转成 docs/design/SPEC.md;在 Figma Dev Mode 里核对数值。
 - [ ] **F0(12月2日)** web/ 里的 Next.js 静态导出骨架 + 带模拟模式的 `web/lib/api.ts`。**12月2日晚前合到 `main`**(B3 要构建 web/out)。
 - [ ] **F1(12月2日)** 首页、照片压缩(上传前 < 4 MB)、收据核对页并带 "Read by AI - please check" 标注。
