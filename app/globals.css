@@ -254,3 +254,6 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
   .button, .join-panel-close, .bill-back, .claim-filters button, .share-chevron,
   .claim-progress-bar > span, .claim-item { transition:none; }
 }
+
+/* Buttons and links never show an underline — tap targets, not web hyperlinks. */
+a, .button, .transfer-review { text-decoration: none; }
