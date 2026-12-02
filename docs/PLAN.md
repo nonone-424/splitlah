@@ -14,7 +14,7 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 (旧的单份手册 SeMqVZ2brHBQdD1tDuiiCT 已被上面三份取代。)
 
 负责人:**nonone-424** = 后端 + 部署(分支 `be`)· **TOTO-LIN** = 前端(分支 `fe`)。
-线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 12:00)。
+线上地址:https://splitlah.a215445.workers.dev · 提交:12月7日晚(截止 12月8日 11:59am，在 hackathon.ilmu.ai 提交：线上地址 + 最长 2 分钟的演示视频 + GitHub 链接和真实用户证明)。
 产品代码由 ILMUcode 编写。如果任何代码是用其他工具或手写的,
 请在 docs/TOOLS-LOG.md 里加一行记录。
 
@@ -33,7 +33,7 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 | 12月5日 | B5 | F4 | 一起测试;**和朋友吃一顿真实的晚餐** |
 | 12月6日 | 修反馈;README | 修反馈;截图 | 拍视频 |
 | 12月7日 | 仓库转公开;最终检查;**提交** | 剪辑视频 | 检查提交内容 |
-| 12月8日上午 | 缓冲:12:00 前确认已提交 | — | — |
+| 12月8日上午 | 缓冲:11:59 前确认已提交 | — | — |
 
 ### 两人如何同时工作
 
@@ -76,9 +76,9 @@ https://github.com/nonone-424/splitlah/blob/main/docs/PLAN.md
 - [x] **B0(12月1日)Worker 骨架**(`worker/src/index.ts`、`wrangler.toml`、根目录 `package.json`、`.gitignore`),分支 `be`,已部署。
       完成标准:线上地址的 `/api/health` 返回 `{"ok":true}`。
 - [x] **B0.5(12月2日,第一件事)** 依据 docs/API.md 写 `shared/types.ts`,立刻合到 `main`,让前端能 import。
-- [ ] **B1(12月2日)** `worker/src/split.ts` + worker/test 里的 vitest 测试。
+- [x] **B1(12月2日)** `worker/src/split.ts` + worker/test 里的 vitest 测试。
       完成标准:SPLIT-RULES.md 里的参考示例(A=1334、B=2030、合计 3364)和所有附加测试全部通过。
-- [ ] **B2(12月2日)** 接口 1 `POST /api/receipt`,用 ilmu-glm-5.3-flash。错误码按 API.md;密钥绝不出现在任何报错信息里。
+- [x] **B2(12月2日)** 接口 1 `POST /api/receipt`,用 ilmu-glm-5.3-flash。错误码按 API.md;密钥绝不出现在任何报错信息里。
       完成标准:一张真实收据照片在线上地址能返回菜品。
 - [ ] **B3(12月3日)** Durable Object `Room`;接口 2、4、5、6、7、10;把 `web/out` 作为静态资源托管。
       完成标准:线上地址上,创建房间 → 第二部手机加入 → 勾选菜品,全部可用。
