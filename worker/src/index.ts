@@ -1,3 +1,4 @@
+import { DEMO_CREATE_BODY } from "./demo";
 import { handleReceipt, type Env as ReceiptEnv } from "./receipt";
 import { json, preflight, readJson, withCorsResponse } from "./http";
 import { Room } from "./room";
@@ -29,18 +30,22 @@ export default {
     }
 
     // Endpoint 2: POST /api/rooms — create; retry with a new code if taken.
-    if (request.method === "POST" && url.pathname === "/api/rooms") {
-      const body = await readJson(request);
+    // Endpoint 3: POST /api/demo — same path (seed=demo) with a fixed body.
+    const isCreate = request.method === "POST" && url.pathname === "/api/rooms";
+    const isDemo = request.method === "POST" && url.pathname === "/api/demo";
+    if (isCreate || isDemo) {
+      const body = isDemo ? DEMO_CREATE_BODY : await readJson(request);
       if (!body) {
         return json(
           { error: "Send a JSON body.", code: "BAD_REQUEST" },
           400,
         );
       }
+      const seedParam = isDemo ? "&seed=demo" : "";
       for (let attempt = 0; attempt < CREATE_CODE_ATTEMPTS; attempt++) {
         const code = generateRoomCode();
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-        const response = await stub.fetch(`https://room/create?code=${code}`, {
+        const response = await stub.fetch(`https://room/create?code=${code}${seedParam}`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
@@ -65,9 +70,9 @@ export default {
       );
     }
 
-    // Endpoints 4, 5, 6 and 7: /api/rooms/{code}[/join|/claim|/done].
+    // Endpoints 4-9: /api/rooms/{code}[/join|/claim|/done|/settle|/paid].
     const roomMatch = url.pathname.match(
-      /^\/api\/rooms\/([A-Za-z0-9]+)(\/(join|claim|done))?$/,
+      /^\/api\/rooms\/([A-Za-z0-9]+)(\/(join|claim|done|settle|paid))?$/,
     );
     if (roomMatch) {
       const code = roomMatch[1].toUpperCase();
@@ -77,7 +82,9 @@ export default {
           404,
         );
       }
-      const action = roomMatch[2] ? (roomMatch[3] as "join" | "claim" | "done") : null;
+      const action = roomMatch[2]
+        ? (roomMatch[3] as "join" | "claim" | "done" | "settle" | "paid")
+        : null;
       if (action && request.method !== "POST") {
         return json({ error: `Use POST to ${action}.`, code: "BAD_REQUEST" }, 400);
       }
@@ -86,14 +93,15 @@ export default {
       }
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
       if (action) {
-        const body = await readJson(request);
+        // settle takes no body (endpoint 8); the others need a JSON body.
+        const body = action === "settle" ? {} : await readJson(request);
         if (!body) {
           return json({ error: "Send a JSON body.", code: "BAD_REQUEST" }, 400);
         }
         const headers: Record<string, string> = {
           "content-type": "application/json",
         };
-        // claim and done need the caller's Bearer token in the DO too.
+        // claim, done, settle and paid need the caller's Bearer token in the DO.
         const authorization = request.headers.get("authorization");
         if (authorization) {
           headers.authorization = authorization;
