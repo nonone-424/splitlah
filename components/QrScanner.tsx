@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import jsQR from "jsqr";
 import { Button } from "./Button";
 import "./qr-scanner.css";
 
@@ -9,8 +10,9 @@ type BarcodeDetectorCtor = new (options?: { formats?: string[] }) => BarcodeDete
 
 /**
  * Cross-platform invitation QR scanning: every browser with a camera, desktop
- * included. Uses the standard getUserMedia + BarcodeDetector APIs; the iOS
- * native plugin path stays in the page that mounts this component.
+ * included. Prefers the standard BarcodeDetector API and falls back to jsQR
+ * (pure JS, works on iOS Safari and in-app browsers). The iOS native plugin
+ * path stays in the page that mounts this component.
  */
 export function QrScanner({ onResult, onCancel }: { onResult: (link: string) => void; onCancel: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -34,19 +36,19 @@ export function QrScanner({ onResult, onCancel }: { onResult: (link: string) => 
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) return fail("This browser cannot open the camera. Paste the invitation link instead.");
       const Detector = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
-      if (!Detector) return fail("This browser cannot scan QR codes. Paste the invitation link instead.");
       try {
         stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       } catch {
         return fail("Camera access was denied. Allow the camera, or paste the invitation link instead.");
       }
-      const detector = new Detector({ formats: ["qr_code"] });
+      const nativeDetector = Detector ? new Detector({ formats: ["qr_code"] }) : null;
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d", { willReadFrequently: true });
       if (video.current) {
         video.current.srcObject = stream.current;
         await video.current.play().catch(() => {});
       }
+      let backoff = 0; // jsQR on every frame is heavy; decode every 3rd frame
       const tick = async () => {
         if (stopped.current || !video.current || !context) return;
         const frame = video.current;
@@ -55,8 +57,17 @@ export function QrScanner({ onResult, onCancel }: { onResult: (link: string) => 
           canvas.height = frame.videoHeight;
           context.drawImage(frame, 0, 0);
           try {
-            const hit = (await detector.detect(canvas)).find(code => /^https?:\/\//i.test(code.rawValue));
-            if (hit) { stop(); onResult(hit.rawValue); return; }
+            let payload: string | null = null;
+            if (nativeDetector) {
+              const hit = (await nativeDetector.detect(canvas)).find(code => /^https?:\/\//i.test(code.rawValue));
+              if (hit) payload = hit.rawValue;
+            } else if (backoff % 3 === 0) {
+              const image = context.getImageData(0, 0, canvas.width, canvas.height);
+              const found = jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" });
+              if (found?.data && /^https?:\/\//i.test(found.data)) payload = found.data;
+            }
+            backoff += 1;
+            if (payload) { stop(); onResult(payload); return; }
           } catch { // a failed frame is not fatal; keep scanning
           }
         }
