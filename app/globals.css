@@ -31,7 +31,8 @@ input, textarea, select, [contenteditable="true"] {
   -webkit-touch-callout: default;
 }
 
-a, img, button, label { -webkit-touch-callout: none; }
+a, img, button, label { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 a, button { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 
 html:has(main.home) { overflow:hidden; overscroll-behavior:none; }
@@ -201,7 +202,20 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
   .intro p { overflow-wrap: break-word; }
 }
 
-.home-history { margin-left: auto; color: var(--blue); font-size: 14px; font-weight: 600; padding: 10px 0; }
+.home-history {
+  margin-left: auto;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 0;
+  -webkit-tap-highlight-color: transparent;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.home-history:active,
+.home-history:focus { background: transparent; outline: none; box-shadow: none; }
+.home-history:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .continue-room { display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; margin: 12px 0; border: 1px solid #d8ddeb; border-radius: 14px; color: var(--blue); text-decoration: none; }
 .continue-room span { font-size: 13px; }
 .sync-message { padding: 10px 14px; background: #fff2d6; color: #704700; font-size: 13px; border-radius: 10px; }
