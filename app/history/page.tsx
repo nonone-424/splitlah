@@ -28,7 +28,7 @@ export default function HistoryPage() {
     };
   }, []);
   return <main className="summary-screen">
-    <BillHeader backHref="/" backLabel="Back to home" title="Bill history" description="Your bills saved on this device." />
+    <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill history" title="Bill history" description="Your bills saved on this device." />
     <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
     <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
     {bills?.length === 0 && (

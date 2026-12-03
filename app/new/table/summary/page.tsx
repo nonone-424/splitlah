@@ -71,7 +71,7 @@ export default function BillSummaryPage() {
   if (!bill || !split) {
     return (
       <main className="summary-screen">
-        <BillHeader backHref="/" backLabel="Back to home" title="Bill summary" description="No bill has been started yet." />
+        <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill summary" title="Bill summary" description="No bill has been started yet." />
         <div className="summary-empty"><Button onClick={() => router.push("/")}>Start a bill</Button></div>
       </main>
     );

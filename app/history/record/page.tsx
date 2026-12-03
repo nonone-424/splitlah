@@ -18,7 +18,7 @@ export default function BillRecord() {
   useEffect(refresh,[refresh]);
   useResume(refresh, false);
   return <main className="summary-screen">
-    <BillHeader backHref="/history" backLabel="Back to bill history" title={bill ? billTitle(bill) : "Bill record"}
+    <BillHeader backHref="/history" backLabel="Back to bill history" navigationTitle={bill ? billTitle(bill) : "Bill record"} title={bill ? billTitle(bill) : "Bill record"}
       description={bill ? new Date(bill.createdAt).toLocaleDateString() + " · Room " + bill.roomCode : ""} />
     {bill === null && <p>No saved record for this bill on this device.</p>}
     {bill && <><SavedBillDetails bill={bill}/><div className="summary-footer"><ShareBillBreakdown bill={bill}/></div></>}
