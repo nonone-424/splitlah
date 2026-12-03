@@ -187,7 +187,7 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
 .bill-heading p { margin: 8px 0 0; font-weight: 400; color: var(--ink); line-height: 24px; font-size: 16px; }
 .bill-back:focus-visible { outline: 3px solid #f3ad21; outline-offset: -3px; border-radius: 8px; }
 
-@media (min-width: 376px) {
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   body { background: #f0f0f0; }
 }
 
@@ -266,8 +266,11 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
 /* Buttons and links never show an underline — tap targets, not web hyperlinks. */
 a, .button, .transfer-review { text-decoration: none; }
 
-/* Smooth page entry: content fades/rises once per navigation, reduced-motion safe */
+/* Smooth page entry: fade the CONTENT only, never the page background, so the
+   cream surface never flashes against the gray desktop backdrop. */
 @media (prefers-reduced-motion:no-preference) {
-  main { animation:page-enter 260ms ease-out; }
-  @keyframes page-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  main > *:not(.bill-navigation) { animation:page-enter 220ms ease-out; }
+  .bill-navigation { animation:page-enter-nav 220ms ease-out; }
+  @keyframes page-enter { from { opacity:0.01; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes page-enter-nav { from { opacity:0.01; } to { opacity:1; } }
 }
