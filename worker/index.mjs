@@ -46,8 +46,10 @@ function firstJson(text) {
 }
 
 const SECURITY_HEADERS = {
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=()",
 };
 
 function corsHeaders(request, url) {
