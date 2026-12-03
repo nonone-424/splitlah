@@ -73,6 +73,7 @@ export default function HistoryPage() {
     <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
     <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
     {anyDeletable && <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button>}
+    {managing && <p className="history-notice">Tick completed bills to delete them. Active and Pending bills are kept until they are finished.</p>}
     {notice && <p className="history-notice" role="status">{notice}</p>}
     {bills?.length === 0 && (
       <div className="history-empty">
@@ -90,7 +91,7 @@ export default function HistoryPage() {
       const resume=canContinueBill(bill);
       const deletable=isDeletable(bill);
       const checked=selected.has(bill.roomCode);
-      return <li key={bill.roomCode} className={managing && deletable ? "history-managing" : undefined}>
+      return <li key={bill.roomCode} className={managing ? (deletable ? "history-managing" : "history-protected") : undefined}>
         {managing && deletable && (
           <input type="checkbox" className="history-select" aria-label={`Select ${billTitle(bill)}`} checked={checked} onChange={() => toggleSelect(bill.roomCode)} />
         )}

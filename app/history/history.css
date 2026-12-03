@@ -27,3 +27,5 @@
 .history-delete-confirm p { margin: 10px 0 16px; font-size: 14px; line-height: 20px; color: #4a526d; }
 .history-delete-confirm .button { width: 100%; margin-top: 8px; }
 .history-notice { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #4a526d; }
+/* In edit mode, bills still in progress are visibly kept: dimmed, no checkbox */
+.history-protected { opacity: .45; }
