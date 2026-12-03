@@ -233,11 +233,19 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
 @keyframes spring-backdrop { from { opacity:0; } to { opacity:1; } }
 
 @media (prefers-reduced-motion:no-preference) {
-  .button:not(:disabled), .join-panel-close, .bill-back, .claim-filters button {
+  .button:not(:disabled), .join-panel-close, .bill-back, .claim-filters button,
+  .table-member-remove, .share-chevron {
     transition:transform 300ms var(--spring-ease), background-color 160ms ease, border-color 160ms ease;
   }
   .button:not(:disabled):not([aria-disabled="true"]):active, .join-panel-close:active,
-  .bill-back:active, .claim-filters button:active { transform:scale(.965); transition-duration:80ms; }
+  .bill-back:active, .claim-filters button:active, .table-member-remove:active,
+  .share-chevron:active { transform:scale(.96); transition-duration:80ms; }
+  /* release pop: overshoot to 103% then settle back to 100% */
+  @keyframes button-pop { 0% { transform:scale(.96); } 55% { transform:scale(1.03); } 100% { transform:scale(1); } }
+  .button:not(:disabled):not([aria-disabled="true"]):not(:active),
+  .claim-filters button:not(:active), .table-member-remove:not(:active) {
+    animation:button-pop 260ms cubic-bezier(.24,.9,.3,1.05);
+  }
   .join-panel[open], .saved-bill-sheet[open] { animation:spring-sheet 460ms cubic-bezier(.22, .9, .3, 1) both; box-shadow:0 10px 0 var(--paper); }
   .settle-confirm[open], .receipt-editor[open] { animation:spring-dialog 400ms cubic-bezier(.22, .9, .3, 1) both; }
   .join-panel[open]::backdrop, .saved-bill-sheet[open]::backdrop,

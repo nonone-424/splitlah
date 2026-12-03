@@ -25,6 +25,7 @@ export default function DishesPage() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [burstId, setBurstId] = useState<string | null>(null);
   const [filter,setFilter] = useState<DishFilter>("all");
 
   const refresh = useCallback(() => {
@@ -47,6 +48,7 @@ export default function DishesPage() {
 
   async function toggle(itemId: string) {
     if (!memberId || busy || me?.ready) return;
+    setBurstId(itemId);
     // Read the latest persisted bill so two quick taps never overwrite each other.
     const latest = loadBill(code) ?? bill;
     if (!latest) return;
@@ -127,6 +129,11 @@ export default function DishesPage() {
             <li key={item.id}>
               <label className={`claim-item ${mine ? "claim-item--mine" : ""} ${claimers.length === 0 ? "claim-item--unclaimed" : ""}`}>
                 <input type="checkbox" checked={mine} disabled={bill.settled || me.ready || busy} onChange={() => toggle(item.id)} />
+                {mine && burstId === item.id && (
+                  <span className="claim-burst" aria-hidden="true">
+                    {[0,1,2,3,4,5,6,7].map(i => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
+                  </span>
+                )}
                 <span className="claim-body">
                   <span className="claim-name">{item.name}</span>
                   <span className={`claim-owner ${claimers.length === 0 ? "claim-owner--none" : ""}`}>

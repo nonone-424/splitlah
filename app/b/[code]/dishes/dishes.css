@@ -82,3 +82,20 @@
 .claim-waiting-sub { font-size: 13px; line-height: 18px; color: #4a526d; }
 .claim-payer-link { color: var(--blue); font-weight: 600; text-align: center; text-decoration: none; min-height: 44px; display: grid; place-items: center; }
 .claim-payer-link:focus-visible { outline: 3px solid #f3ad21; outline-offset: 2px; border-radius: 8px; }
+
+/* claim burst: 8 particles pop outward from the checkbox, reduced-motion safe */
+@media (prefers-reduced-motion:no-preference) {
+  .claim-burst { position:absolute; inset:0; pointer-events:none; }
+  .claim-item { position:relative; }
+  .claim-burst i {
+    position:absolute; left:50%; top:50%; width:6px; height:6px;
+    margin:-3px 0 0 -3px; border-radius:50%;
+    background:var(--blue,#1843de);
+    animation:claim-burst-fly 450ms cubic-bezier(.2,.7,.3,1) forwards;
+    animation-delay:calc(var(--i) * 18ms);
+  }
+  @keyframes claim-burst-fly {
+    0% { transform:translate(0,0) scale(.6); opacity:1; }
+    100% { transform:translate(calc(cos(var(--i)*45deg) * 26px), calc(sin(var(--i)*45deg) * -26px)) scale(.2); opacity:0; }
+  }
+}

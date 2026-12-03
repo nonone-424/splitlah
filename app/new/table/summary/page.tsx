@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { BillHeader } from "../../../../components/BillHeader";
 import { Button } from "../../../../components/Button";
@@ -13,6 +13,32 @@ import { inviteLink } from "../../../../lib/shared-room";
 import { copyText } from "../../../../lib/clipboard";
 import { useResume } from "../../../../lib/use-resume";
 import "./summary.css";
+
+// Counts a cents value up from 0 so settle results feel alive; integer-safe.
+function useCountUp(target: number, duration = 600): number {
+  const [value, setValue] = useState(target === 0 ? 0 : 0);
+  useEffect(() => {
+    if (target === 0) { setValue(0); return; }
+    if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setValue(target); return; }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      setValue(Math.round(target * eased));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return value;
+}
+
+function AnimatedRM({ cents }: { cents: number }) {
+  const animated = useCountUp(cents);
+  return <>{rm(animated)}</>;
+}
+
 
 export default function BillSummaryPage() {
   const router = useRouter();
@@ -88,7 +114,7 @@ export default function BillSummaryPage() {
             return (
               <li key={member.id}>
                 <span className={`summary-name summary-status--${tone}`}><span className="summary-status-dot" aria-hidden="true" />{member.name}<small> · {role}</small></span>
-                <span className="summary-value">{rm(share?.totalCents ?? 0)}</span>
+                <span className="summary-value summary-value--animated">{<AnimatedRM cents={share?.totalCents ?? 0} />}</span>
               </li>
             );
           })}
