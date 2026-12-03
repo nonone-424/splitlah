@@ -134,6 +134,7 @@ export default function DishesPage() {
                     {[0,1,2,3,4,5,6,7].map(i => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
                   </span>
                 )}
+                <span className="claim-check" aria-hidden="true" />
                 <span className="claim-body">
                   <span className="claim-name">{item.name}</span>
                   <span className={`claim-owner ${claimers.length === 0 ? "claim-owner--none" : ""}`}>
