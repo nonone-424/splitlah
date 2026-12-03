@@ -85,10 +85,11 @@
 
 /* claim burst: 8 particles pop outward from the checkbox, reduced-motion safe */
 @media (prefers-reduced-motion:no-preference) {
-  .claim-burst { position:absolute; inset:0; pointer-events:none; }
+  /* burst anchored on the check circle at the right edge of the card */
+  .claim-burst { position:absolute; width:0; height:0; right:26px; top:50%; pointer-events:none; }
   .claim-item { position:relative; }
   .claim-burst i {
-    position:absolute; left:50%; top:50%; width:6px; height:6px;
+    position:absolute; left:0; top:0; width:6px; height:6px;
     margin:-3px 0 0 -3px; border-radius:50%;
     background:var(--blue,#1843de);
     animation:claim-burst-fly 450ms cubic-bezier(.2,.7,.3,1) forwards;
@@ -96,6 +97,6 @@
   }
   @keyframes claim-burst-fly {
     0% { transform:translate(0,0) scale(.6); opacity:1; }
-    100% { transform:translate(calc(cos(var(--i)*45deg) * 26px), calc(sin(var(--i)*45deg) * -26px)) scale(.2); opacity:0; }
+    100% { transform:translate(calc(cos(var(--i)*45deg) * 22px), calc(sin(var(--i)*45deg) * -22px)) scale(.2); opacity:0; }
   }
 }
