@@ -79,3 +79,11 @@
 .settle-confirm h2 { font-size: 20px; font-weight: 700; }
 .settle-confirm p { margin: 10px 0 18px; }
 .settle-confirm .button + .button { margin-top: 8px; }
+
+/* member rows: name left, Remove right, on the same line */
+.table-members ul { list-style: none; padding: 0; margin: 0; }
+.table-member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid #e3e6ee; }
+.table-member-row:last-child { border-bottom: 0; }
+.table-member-name { font-weight: 500; }
+.table-member-remove { background: #f4f1e8; border: 0; border-radius: 10px; padding: 6px 14px; color: var(--blue); font-size: 13px; font-weight: 600; min-height: 32px; }
+.table-member-remove:disabled { opacity: .45; }
