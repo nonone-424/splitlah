@@ -29,4 +29,4 @@
 .invite-actions { display: grid; gap: 8px; margin-top: 74px; }
 .invite-back { margin-top: 8px; }
 .invite-actions .button:disabled { opacity: .6; cursor: default; }
-.invite-link { width: 100%; padding: 8px; border: 1px solid #778098; border-radius: 8px; font-size: 14px; }
+.invite-link { width: 100%; padding: 8px; border: 1px solid #778098; border-radius: 8px; font-size: 16px; }
