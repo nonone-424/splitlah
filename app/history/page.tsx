@@ -45,7 +45,7 @@ export default function HistoryPage() {
     <ul className="history-list">{bills?.filter(b=> (filter==="all"||filter===(!b.settled?"active":paymentComplete(b)?"done":"pending")) && billMatchesQuery(b, query)).map(bill => {
       const own=computeSplit(bill).shares.find(s=>s.memberId===getCurrentMemberId(bill.roomCode))?.totalCents ?? 0;
       const resume=canContinueBill(bill);
-      return <li key={bill.roomCode}><Link href={resume?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`}>
+      return <li key={bill.roomCode}><Link draggable={false} href={resume?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`}>
         <span><strong>{billTitle(bill)}</strong><small>{new Date(bill.createdAt).toLocaleDateString()} · {bill.settled?paymentComplete(bill)?"Done":"Pending":"Active"}</small><small>My share {rm(own)}</small>{resume&&<small className="history-continue">Continue bill ›</small>}</span>
         <strong>{rm(bill.receiptTotalCents)} ›</strong>
       </Link></li>})}</ul>

@@ -31,7 +31,8 @@ input, textarea, select, [contenteditable="true"] {
   -webkit-touch-callout: default;
 }
 
-a, img { -webkit-touch-callout: none; }
+a, img, button, label { -webkit-touch-callout: none; }
+a, button { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 
 html:has(main.home) { overflow:hidden; overscroll-behavior:none; }
 .home {
@@ -266,11 +267,5 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
 /* Buttons and links never show an underline — tap targets, not web hyperlinks. */
 a, .button, .transfer-review { text-decoration: none; }
 
-/* Smooth page entry: fade the CONTENT only, never the page background, so the
-   cream surface never flashes against the gray desktop backdrop. */
-@media (prefers-reduced-motion:no-preference) {
-  main > *:not(.bill-navigation) { animation:page-enter 220ms ease-out; }
-  .bill-navigation { animation:page-enter-nav 220ms ease-out; }
-  @keyframes page-enter { from { opacity:0.01; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes page-enter-nav { from { opacity:0.01; } to { opacity:1; } }
-}
+/* No page-entry animation at all: any fade on a bounded card reads as a
+   rectangular flash on device. Pages render fully opaque, instantly. */
