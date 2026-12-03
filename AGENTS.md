@@ -65,3 +65,7 @@ and the app works out what each person owes. Service charge and SST are split in
 - Never run interactive commands (vim, git rebase -i, git add -p).
 - main is what gets deployed. Changes reach main through a GitHub pull request.
 - Only deploy from main: npm run ship (build:ios + wrangler deploy).
+- Every change ships the full chain: commit+push -> PR merge to main -> wrangler deploy
+  -> rebuild the iOS app and reinstall it on the connected iPhone (device id
+  00008140-0004791A22F3001C). Check `xcrun devicectl list devices` first; skip the
+  install if the phone is unplugged and tell the user.
