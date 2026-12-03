@@ -166,7 +166,7 @@ export default function DishesPage() {
             <Button disabled={busy} onClick={finishPicking}>{me.ready ? "Edit selections" : "Done picking"}</Button>
             <Link className="claim-payer-link" href="/">Back to home</Link>
             {!isRoomOwner(code)&&<button className="claim-payer-link" disabled={busy} onClick={async()=>{if(!window.confirm("Leave this table and release your dishes?"))return;setBusy(true);try{if(shared(code))await roomRequest(code,"leave",{});else saveBill({...bill,members:bill.members.filter(m=>m.id!==me.id)});clearCurrentMemberId(code);router.replace("/");}catch{window.alert("Could not leave table.");}finally{setBusy(false);}}}>Leave table</button>}
-            {isRoomOwner(code) && <Link className="claim-payer-link" href={`/new/table?room=${code}`}>Payer tools — settle the table</Link>}
+            {isRoomOwner(code) && <Link className="claim-payer-link" href={`/new/table?room=${code}`}>Settle the table</Link>}
           </>
         )}
       </div>
