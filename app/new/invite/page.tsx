@@ -40,6 +40,17 @@ export default function InvitePage() {
     setNotice("Preparing your invitation…");
     publishRoom(bill).then(async link => {
       if (!active) return;
+      // The server answers with the bill it holds. If the payer attached a QR
+      // but it did not survive publishing, say so — members would otherwise
+      // reach the Pay page with no code and no explanation.
+      const stored = loadBill(bill.roomCode);
+      if (bill.payer.qrDataUrl && stored && !stored.payer.qrDataUrl) {
+        setNotice("Your payment QR could not be shared with the room. Members will see your phone number instead. Re-create the table to attach it.");
+        setRoomLink(link);
+        const { default: QRCode } = await import("qrcode");
+        setQrImage(await QRCode.toDataURL(link, { width:456, margin:4, color:{dark:"#111A3C",light:"#FFFFFF"} }));
+        return;
+      }
       setRoomLink(link);
       setNotice("");
       // Loaded on demand: only this page needs the QR encoder.

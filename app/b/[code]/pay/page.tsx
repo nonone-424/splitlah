@@ -27,6 +27,8 @@ export default function PayPage() {
   const [busy, setBusy] = useState(false);
   const [note,setNote] = useState("");
   const [qrNotice,setQrNotice] = useState("");
+  const [qrFailed,setQrFailed] = useState(false);
+  const [qrReload,setQrReload] = useState(0);
 
   const refresh = useCallback(() => {
     const loaded = loadBill(code);
@@ -94,9 +96,15 @@ export default function PayPage() {
       <p className="pay-amount">{amount}</p>
 
       <div className="pay-qr">
-        {bill.payer.qrDataUrl ? (
+        {bill.payer.qrDataUrl && !qrFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={bill.payer.qrDataUrl} alt={`${payerName}’s payment QR`} />
+          <img key={qrReload} src={bill.payer.qrDataUrl} alt={`${payerName}’s payment QR`} onError={() => setQrFailed(true)} />
+        ) : qrFailed ? (
+          <p role="alert">
+            The payment QR could not be displayed.{" "}
+            <button type="button" className="pay-retry" onClick={() => { setQrFailed(false); setQrReload(n => n + 1); }}>Try again</button>{" "}
+            or ask {payerName} to send it another way.
+          </p>
         ) : (
           <p>Ask {payerName} for their payment QR.</p>
         )}

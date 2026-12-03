@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { BillHeader } from "../../../components/BillHeader";
 import { Button } from "../../../components/Button";
 import { HomeIcon } from "../../../components/HomeIcons";
-import { addMember, MEMBER_COLOURS, setCurrentMemberId, fileToDataUrl, loadBill, activeRoomCode, setRoomOwner, updateBill } from "../../../lib/practice-room";
+import { addMember, MEMBER_COLOURS, setCurrentMemberId, loadBill, activeRoomCode, setRoomOwner, updateBill } from "../../../lib/practice-room";
+import { preparePaymentQr } from "../../../lib/payment-qr";
 import { isNativeApp, nativePhoto } from "../../../lib/native-photo";
 import "./payer.css";
 
@@ -75,13 +76,19 @@ export default function PayerPage() {
     setSaving(true);
     let qrDataUrl = existingQr;
     if (qr) {
-      try {
-        qrDataUrl = await fileToDataUrl(qr);
-      } catch {
-        setError("That QR image could not be read. Try another photo.");
+      // Re-encode to PNG/JPEG sized for the Worker and every member's device;
+      // a raw phone photo (HEIC, multi-MB) would be rejected or undecodable.
+      const prepared = await preparePaymentQr(qr);
+      if ("error" in prepared) {
+        setError(
+          prepared.error === "not-image" ? "Choose a valid image of your payment QR."
+          : prepared.error === "decode" ? "That QR image could not be read. Try another photo."
+          : "That QR photo is too large even after compression. Crop it closer to the code and try again.",
+        );
         setSaving(false);
         return;
       }
+      qrDataUrl = prepared.dataUrl;
     }
     const code = activeRoomCode();
     const updated = updateBill(code, bill => {
@@ -92,6 +99,15 @@ export default function PayerPage() {
       return bill;
     });
     if (!updated) { setError("Start a bill first."); setSaving(false); return; }
+    // A multi-megabyte QR can exceed localStorage quota; saveBill would
+    // swallow the failure and the room would publish without the QR. Never
+    // continue silently when the payer chose to attach one.
+    const saved = loadBill(code);
+    if (qrDataUrl && saved?.payer.qrDataUrl !== qrDataUrl) {
+      setError("The payment QR is too large for this device to keep. Crop it closer to the code and try again.");
+      setSaving(false);
+      return;
+    }
     setRoomOwner(code);
     setSaving(false);
     router.push("/new/invite");
