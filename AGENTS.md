@@ -11,7 +11,7 @@ and the app works out what each person owes. Service charge and SST are split in
 ## Team and ownership
 - nonone-424 (backend) owns: worker/, wrangler.toml. Branch: backend.
 - a215445-coder (frontend) owns: app/, components/, lib/, public/, e2e/, ios/,
-  docs/screenshots/, docs/user-test.md, docs/design/. Branch: frontend.
+  docs/screenshots/, docs/user-test.md. Branch: frontend.
 - Both must agree before changing: AGENTS.md, README.md, root package.json, wrangler.toml.
 - Only edit files you own. If a task needs a change in the other person's files,
   STOP and say so. Do not make that change.
