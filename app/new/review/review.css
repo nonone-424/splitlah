@@ -49,3 +49,22 @@
 .review-charges input { width: 95px; text-align: right; padding: 8px; border: 1px solid #b9bfce; border-radius: 6px; }
 .review-adjustment { margin-top: 12px; padding: 12px; border: 1px solid #b9bfce; border-radius: 8px; }
 .review-adjustment label { display: block; padding: 8px 0; }
+
+/* AI reading skeleton: grey placeholders with a sweeping shimmer */
+@media (prefers-reduced-motion:no-preference) {
+  .review-skeleton { animation:skeleton-fade-in 300ms ease-out; }
+  .skeleton-row, .skeleton-block {
+    height:44px; border-radius:10px; margin-bottom:10px;
+    background:linear-gradient(100deg, #eceaf0 40%, #f7f6fa 50%, #eceaf0 60%);
+    background-size:200% 100%;
+    animation:skeleton-shimmer 1200ms linear infinite;
+  }
+  .skeleton-row--short { width:55%; }
+  .skeleton-charges { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .skeleton-charges .skeleton-block { height:36px; margin-bottom:0; }
+  @keyframes skeleton-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+  @keyframes skeleton-fade-in { from { opacity:0; } to { opacity:1; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .skeleton-row, .skeleton-block { background:#eceaf0; }
+}

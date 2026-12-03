@@ -3,3 +3,16 @@
 .history-list small, .history-meta { display: block; font-size: 13px; color: #4a526d; }
 .history-list span { min-width: 0; overflow-wrap: anywhere; }
 .history-list .history-continue { color:var(--blue); font-weight:600; margin-top:4px; }
+
+/* empty state: floating icon, fade+rise entrance */
+@media (prefers-reduced-motion:no-preference) {
+  .history-empty { animation:history-empty-in 400ms ease-out; }
+  .history-empty-icon { animation:history-float 2.6s ease-in-out infinite; }
+}
+.history-empty { display:grid; justify-items:center; gap:8px; padding:44px 24px 24px; text-align:center; }
+.history-empty-icon { opacity:.85; }
+.history-empty h2 { margin:4px 0 0; font-size:20px; color:var(--ink); }
+.history-empty p { margin:0; font-size:14px; color:var(--ink); opacity:.65; max-width:260px; }
+.history-empty .button { margin-top:10px; min-width:160px; }
+@keyframes history-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@keyframes history-empty-in { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }

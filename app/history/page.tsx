@@ -31,7 +31,17 @@ export default function HistoryPage() {
     <BillHeader backHref="/" backLabel="Back to home" title="Bill history" description="Your bills saved on this device." />
     <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
     <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
-    {bills?.length === 0 && <p className="summary-note">Your bills will appear here.</p>}
+    {bills?.length === 0 && (
+      <div className="history-empty">
+        <svg className="history-empty-icon" viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="var(--blue)" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+          <path d="M14 8h36v48l-5-4-5 4-5-4-5 4-5-4-5 4V8z" />
+          <path d="M22 20h20M22 28h20M22 36h12" />
+        </svg>
+        <h2>No bills yet</h2>
+        <p>Scan a receipt or join a friend&apos;s table to get started.</p>
+        <a className="button button--primary" href="/">Start a bill</a>
+      </div>
+    )}
     <ul className="history-list">{bills?.filter(b=> (filter==="all"||filter===(!b.settled?"active":paymentComplete(b)?"done":"pending")) && billMatchesQuery(b, query)).map(bill => {
       const own=computeSplit(bill).shares.find(s=>s.memberId===getCurrentMemberId(bill.roomCode))?.totalCents ?? 0;
       const resume=canContinueBill(bill);

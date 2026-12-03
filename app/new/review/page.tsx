@@ -164,7 +164,17 @@ export default function ReviewReceipt() {
       <BillHeader backHref="/" backLabel="Back to home" title="Review receipt" description="Check the items before you split." />
 
       {reading ? (
-        <p className="review-sample">Reading your photo with ILMU AI…</p>
+        <div className="review-skeleton" role="status" aria-label="Reading your receipt">
+          <div className="skeleton-row" />
+          <div className="skeleton-row" />
+          <div className="skeleton-row skeleton-row--short" />
+          <div className="skeleton-charges">
+            <div className="skeleton-block" />
+            <div className="skeleton-block" />
+            <div className="skeleton-block" />
+          </div>
+          <p className="review-sample">Reading your photo with ILMU AI…</p>
+        </div>
       ) : scanSource === "ai" ? (
         <p className="review-sample review-sample--scan">Read by ILMU AI. Check each line against your receipt.</p>
       ) : scanSource === "device" ? (
