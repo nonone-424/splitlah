@@ -18,8 +18,17 @@ export function roomRevision(code: string) { return revisions.get(code); }
 
 export function acceptInvite(code: string) {
   const invite = new URLSearchParams(location.hash.slice(1)).get("invite");
-  if (invite && /^[a-f0-9]{48}$/.test(invite)) localStorage.setItem(prefix(code),invite);
+  if (invite && /^[a-f0-9]{48}$/.test(invite)) {
+    localStorage.setItem(prefix(code),invite);
+    // The user actively reopened an invite link: clear any local deletion
+    // marker so the room syncs normally again.
+    localStorage.removeItem(`tablesplit.deleted.${code}`);
+  }
 }
+
+// Rooms deleted from local history (see bill-history.deleteSavedBills) must
+// never be restored by a background snapshot sync.
+const locallyDeleted = (code: string) => Boolean(localStorage.getItem(`tablesplit.deleted.${code}`));
 
 export async function roomRequest(code: string, action = "", data?: unknown) {
   // Room codes are always eight hex digits; normalise crafted values before
@@ -46,6 +55,13 @@ export async function roomRequest(code: string, action = "", data?: unknown) {
   }
   if (result.invite) localStorage.setItem(prefix(code),result.invite);
   localStorage.setItem(prefix(code) + ".origin",origin);
+  if (action !== "publish" && locallyDeleted(code)) {
+    // Deleted from local history: acknowledge the sync without re-saving the
+    // snapshot, so background polling cannot resurrect the record.
+    localStorage.setItem(prefix(code) + ".lastSync", String(Date.now()));
+    window.dispatchEvent(new CustomEvent("tablesplit-sync", {detail:{code, ok:true}}));
+    return loadBill(code) ?? result.bill as Bill;
+  }
   if (!result.unchanged && result.revision >= (revisions.get(code) ?? 0)) {
     revisions.set(code,result.revision);
     saveBill(result.bill);

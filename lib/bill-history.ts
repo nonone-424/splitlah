@@ -15,6 +15,50 @@ export function listSavedBills(): Bill[] {
 
 export const listSettledBills = () => listSavedBills().filter(bill => bill.settled);
 
+/**
+ * Marks a room as deleted on this device. roomRequest honours the marker and
+ * stops re-saving room snapshots, so a background sync can never resurrect a
+ * record the user deleted. acceptInvite clears the marker — the user actively
+ * reopening an invite link gets normal access again.
+ */
+const deletedKey = (code: string) => `tablesplit.deleted.${code}`;
+export const isLocallyDeleted = (code: string) =>
+  Boolean(localStorage.getItem(deletedKey(code)));
+
+/**
+ * Deletes selected *completed* bills from this device only: removes the
+ * bill record and the per-room local state keyed by each roomCode, and
+ * marks the room deleted so room sync will not restore it. Rooms that are
+ * still unsettled, or settled with payments not yet complete, are refused —
+ * the caller decides how to surface that. Never touches other rooms.
+ * Returns the codes actually deleted and the ones protected.
+ */
+export function deleteSavedBills(codes: string[]): { deleted: string[]; protected: string[] } {
+  const deleted: string[] = [];
+  const refused: string[] = [];
+  for (const code of codes) {
+    const bill = loadBill(code);
+    // Only completed records may be removed: settled, with every owing
+    // member marked paid. Anything still in progress is protected.
+    if (!bill || !bill.settled || !paymentComplete(bill)) { refused.push(code); continue; }
+    for (const key of [
+      `tablesplit.bill-${code}`,
+      `tablesplit.me-${code}`,
+      `tablesplit.owner-${code}`,
+      `tablesplit.activity-${code}`,
+      `tablesplit.shared.${code}`,
+      `tablesplit.shared.${code}.identity`,
+      `tablesplit.shared.${code}.origin`,
+      `tablesplit.shared.${code}.lastSync`,
+    ]) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+    try { localStorage.setItem(deletedKey(code), String(Date.now())); } catch {}
+    deleted.push(code);
+  }
+  return { deleted, protected: refused };
+}
+
 export function paymentComplete(bill: Bill) {
   const payer = payerMemberId(bill);
   const shares = computeSplit(bill).shares;

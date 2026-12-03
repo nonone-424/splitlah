@@ -16,3 +16,14 @@
 .history-empty .button { margin-top:10px; min-width:160px; }
 @keyframes history-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
 @keyframes history-empty-in { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+/* Edit/Done management: text toggle, checkbox column, sticky delete bar */
+.history-edit-toggle { align-self: flex-end; background: none; border: 0; padding: 10px 6px; min-height: 44px; min-width: 44px; color: var(--blue); font-weight: 600; font-size: 15px; cursor: pointer; }
+.history-edit-toggle[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.history-managing { display: flex; align-items: center; gap: 12px; }
+.history-select { width: 24px; height: 24px; padding: 10px; box-sizing: content-box; background: none; accent-color: var(--blue); cursor: pointer; }
+.history-delete-bar { position: sticky; bottom: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom, 0px)); background: var(--paper); }
+.history-delete-bar .button { width: 100%; }
+.history-delete-confirm p { margin: 10px 0 16px; font-size: 14px; line-height: 20px; color: #4a526d; }
+.history-delete-confirm .button { width: 100%; margin-top: 8px; }
+.history-notice { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #4a526d; }
