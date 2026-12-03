@@ -31,6 +31,16 @@ export function applyRoomAction(room, {code, action, token, callerId, invite, da
       changed = true;
     }
     if (room.owner !== token) return fail(409,"Room code already in use");
+    if (room.bill.settled) return {room,changed,response:{bill:room.bill,invite:room.invite,revision:room.revision}};
+    const payer = data.bill?.payer;
+    const text = (value, max) => typeof value === "string" && value.length <= max;
+    if (!text(payer?.name,120) || !payer.name.trim() || !text(payer?.phone,30) || !text(payer?.qrDataUrl,3500000) || (payer.qrDataUrl && !/^data:image\/[a-z0-9.+-]+;base64,/i.test(payer.qrDataUrl))) return fail(400,"Invalid payer details");
+    for (const field of ["name","phone","qrDataUrl"]) {
+      if (room.bill.payer[field] !== payer[field]) {
+        room.bill.payer[field] = payer[field];
+        if (!changed) { room.revision++; changed = true; }
+      }
+    }
     return {room,changed,response:{bill:room.bill,invite:room.invite,revision:room.revision}};
   }
   if (!room) return fail(404,"Room expired or unavailable");
