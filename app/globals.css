@@ -265,3 +265,9 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
 
 /* Buttons and links never show an underline — tap targets, not web hyperlinks. */
 a, .button, .transfer-review { text-decoration: none; }
+
+/* Smooth page entry: content fades/rises once per navigation, reduced-motion safe */
+@media (prefers-reduced-motion:no-preference) {
+  main { animation:page-enter 260ms ease-out; }
+  @keyframes page-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+}

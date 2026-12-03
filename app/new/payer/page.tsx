@@ -102,7 +102,7 @@ export default function PayerPage() {
 
   return (
     <main className="payer-screen">
-      <BillHeader backHref={backHref} backLabel={backHref === "/new/manual" ? "Back to bill amount" : "Back to receipt review"} title="Who paid?" description="Friends will transfer their share to you." />
+      <BillHeader backHref={backHref} backLabel={backHref === "/new/manual" ? "Back to bill amount" : "Back to receipt review"} navigationTitle="New bill" title="Who paid?" description="Friends will transfer their share to you." />
       <form className="payer-form" onSubmit={createRoom}>
         <label className="payer-field">
           <span>Your name <small className="payer-required">Required</small></span>
