@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { BillHeader } from "../../../../components/BillHeader";
 import { Button } from "../../../../components/Button";
+import { Toast } from "../../../../components/Toast";
 import { SavedBillSheet } from "../../../../components/SavedBillDetails";
 import { payerMemberId, computeSplit } from "../../../../lib/bill";
 import type { Bill } from "../../../../lib/bill";
@@ -45,12 +46,13 @@ export default function BillSummaryPage() {
   const [bill, setBill] = useState<Bill | null>(null);
   const [ready, setReady] = useState(false);
   const [reshareNotice, setReshareNotice] = useState("");
+  const [toast, setToast] = useState("");
 
   async function reshareInvite() {
     const link = inviteLink(activeRoomCode());
     if (!link) return;
     const copied = await copyText(link);
-    setReshareNotice(copied ? "Invite link copied — send it to your friends." : "Open the invitation from the history to reshare.");
+    setToast(copied ? "Invite link copied" : "Open the invitation from the history to reshare.");
   }
 
   const refresh = useCallback(() => {
@@ -132,6 +134,7 @@ export default function BillSummaryPage() {
           </>
         )}
       </div>
+      <Toast message={toast} />
     </main>
   );
 }

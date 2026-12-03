@@ -297,3 +297,30 @@ a, .button, .transfer-review { text-decoration: none; }
 
 /* No page-entry animation at all: any fade on a bounded card reads as a
    rectangular flash on device. Pages render fully opaque, instantly. */
+
+/* Centered toast: pops in, fades out on its own after ~1.5s. */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 100;
+  max-width: min(280px, calc(100vw - 64px));
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #111a3cd9;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  transform: translate(-50%, -50%) scale(.85);
+  opacity: 0;
+  pointer-events: none;
+  animation: toast-pop 300ms var(--spring-ease) forwards;
+}
+.toast--leaving { animation: toast-fade 400ms ease forwards; }
+@keyframes toast-pop { to { transform: translate(-50%,-50%) scale(1); opacity: 1; } }
+@keyframes toast-fade { from { transform: translate(-50%,-50%) scale(1); opacity: 1; } to { transform: translate(-50%,-50%) scale(.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast--leaving { animation-duration: 1ms; }
+  .toast--leaving { opacity: 0; }
+}

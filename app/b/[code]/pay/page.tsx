@@ -9,6 +9,7 @@ import type { Bill } from "../../../../lib/bill";
 import { money, rm } from "../../../../lib/money";
 import { getCurrentMemberId, memberUrl, loadBill, markPaid, saveBill } from "../../../../lib/practice-room";
 import { copyText } from "../../../../lib/clipboard";
+import { Toast } from "../../../../components/Toast";
 import { canReadReceipts,saveNativeImage } from "../../../../lib/receipt-ocr";
 import { useResume } from "../../../../lib/use-resume";
 import { shared, roomRequest } from "../../../../lib/shared-room";
@@ -21,6 +22,7 @@ export default function PayPage() {
   const [bill, setBill] = useState<Bill | null>(null);
   const [memberId, setMemberId] = useState<string | null>(null);
   const [copied, setCopied] = useState("");
+  const [toast, setToast] = useState("");
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note,setNote] = useState("");
@@ -43,7 +45,7 @@ export default function PayPage() {
 
   async function copy(value: string, label: string) {
     const copied = await copyText(value);
-    setCopied(copied ? label : "failed");
+    setToast(copied ? (label === "phone" ? "Phone number copied" : "Amount copied") : "Copy failed");
     window.setTimeout(() => setCopied(""), 2000);
   }
 
@@ -122,6 +124,7 @@ export default function PayPage() {
         <p className="pay-note">Only mark this after you have transferred the money.</p>
         <Button onClick={pay} disabled={busy}>I’ve transferred</Button>
       </div>
+      <Toast message={toast} />
     </main>
   );
 }

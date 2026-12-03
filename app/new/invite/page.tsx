@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BillHeader } from "../../../components/BillHeader";
+import { Toast } from "../../../components/Toast";
 import { Button } from "../../../components/Button";
 import {
   memberUrl, loadBill, activeRoomCode,
@@ -21,6 +22,7 @@ export default function InvitePage() {
   const [roomLink, setRoomLink] = useState("");
   const [qrImage, setQrImage] = useState("");
   const [notice, setNotice] = useState("");
+  const [toast, setToast] = useState("");
   const [showLink, setShowLink] = useState(false);
   const [members,setMembers] = useState<string[]>([]);
   const refresh = useCallback(()=>setMembers(loadBill(activeRoomCode())?.members.map(m=>m.name) ?? []),[]);
@@ -59,7 +61,7 @@ export default function InvitePage() {
   async function copyRoomLink() {
     if (!roomLink) return;
     const copied = await copyText(roomLink);
-    setNotice(copied ? "Room link copied." : "Select the room link to copy it.");
+    setToast(copied ? "Room link copied" : "Select the room link to copy it.");
     setShowLink(!copied);
   }
 
@@ -74,7 +76,7 @@ export default function InvitePage() {
     const opened = window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     if (!opened) {
       const copied = await copyText(roomLink);
-      setNotice(copied ? "Link copied — paste it in WhatsApp." : "Select the room link to copy it.");
+      setToast(copied ? "Link copied — paste it in WhatsApp" : "Select the room link to copy it.");
       setShowLink(!copied);
     }
   }
@@ -103,6 +105,7 @@ export default function InvitePage() {
         <Button variant="text" onClick={() => router.push(`/new/table?room=${roomCode}`)}>View table progress</Button>
         {!roomLink && <Button variant="text" onClick={() => retry(n => n+1)}>Retry invitation</Button>}
         {notice && <p className="notice" role="status">{notice}</p>}
+        <Toast message={toast} />
         {showLink && <input className="invite-link" aria-label="Room link" value={roomLink} readOnly onFocus={event => event.target.select()} />}
       </div>
     </main>
