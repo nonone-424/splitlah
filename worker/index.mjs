@@ -157,37 +157,46 @@ async function receipt(request, url, env) {
   if (binary.length === 0) return fail(400, "Empty image");
   if (binary.length > MAX_IMAGE_BYTES) return fail(413, "Photo is too large");
 
-  let response;
-  try {
-    response = await fetch(ILMU_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 4000,
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "image", source: { type: "base64", media_type: mediaType, data: match[2] } },
-              { type: "text", text: PROMPT },
-            ],
-          },
-        ],
-      }),
-    });
-  } catch {
-    return fail(504, "The reading service did not answer");
+  // Two attempts: a single transient ILMU blip should not push the user onto
+  // the much weaker on-device fallback.
+  let response = null;
+  let lastDetail = "";
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      response = await fetch(ILMU_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 4000,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "image", source: { type: "base64", media_type: mediaType, data: match[2] } },
+                { type: "text", text: PROMPT },
+              ],
+            },
+          ],
+        }),
+      });
+    } catch {
+      response = null;
+      continue; // network error: retry once
+    }
+    if (response.ok) break;
+    lastDetail = await response.text().catch(() => "");
+    logEvent("receipt_upstream_error", { attempt: attempt + 1, status: response.status, detail: lastDetail.slice(0, 200) });
+    if (response.status !== 429 && response.status < 500) break; // only retry rate limits and server errors
   }
 
+  if (!response) return fail(504, "The reading service did not answer");
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    logEvent("receipt_upstream_error", { status: response.status, detail: detail.slice(0, 200) });
     return Response.json(
       {
         error: "The reading service failed",
         upstreamStatus: response.status,
-        upstream: detail.slice(0, 300),
+        upstream: lastDetail.slice(0, 300),
       },
       { status: 502, headers },
     );

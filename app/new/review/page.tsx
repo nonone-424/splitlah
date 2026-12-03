@@ -115,6 +115,7 @@ export default function ReviewReceipt() {
           receipt: parsed.totalCents === null ? "" : money(parsed.totalCents) });
         setScanSource("device");
         if (!parsed.items.length) setScanError("No priced items found. Add the items below or retake the photo.");
+        else if (parsed.items.length <= 3) setScanError("The online reader was unavailable and this photo is hard to read on-device. Check the lines below — a retake often reads better.");
       } catch {
         if (active) setScanError("The photo could not be read. Add the items below or retake the photo.");
       } finally {
