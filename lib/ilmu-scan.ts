@@ -73,59 +73,86 @@ async function preparePhoto(dataUrl: string): Promise<string | null> {
   return dataUrl.length <= MAX_DATA_URL_LENGTH && supported.test(dataUrl) ? dataUrl : null;
 }
 
-function failed(failure: ScanFailure, status?: number): ScanResult {
-  // Log only the reason/status, never raw photos, response text or keys.
-  logClientError("receipt-scan", status ? `${failure} (${status})` : failure);
+// Log only the stage, exception kind and HTTP status — never raw photos,
+// response text, origins of failed rooms or keys.
+function failed(failure: ScanFailure, detail?: string): ScanResult {
+  logClientError("receipt-scan", detail ? `${failure}: ${detail}` : failure);
   return { failure };
 }
 
-function fromResponse(status: number, body: unknown): ScanResult {
-  if (status === 400 || status === 413 || status === 415) return failed("photo", status);
-  if (status === 422) return failed("no-items", status);
-  if (status === 429) return failed("rate-limit", status);
-  if (status !== 200) return failed("service", status);
+function fromResponse(status: number, body: unknown, transport: string): ScanResult {
+  if (status === 400 || status === 413 || status === 415) return failed("photo", `${transport} status ${status}`);
+  if (status === 422) return failed("no-items", `${transport} status ${status}`);
+  if (status === 429) return failed("rate-limit", `${transport} status ${status}`);
+  if (status !== 200) return failed("service", `${transport} status ${status}`);
   const scan = normalise(body);
-  return scan ? { scan } : failed("no-items", status);
+  return scan ? { scan } : failed("no-items", `${transport} status ${status} empty`);
+}
+
+async function fetchScan(url: string, photo: string): Promise<ScanResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataUrl: photo }),
+      signal: controller.signal,
+    });
+    return fromResponse(response.status, response.ok ? await response.json().catch(() => null) : null, "fetch");
+  } catch (error) {
+    // Distinguish a timeout from a connection failure without leaking details.
+    if (error instanceof DOMException && error.name === "AbortError") return failed("network", "fetch timeout");
+    throw error; // let the caller try the next transport
+  } finally { clearTimeout(timer); }
+}
+
+async function nativeScan(url: string, photo: string): Promise<ScanResult> {
+  try {
+    const response = await CapacitorHttp.request({
+      url,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: { dataUrl: photo },
+      connectTimeout: 8000,
+      readTimeout: 90000,
+    });
+    return fromResponse(response.status, response.data, "native");
+  } catch (error) {
+    return failed("network", `native ${error instanceof Error && /timeout/i.test(error.message) ? "timeout" : "error"}`);
+  }
 }
 
 /**
  * Reads a bill with the ILMU vision model through our own room server.
  * The API key never reaches the phone; the server holds it.
  * Returns a classified failure so the caller can offer the right fallback.
+ *
+ * Transport: the app's WKWebView loads the deployed HTTPS origin, so a plain
+ * same-origin fetch is the most reliable path and is tried first. The native
+ * HTTP bridge is only a fallback for fetch rejections (it bypasses the
+ * WebView's network stack, but also its cookies and TLS stack).
  */
 export async function scanReceiptOnServer(code: string, dataUrl: string): Promise<ScanResult> {
-  try {
-  const photo = await preparePhoto(dataUrl);
+  let photo: string | null = null;
+  try { photo = await preparePhoto(dataUrl); } catch { photo = null; }
   if (!photo) return failed("photo");
-    // Prefer the served origin rather than the origin saved by an older room.
-    const served = typeof location !== "undefined" && location.protocol === "https:" ? location.origin : "";
-    const origin = served || (!Capacitor.isNativePlatform() ? location.origin : process.env.NEXT_PUBLIC_ROOM_ORIGIN || roomOrigin(code || PRACTICE_ROOM_CODE));
-    if (!origin) return failed("service");
-    const url = `${origin.replace(/\/$/, "")}/api/receipt`;
 
-    if (Capacitor.isNativePlatform()) {
-      const response = await CapacitorHttp.request({
-        url,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        data: { dataUrl: photo },
-        connectTimeout: 8000,
-        readTimeout: 90000,
-      });
-      return fromResponse(response.status, response.data);
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 90000);
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dataUrl: photo }),
-        signal: controller.signal,
-      });
-      return fromResponse(response.status, response.ok ? await response.json().catch(() => null) : null);
-    } finally { clearTimeout(timer); }
+  // Prefer the served origin rather than the origin saved by an older room.
+  const served = typeof location !== "undefined" && location.protocol === "https:" ? location.origin : "";
+  const origin = served
+    || (!Capacitor.isNativePlatform() ? location.origin : process.env.NEXT_PUBLIC_ROOM_ORIGIN || roomOrigin(code || PRACTICE_ROOM_CODE));
+  if (!origin) return failed("service", "no origin");
+  const url = `${origin.replace(/\/$/, "")}/api/receipt`;
+
+  try {
+    const viaFetch = await fetchScan(url, photo);
+    if (viaFetch.scan || !Capacitor.isNativePlatform()) return viaFetch;
+    // fetch reached the network but the server answered with an error —
+    // retrying over another transport cannot fix a 4xx/5xx response.
+    return viaFetch;
   } catch {
-    return failed("network");
+    if (!Capacitor.isNativePlatform()) return failed("network", "fetch error");
+    return nativeScan(url, photo);
   }
 }

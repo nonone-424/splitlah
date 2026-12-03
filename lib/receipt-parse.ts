@@ -46,6 +46,25 @@ function toCents(raw: string): number | null {
 const isNumeric = (cell: OcrCell) => toCents(cell.text) !== null;
 const rowText = (row: OcrRow) => row.cells.map(cell => cell.text).join(" ").trim();
 
+// Barcode/order/phone digits are long digit runs with no decimal point or
+// thousands separators. They must never be read as ringgit amounts: a single
+// EAN can dwarf any real meal bill. Prices carry a decimal part or separators;
+// bare 6+ digit runs are identifiers.
+const BARE_LONG_DIGITS = /^\d{6,}$/;
+// No single dish line is RM 10,000; anything above this is a misread
+// identifier or column mix-up, not a price. (Large corporate bills stay
+// far below this; genuine big orders still pass.)
+const MAX_LINE_CENTS = 1_000_000;
+const MAX_TOTAL_CENTS = 5_000_000;
+
+/** True when a cell's text is an identifier, not a price. */
+function looksLikeIdentifier(text: string): boolean {
+  const digits = text.replace(/[^\d]/g, "");
+  if (BARE_LONG_DIGITS.test(digits) && digits.length >= 6 && !/[.,]\d{1,2}$/.test(text.trim())) return true;
+  const cents = toCents(text);
+  return cents !== null && cents > MAX_LINE_CENTS;
+}
+
 /**
  * Vision returns one observation per column on table-style receipts. Group the
  * boxes into printed rows and keep each cell's horizontal position, so a value
@@ -100,7 +119,7 @@ function numericColumns(rows: OcrRow[], skip: (row: OcrRow) => boolean): Column[
     if (skip(row)) continue;
     for (const cell of row.cells) {
       const cents = toCents(cell.text);
-      if (cents === null || cents <= 0) continue;
+      if (cents === null || cents <= 0 || cents > MAX_TOTAL_CENTS) continue;
       const column = columns.find(candidate => Math.abs(candidate.x - cell.x) <= 0.04);
       if (column) {
         column.total += cents;
@@ -174,14 +193,17 @@ function pickAmount(row: OcrRow, amountX: number | null): Picked | null {
   const cell = cellAt(row, amountX);
   if (cell) {
     const cents = toCents(cell.text);
-    if (cents !== null) return { cents, cell };
+    if (cents !== null && cents <= MAX_TOTAL_CENTS && !looksLikeIdentifier(cell.text)) return { cents, cell };
   }
   // No column to point at: a bare number on its own wins, then a trailing price.
-  const bare = [...row.cells].reverse().find(entry => toCents(entry.text) !== null);
+  const bare = [...row.cells].reverse().find(entry => {
+    const cents = toCents(entry.text);
+    return cents !== null && cents <= MAX_TOTAL_CENTS && !looksLikeIdentifier(entry.text);
+  });
   if (bare) return { cents: toCents(bare.text) as number, cell: bare };
   for (let index = row.cells.length - 1; index >= 0; index -= 1) {
     const found = trailingPrice(row.cells[index]);
-    if (found) return { cents: found.cents, cell: row.cells[index], consumed: found.consumed };
+    if (found && found.cents <= MAX_TOTAL_CENTS) return { cents: found.cents, cell: row.cells[index], consumed: found.consumed };
   }
   return null;
 }
@@ -228,7 +250,7 @@ export function parseReceipt(input: OcrRow[] | string[]): ParsedReceipt {
     const picked = pickAmount(row, amountX);
     if (!picked) continue;
     const cents = picked.cents;
-    if (!Number.isSafeInteger(cents) || cents <= 0) continue;
+    if (!Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_LINE_CENTS) continue;
 
     // Quantity: from the qty column when the table has one, or from a "2 x" prefix.
     let quantity: number | null = null;

@@ -138,7 +138,15 @@ export default function ReviewReceipt() {
         setAmounts({ service: money(parsed.serviceCents), tax: money(parsed.sstCents),
           receipt: parsed.totalCents === null ? "" : money(parsed.totalCents) });
         setScanSource("device");
-        if (!parsed.items.length) setScanError(`${scanMessages[result.failure]} No items were read on this phone either.`);
+        // A single line far above any plausible meal price means the phone
+        // read a barcode or order number as an amount. Show nothing as a
+        // usable result — the user must recheck or type the items.
+        const absurd = parsed.items.filter(item => item.cents > 1_000_000);
+        if (absurd.length) {
+          setItems([]);
+          setPrinted(null);
+          setScanError(`${scanMessages[result.failure]} This photo was misread — a barcode or long number was taken for a price. Retake the photo or add the items manually.`);
+        } else if (!parsed.items.length) setScanError(`${scanMessages[result.failure]} No items were read on this phone either.`);
         else setScanError(`${scanMessages[result.failure]} Items below were read on this phone; check them carefully.`);
       } catch {
         if (active) setScanError(scanMessages[result.failure]);
