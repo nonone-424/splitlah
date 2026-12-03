@@ -167,6 +167,11 @@ export default function ReviewReceipt() {
 
       {reading ? (
         <div className="review-skeleton" role="status" aria-label="Reading your receipt">
+          <div className="review-reading">
+            {/* Spinner adapted from uiverse.io/galaxy by AHMED-MIT (MIT) */}
+            <div className="reading-spinner" aria-hidden="true" />
+            <p className="review-sample">Reading your photo with ILMU AI…</p>
+          </div>
           <div className="skeleton-row" />
           <div className="skeleton-row" />
           <div className="skeleton-row skeleton-row--short" />
@@ -175,7 +180,6 @@ export default function ReviewReceipt() {
             <div className="skeleton-block" />
             <div className="skeleton-block" />
           </div>
-          <p className="review-sample">Reading your photo with ILMU AI…</p>
         </div>
       ) : scanSource === "ai" ? (
         <p className="review-sample review-sample--scan">Read by ILMU AI. Check each line against your receipt.</p>
