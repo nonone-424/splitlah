@@ -10,6 +10,7 @@ import type { BillItem } from "../../../lib/bill";
 import { feeRate, money, parseAmount } from "../../../lib/money";
 import { canReadReceipts, readReceiptLines } from "../../../lib/receipt-ocr";
 import { scanReceiptOnServer } from "../../../lib/ilmu-scan";
+import type { ScanResult } from "../../../lib/ilmu-scan";
 import { parseReceipt, rowsFromLines } from "../../../lib/receipt-parse";
 import { takePendingReceipt } from "../../../lib/pending-photo";
 import { applyReviewItems, activeRoomCode, SAMPLE_RECEIPT } from "../../../lib/practice-room";
@@ -19,7 +20,15 @@ type ReceiptItem = BillItem;
 type Amounts = { service: string; tax: string; receipt: string };
 const emptyAmounts = { service: "", tax: "", receipt: "" };
 type Adjustment = "" | "equal" | "proportional";
-type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null };
+type ScanSource = "ai" | "device" | "sample" | "none";
+type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null; scanSource?: ScanSource };
+const scanMessages = {
+  photo: "This photo format or size could not be read. Try a JPEG or retake the photo.",
+  "no-items": "No priced items could be read. Try again with a clearer photo, or add the items manually.",
+  "rate-limit": "The online reader is busy. Wait a minute and try again.",
+  network: "Could not connect to the online reader. Check your internet and try again.",
+  service: "The online reader is temporarily unavailable. Try the scan again or add items below.",
+};
 
 export default function ReviewReceipt() {
   const router = useRouter();
@@ -27,9 +36,11 @@ export default function ReviewReceipt() {
   const [amounts, setAmounts] = useState<Amounts>(emptyAmounts);
   const [adjustment, setAdjustment] = useState<Adjustment>("");
   const [sample, setSample] = useState(false);
-  const [scanSource, setScanSource] = useState<"ai" | "device" | "sample">("sample");
+  const [scanSource, setScanSource] = useState<ScanSource>("none");
   const [ready, setReady] = useState(false);
   const photo = useRef<ReturnType<typeof takePendingReceipt>>(null);
+  const [scanAttempt, setScanAttempt] = useState(0);
+  const scanRequest = useRef<{ attempt: number; request: Promise<ScanResult> } | null>(null);
   const [reading, setReading] = useState(false);
   const [scanError, setScanError] = useState("");
   const [sawLines, setSawLines] = useState<string[]>([]);
@@ -64,10 +75,12 @@ export default function ReviewReceipt() {
         setAmounts(draft.amounts);
         setAdjustment(draft.adjustment);
         setSample(draft.sample);
+        setScanSource(draft.scanSource ?? (draft.sample ? "sample" : "none"));
         setPrinted(draft.printed ?? null);
       } else {
         if (Array.isArray(draft) && draft.every(item => typeof item?.name === "string" && Number.isSafeInteger(item.cents))) setItems(draft);
         setSample(true);
+        setScanSource("sample");
         setPrinted(SAMPLE_RECEIPT.receiptTotalCents);
         setAmounts({ service: money(SAMPLE_RECEIPT.serviceCents), tax: money(SAMPLE_RECEIPT.sstCents), receipt: money(SAMPLE_RECEIPT.receiptTotalCents) });
       }
@@ -77,13 +90,24 @@ export default function ReviewReceipt() {
     setItems([]);
     setAmounts(emptyAmounts);
     setSample(false);
+    setScanSource("none");
+    setScanError("");
+    setSawLines([]);
+    setPrinted(null);
+    setReady(false);
     let active = true;
     setReading(true);
     (async () => {
       // The ILMU vision model runs behind our own server, so the API key stays
       // off the phone. Fall back to on-device Vision if the service is down.
-      const remote = await scanReceiptOnServer(activeRoomCode(), pending.dataUrl);
+      // React may replay effects in development. Reuse the same request so a
+      // single user action does not spend two scans or hit the rate limit.
+      if (scanRequest.current?.attempt !== scanAttempt) {
+        scanRequest.current = { attempt: scanAttempt, request: scanReceiptOnServer(activeRoomCode(), pending.dataUrl) };
+      }
+      const result = await scanRequest.current.request;
       if (!active) return;
+      const remote = result.scan;
       if (remote) {
         setItems(remote.items.map((item, index) => ({ id: `scan-${index + 1}`, name: item.name, cents: item.cents })));
         setAmounts({
@@ -98,7 +122,7 @@ export default function ReviewReceipt() {
         return;
       }
       if (!canReadReceipts()) {
-        setScanError("Could not read that photo. Add the items below, or retake it.");
+        setScanError(scanMessages[result.failure]);
         setReading(false);
         setReady(true);
         return;
@@ -114,20 +138,20 @@ export default function ReviewReceipt() {
         setAmounts({ service: money(parsed.serviceCents), tax: money(parsed.sstCents),
           receipt: parsed.totalCents === null ? "" : money(parsed.totalCents) });
         setScanSource("device");
-        if (!parsed.items.length) setScanError("No priced items found. Add the items below or retake the photo.");
-        else if (parsed.items.length <= 3) setScanError("The online reader was unavailable and this photo is hard to read on-device. Check the lines below — a retake often reads better.");
+        if (!parsed.items.length) setScanError(`${scanMessages[result.failure]} No items were read on this phone either.`);
+        else setScanError(`${scanMessages[result.failure]} Items below were read on this phone; check them carefully.`);
       } catch {
-        if (active) setScanError("The photo could not be read. Add the items below or retake the photo.");
+        if (active) setScanError(scanMessages[result.failure]);
       } finally {
         if (active) { setReading(false); setReady(true); }
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [scanAttempt]);
 
   useEffect(() => {
-    if (ready) sessionStorage.setItem("tablesplit.review-items", JSON.stringify({ items, amounts, adjustment, sample, printed }));
-  }, [ready, items, amounts, adjustment, sample, printed]);
+    if (ready) sessionStorage.setItem("tablesplit.review-items", JSON.stringify({ items, amounts, adjustment, sample, printed, scanSource }));
+  }, [ready, items, amounts, adjustment, sample, printed, scanSource]);
 
   function openEditor(item?: ReceiptItem) {
     setEditing(item ?? null);
@@ -170,7 +194,7 @@ export default function ReviewReceipt() {
           <div className="review-reading">
             {/* Spinner adapted from uiverse.io/galaxy by AHMED-MIT (MIT) */}
             <div className="reading-spinner" aria-hidden="true" />
-            <p className="review-sample">Reading your photo with ILMU AI…</p>
+            <p className="review-sample">Reading your receipt…</p>
           </div>
           <div className="skeleton-row" />
           <div className="skeleton-row" />
@@ -182,16 +206,20 @@ export default function ReviewReceipt() {
           </div>
         </div>
       ) : scanSource === "ai" ? (
-        <p className="review-sample review-sample--scan">Read by ILMU AI. Check each line against your receipt.</p>
+        <p className="review-sample review-sample--scan">Read by AI — please check each line against your receipt.</p>
       ) : scanSource === "device" ? (
         <p className="review-sample review-sample--scan">Read on this phone (the online reader was unavailable). Check each line against your receipt.</p>
-      ) : (
+      ) : scanSource === "sample" ? (
         <p className="review-sample">Sample receipt — take a photo to read a real one.</p>
-      )}
+      ) : null}
 
       {scanError && (
         <div className="review-scan-error" role="alert">
           <p>{scanError}</p>
+          {photo.current && !reading && <div className="review-retry-actions">
+            <Button variant="secondary" onClick={() => setScanAttempt(attempt => attempt + 1)}>{items.length ? "Scan again (replace items)" : "Scan again"}</Button>
+            <Button variant="text" onClick={() => router.push("/new/retry")}>Retake photo</Button>
+          </div>}
           {sawLines.length > 0 && (
             <details>
               <summary>What the phone saw</summary>

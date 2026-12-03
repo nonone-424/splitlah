@@ -1,0 +1,37 @@
+/* Adapted from Uiverse.io by AHMED-MIT:
+   https://github.com/uiverse-io/galaxy/blob/main/loaders/AHMED-MIT_curly-rabbit-4.html
+   MIT License — see LICENSE in this directory. */
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  display: inline-grid;
+  flex: none;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-block-color: color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 50%;
+  animation: galaxySpin 1s infinite linear;
+}
+.spinner::before,
+.spinner::after {
+  content: "";
+  grid-area: 1 / 1;
+  margin: 1px;
+  border: inherit;
+  border-radius: 50%;
+}
+.spinner::before {
+  border-block-color: currentColor;
+  animation: galaxySpin 0.5s infinite linear reverse;
+}
+.spinner::after {
+  margin: 5px;
+}
+@keyframes galaxySpin {
+  to { transform: rotate(1turn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner, .spinner::before {
+    animation: none;
+  }
+}

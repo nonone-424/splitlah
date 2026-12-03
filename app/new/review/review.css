@@ -17,6 +17,7 @@
 .review-sample--scan { color: var(--success); font-weight: 600; }
 .review-scan-error { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #fdf3f1; border: 1px solid #e2b7b0; color: var(--error); font-size: 13px; line-height: 18px; }
 .review-scan-error p { margin: 0; }
+.review-retry-actions { display: grid; gap: 4px; margin-top: 10px; }
 .review-scan-error details { margin-top: 8px; color: #4a526d; }
 .review-scan-error summary { cursor: pointer; font-weight: 600; }
 .review-scan-error ol { margin: 6px 0 0; padding-left: 18px; }
