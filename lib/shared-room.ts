@@ -1,4 +1,5 @@
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
+import { logClientError } from "./client-log";
 import type { Bill } from "./bill";
 import { memberUrl, saveBill, loadBill, setCurrentMemberId, clearCurrentMemberId, getCurrentMemberId } from "./practice-room";
 
@@ -36,12 +37,12 @@ export async function roomRequest(code: string, action = "", data?: unknown) {
   let result;
   if (Capacitor.isNativePlatform()) {
     const response = await CapacitorHttp.request({url, method, headers, data, connectTimeout:6000, readTimeout:10000});
-    if (response.status !== 200) throw Object.assign(new Error(response.data?.error || "Could not reach the shared room."),{status:response.status});
+    if (response.status !== 200) { logClientError("room-request", `${action || "get"} ${response.status} ${response.data?.error ?? ""}`); throw Object.assign(new Error(response.data?.error || "Could not reach the shared room."),{status:response.status}); }
     result = response.data;
   } else {
     const response = await fetch(url, {method, headers, cache:"no-store", signal:AbortSignal.timeout(10000), body: action ? JSON.stringify(data) : undefined});
     result = await response.json();
-    if (!response.ok) throw Object.assign(new Error(result.error || "Could not reach the shared room."),{status:response.status});
+    if (!response.ok) { logClientError("room-request", `${action || "get"} ${response.status} ${result.error ?? ""}`); throw Object.assign(new Error(result.error || "Could not reach the shared room."),{status:response.status}); }
   }
   if (result.invite) localStorage.setItem(prefix(code),result.invite);
   localStorage.setItem(prefix(code) + ".origin",origin);
