@@ -45,6 +45,13 @@ function firstJson(text) {
   }
 }
 
+// Structured console logging. Cloudflare keeps these under wrangler tail /
+// the dashboard Logs tab, so incidents can be traced after the fact.
+// Never log tokens, invites, phone numbers, QR images or any key material.
+function logEvent(event, fields = {}) {
+  console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...fields }));
+}
+
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
@@ -124,12 +131,15 @@ async function receipt(request, url, env) {
   if (request.method !== "POST") return fail(405, "Method not allowed");
 
   const key = env.ILMU_API_KEY;
-  if (!key) return fail(503, "Receipt scanning is not configured");
+  if (!key) { logEvent("receipt_not_configured"); return fail(503, "Receipt scanning is not configured"); }
 
   const ip = request.headers.get("cf-connecting-ip") || "local";
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter(time => now - time < RATE_WINDOW_MS);
-  if (recent.length >= RATE_LIMIT) return fail(429, "Too many scans, try again in a minute");
+  if (recent.length >= RATE_LIMIT) {
+    logEvent("receipt_rate_limited", { ipPrefix: ip.split(".").slice(0, 2).join(".") });
+    return fail(429, "Too many scans, try again in a minute");
+  }
   recent.push(now);
   hits.set(ip, recent);
 
@@ -172,6 +182,7 @@ async function receipt(request, url, env) {
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
+    logEvent("receipt_upstream_error", { status: response.status, detail: detail.slice(0, 200) });
     return Response.json(
       {
         error: "The reading service failed",
@@ -183,6 +194,7 @@ async function receipt(request, url, env) {
   }
 
   const payload = await response.json().catch(() => null);
+  logEvent("receipt_ok", { items: payload ? (payload.content || []).length : -1 });
   const text = (payload?.content || []).map(block => block?.text || "").join("");
   const parsed = firstJson(text);
   if (!parsed || !Array.isArray(parsed.items)) return fail(502, "Could not read that photo");
