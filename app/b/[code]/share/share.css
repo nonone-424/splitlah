@@ -58,3 +58,12 @@
 .share-footer { margin-top: auto; padding-top: 24px; display: grid; gap: 8px; }
 .share-paid { margin: 0; text-align: center; color: var(--success); font-size: 13px; line-height: 18px; }
 .share-empty { margin-top: 32px; }
+
+/* Breakdown reveal: height follows the content (grid 0fr -> 1fr) */
+@media (prefers-reduced-motion:no-preference) {
+  .share-reveal { display:grid; grid-template-rows:0fr; transition:grid-template-rows 340ms var(--spring-ease); }
+  .share-reveal > section { overflow:hidden; min-height:0; opacity:0; transform:translateY(-6px); transition:opacity 260ms ease, transform 300ms ease; }
+  .share-reveal--open { grid-template-rows:1fr; }
+  .share-reveal--open > section { opacity:1; transform:none; }
+}
+@media (prefers-reduced-motion:reduce) { .share-reveal { display:contents; } }

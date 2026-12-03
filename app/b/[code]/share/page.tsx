@@ -105,7 +105,7 @@ export default function SharePage() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={expanded ? "share-chevron share-chevron--open" : "share-chevron"} aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
 
-      {expanded ? (
+      <div className={`share-reveal ${expanded ? "share-reveal--open" : ""}`}>
         <section className="share-lines" aria-label="How your share is calculated">
           <ul>
             {lines.map(line => (
@@ -119,7 +119,8 @@ export default function SharePage() {
             {share.sstCents > 0 && <li><span>SST</span><span className="share-value">{money(share.sstCents)}</span></li>}
           </ul>
         </section>
-      ) : (
+      </div>
+      {expanded ? null : (
         <section className="share-collapsed" aria-label="Items and fees">
           <span>Items and fees</span>
           <span className="share-value">{rm(share.totalCents)}</span>

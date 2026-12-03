@@ -17,11 +17,17 @@ export default function TablePage() {
   const [bill, setBill] = useState<Bill | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [confirmation, setConfirmation] = useState({ snapshot: "", count: 0, unfinished: 0 });
   async function removeMember(memberId:string) {
     if (!bill || !owner || busy || bill.settled || !window.confirm("Remove this member and release their dishes?")) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      setLeaving(memberId);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      setLeaving(null);
+    }
     setBusy(true);
     try { if (shared(bill.roomCode)) setBill(await roomRequest(bill.roomCode,"remove",{memberId})); else { const next={...bill,members:bill.members.filter(m=>m.id!==memberId)};saveBill(next);setBill(next); } }
     catch { window.alert("Could not remove this member. Try again."); } finally {setBusy(false);}
@@ -158,7 +164,7 @@ export default function TablePage() {
         <span>Bill total</span>
         <strong>{rm(bill.receiptTotalCents)}</strong>
       </div>
-      {!bill.settled && owner && <section className="summary-who table-members"><h2>Members · {bill.members.length}</h2><ul>{bill.members.map(m=><li key={m.id} className="table-member-row"><span className="table-member-name">{m.name} · {equal ? "Joined" : m.ready ? "Ready" : "Picking"}</span>{m.id!==payerMemberId(bill)&&<button disabled={busy} className="table-member-remove" onClick={()=>removeMember(m.id)}>Remove</button>}</li>)}</ul></section>}
+      {!bill.settled && owner && <section className="summary-who table-members"><h2>Members · {bill.members.length}</h2><ul>{bill.members.map(m=><li key={m.id} className={`table-member-row ${leaving === m.id ? "table-member-row--leaving" : ""}`}><span className="table-member-name">{m.name} · {equal ? "Joined" : m.ready ? "Ready" : "Picking"}</span>{m.id!==payerMemberId(bill)&&<button disabled={busy} className="table-member-remove" onClick={()=>removeMember(m.id)}>Remove</button>}</li>)}</ul></section>}
 
       <div className="table-footer">
         {bill.settled ? (

@@ -87,3 +87,12 @@
 .table-member-name { font-weight: 500; }
 .table-member-remove { background: #f4f1e8; border: 0; border-radius: 10px; padding: 6px 14px; color: var(--blue); font-size: 13px; font-weight: 600; min-height: 32px; }
 .table-member-remove:disabled { opacity: .45; }
+
+/* removed member row flies away along a curve before it disappears */
+@media (prefers-reduced-motion:no-preference) {
+  .table-member-row--leaving { animation:row-fly-away 300ms cubic-bezier(.4,.2,.6,1) forwards; }
+  @keyframes row-fly-away {
+    0% { transform:translateX(0) scale(1) rotate(0deg); opacity:1; }
+    100% { transform:translateX(46px) scale(.78) rotate(3deg); opacity:0; }
+  }
+}

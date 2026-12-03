@@ -26,6 +26,7 @@ export default function DishesPage() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [burstId, setBurstId] = useState<string | null>(null);
+  const [landing, setLanding] = useState(false);
   const [filter,setFilter] = useState<DishFilter>("all");
 
   const refresh = useCallback(() => {
@@ -40,6 +41,12 @@ export default function DishesPage() {
   useEffect(refresh, [refresh]);
   useResume(refresh);
 
+  const claimedSoFar = bill ? bill.items.filter(item => membersClaiming(bill, item.id).length > 0).length : 0;
+  useEffect(() => {
+    setLanding(true);
+    const timer = window.setTimeout(() => setLanding(false), 650);
+    return () => window.clearTimeout(timer);
+  }, [claimedSoFar]);
   const me = bill && memberId ? bill.members.find(entry => entry.id === memberId) ?? null : null;
   const split = useMemo(() => (bill ? computeSplit(bill) : null), [bill]);
   const claimedCount = bill ? bill.items.filter(item => membersClaiming(bill, item.id).length > 0).length : 0;
@@ -110,7 +117,7 @@ export default function DishesPage() {
         <span className="claim-progress-names">{names}</span>
         <span className="claim-progress-count">{claimedCount} of {bill.items.length} claimed</span>
         <span className="claim-progress-bar" aria-hidden="true">
-          <span style={{ transform: `scaleX(${bill.items.length ? claimedCount / bill.items.length : 0})` }} />
+          <span className={landing ? "claim-fill--landing" : undefined} style={{ "--claim-from": String(Math.max(0, claimedSoFar - 1) / Math.max(1, bill.items.length)), "--claim-to": String(claimedSoFar / Math.max(1, bill.items.length)) } as React.CSSProperties} />
         </span>
       </div>
 
