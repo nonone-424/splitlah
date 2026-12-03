@@ -167,3 +167,5 @@ ios/DerivedData/
 
 # wrangler local cache
 .wrangler/
+
+.DS_Store
