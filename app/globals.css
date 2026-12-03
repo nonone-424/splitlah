@@ -266,11 +266,23 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
   .join-panel[open]::backdrop, .saved-bill-sheet[open]::backdrop,
   .settle-confirm[open]::backdrop, .receipt-editor[open]::backdrop { animation:spring-backdrop 240ms ease-out both; }
   .claim-item { transition:background-color 140ms ease, border-color 140ms ease; }
+  /* selected filter chip pops; neighbours yield space around it */
+  .claim-filters button { transition:transform 260ms var(--spring-ease), background-color 160ms ease, color 160ms ease, translate 260ms var(--spring-ease); }
+  .claim-filters button[aria-pressed="true"] { transform:scale(1.08); }
+  .claim-filters button[aria-pressed="true"] + button { translate:-3px 0; }
+  .claim-filters button:has(+ button[aria-pressed="true"]) { translate:3px 0; }
   .claim-item--mine .claim-check, .join-colour--selected .join-colour-dot,
   .join-member-avatar { animation:spring-selection 380ms cubic-bezier(.24, .9, .3, 1.05); }
   .motion-amount { animation:spring-number 360ms cubic-bezier(.24, .9, .3, 1.05); }
   .paid-stamp { animation:spring-selection 470ms cubic-bezier(.24, .9, .3, 1.05); }
-  .claim-progress-bar > span { transition:transform 420ms var(--spring-ease); }
+  /* progress fill overshoots its target by 4% then springs back — each claimed dish lands with intent */
+  .claim-progress-bar > span { transition:transform 560ms cubic-bezier(.22,1.1,.3,1.05); }
+  @keyframes progress-landing {
+    0% { transform:scaleX(var(--claim-from,0)); }
+    70% { transform:scaleX(calc(var(--claim-to,1) * 1.04)); }
+    100% { transform:scaleX(var(--claim-to,1)); }
+  }
+  .claim-progress-bar > span.claim-fill--landing { animation:progress-landing 600ms cubic-bezier(.25,.9,.3,1) both; }
   .share-chevron { transition:transform 340ms var(--spring-ease); }
 }
 @media (prefers-reduced-motion:reduce) {

@@ -34,6 +34,7 @@ export default function ReviewReceipt() {
   const [scanError, setScanError] = useState("");
   const [sawLines, setSawLines] = useState<string[]>([]);
   const [editing, setEditing] = useState<ReceiptItem | null>(null);
+  const [leavingId, setLeavingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [quantity,setQuantity] = useState("1");
   const [price, setPrice] = useState("");
@@ -200,7 +201,7 @@ export default function ReviewReceipt() {
 
       <section className="review-items" aria-label="Receipt items">
         {items.map(item => (
-          <div className="review-item" key={item.id}>
+          <div className={`review-item ${leavingId === item.id ? "review-item--leaving" : ""}`} key={item.id}>
             <span>{item.name}{item.quantity !== undefined && item.unitCents !== undefined && item.quantity * item.unitCents !== item.cents &&
               <small className="review-warning">Check: {item.quantity} × {money(item.unitCents)} ≠ {money(item.cents)}</small>}</span>
             <span className="review-item-price">{money(item.cents)}</span>
@@ -235,7 +236,16 @@ export default function ReviewReceipt() {
           <label>Servings<input type="number" min="1" max="100" value={quantity} onChange={e=>setQuantity(e.target.value)} required /></label>
           {error && <p className="error-message" role="alert">{error}</p>}
           <Button type="submit">Save item</Button>
-          {editing && <Button variant="text" onClick={() => { setItems(rows => rows.filter(row => row.id !== editing.id)); setAdjustment(""); dialog.current?.close(); }}>Remove item</Button>}
+          {editing && <Button variant="text" onClick={() => {
+            const removeId = editing.id;
+            if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+              setLeavingId(removeId);
+              window.setTimeout(() => { setItems(rows => rows.filter(row => row.id !== removeId)); setLeavingId(null); }, 300);
+            } else {
+              setItems(rows => rows.filter(row => row.id !== removeId));
+            }
+            setAdjustment(""); dialog.current?.close();
+          }}>Remove item</Button>}
           <Button variant="text" onClick={() => dialog.current?.close()}>Cancel</Button>
         </form>
       </dialog>
