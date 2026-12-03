@@ -8,9 +8,9 @@ export async function nativePhoto(source: "camera" | "gallery"): Promise<File | 
     const photo = await Camera.getPhoto({
       source: source === "camera" ? CameraSource.Camera : CameraSource.Photos,
       resultType: CameraResultType.DataUrl,
-      quality: 88,
-      width: 1800,
-      height: 1800,
+      quality: 92,
+      width: 3200,
+      height: 3200,
       correctOrientation: true,
       saveToGallery: false,
     });
