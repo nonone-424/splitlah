@@ -268,11 +268,7 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
   .join-panel[open]::backdrop, .saved-bill-sheet[open]::backdrop,
   .settle-confirm[open]::backdrop, .receipt-editor[open]::backdrop { animation:spring-backdrop 240ms ease-out both; }
   .claim-item { transition:background-color 140ms ease, border-color 140ms ease; }
-  /* selected filter chip pops; neighbours yield space around it */
-  .claim-filters button { transition:transform 260ms var(--spring-ease), background-color 160ms ease, color 160ms ease, translate 260ms var(--spring-ease); }
-  .claim-filters button[aria-pressed="true"] { transform:scale(1.08); }
-  .claim-filters button[aria-pressed="true"] + button { translate:-3px 0; }
-  .claim-filters button:has(+ button[aria-pressed="true"]) { translate:3px 0; }
+  .claim-filters button { transition:background-color 160ms ease, color 160ms ease; }
   .claim-item--mine .claim-check, .join-colour--selected .join-colour-dot,
   .join-member-avatar { animation:spring-selection 380ms cubic-bezier(.24, .9, .3, 1.05); }
   .motion-amount { animation:spring-number 360ms cubic-bezier(.24, .9, .3, 1.05); }
