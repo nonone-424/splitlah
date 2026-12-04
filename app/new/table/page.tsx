@@ -136,7 +136,7 @@ export default function TablePage() {
 
           {unclaimed.length > 0 ? (
             <p className="table-strip table-strip--warn">
-              {unclaimed.length} {unclaimed.length === 1 ? "item still needs" : "items still need"} an owner.
+              {plural(lang, unclaimed.length, "table.itemStillNeedOne", "table.itemStillNeedMany")}
             </p>
           ) : (
             <p className="table-strip table-strip--ok">{bill.tableSharedItemIds?.length ? t(lang, K.allInSplit) : t(lang, K.allClaimedTable)}</p>

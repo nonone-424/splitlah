@@ -167,8 +167,8 @@ export default function DishesPage() {
               <span className="claim-waiting-title">{me.ready ? t(lang, K.waitingSettle, { payer: payerName }) : t(lang, K.finishReady)}</span>
               <span className="claim-waiting-sub">
                 {allClaimed
-                  ? "All dishes are claimed."
-                  : `${bill.items.length - claimedCount} ${bill.items.length - claimedCount === 1 ? "dish still needs" : "dishes still need"} an owner.`}
+                  ? t(lang, K.allDishesClaimed)
+                  : plural(lang, bill.items.length - claimedCount, "dishes.stillNeedOne", "dishes.stillNeedMany")}
               </span>
             </div>
             <Button disabled={busy} onClick={finishPicking}>{me.ready ? t(lang, K.editSelections) : t(lang, K.finishPicking)}</Button>
