@@ -1,4 +1,4 @@
-#SplitLah - rules for AI coding agents
+# SplitLah - rules for AI coding agents
 
 Read this file before every task. The live app is https://splitlah.a215445.workers.dev
 (Worker name "splitlah", deployed from main).
