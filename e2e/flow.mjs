@@ -541,7 +541,7 @@ await step("08H 汇总：显示成员已付状态", async () => {
   });
   await page.goto(`${BASE}/new/table/summary`, { waitUntil: "networkidle" });
   await page.waitForTimeout(2500);
-  expect((await body()).includes("Transfer reported"), "汇总里没有已付标记");
+  expect((await body()).includes("Marked as paid"), "汇总里没有已付标记");
 });
 
 await step("08H 汇总：账单弹层和房间返回不产生循环", async () => {
