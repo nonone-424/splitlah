@@ -101,7 +101,7 @@ export default function TablePage() {
         description={
           owner
             ? equal
-              ? t(lang, K.equalSplitMembers, { n: bill.members.length })
+              ? plural(lang, bill.members.length, "table.equalSplitMembersOne", "table.equalSplitMembers")
               : t(lang, K.checkDishes)
             : t(lang, K.readOnlyPayer)
         }
@@ -193,7 +193,7 @@ export default function TablePage() {
       </div>
       <dialog ref={dialog} className="settle-confirm" aria-labelledby="settle-title" aria-describedby="settle-message">
         <h2 id="settle-title">{t(lang, K.settleTitle)}</h2>
-        <p id="settle-message">{confirmation.count > 0 && `${t(lang, K.settleUnclaimed, { n: confirmation.count })} `}{confirmation.unfinished > 0 && t(lang, K.settleUnfinished, { n: confirmation.unfinished })}</p>
+        <p id="settle-message">{confirmation.count > 0 && `${plural(lang, confirmation.count, "table.settleUnclaimedOne", "table.settleUnclaimedMany")} `}{confirmation.unfinished > 0 && t(lang, K.settleUnfinished, { n: confirmation.unfinished })}</p>
         <ul className="settlement-preview">{computeSplit(settleBill(bill,unclaimed)).shares.map(s=><li key={s.memberId}>{bill.members.find(m=>m.id===s.memberId)?.name} <strong>{rm(s.totalCents)}</strong></li>)}</ul>
         <Button onClick={() => settle(true)}>{t(lang, K.settleConfirmBtn)}</Button>
         <Button variant="secondary" onClick={() => dialog.current?.close()}>{t(lang, K.cancel)}</Button>
