@@ -1,4 +1,4 @@
-# AA (SplitLah)
+# SplitLah
 
 **Split the bill with friends from one receipt photo.** Built with ILMUcode.
 
@@ -26,7 +26,7 @@ With a real receipt, tap **Scan receipt** or **Upload a photo** instead of **Ent
 
 ## Why we built it
 
-We built AA for the people we split bills with every week: our roommates and our
+We built SplitLah for the people we split bills with every week: our roommates and our
 friends at university. We often go out together, for makan after class, birthday
 dinners, trips and group shopping, and usually one person pays for everyone.
 
@@ -34,7 +34,7 @@ Splitting that bill is harder than it sounds. A receipt can have a dozen items, 
 shared and some not, plus service charge and SST. And once everyone is busy again,
 people forget. The payer ends up chasing friends for days, or never gets paid back.
 
-AA makes it simple: the payer snaps the receipt, everyone ticks what they ate, the
+SplitLah makes it simple: the payer snaps the receipt, everyone ticks what they ate, the
 app does the maths, and everyone can see who has paid.
 
 ## How it works
@@ -91,9 +91,26 @@ npx wrangler deploy    # deploy Worker + static assets
 
 Set the API key once with `npx wrangler secret put ILMU_API_KEY`.
 
+## Credits
+
+SplitLah is built on these open-source projects and services. Thank you to their authors.
+
+| Component | What we use it for | License |
+| --- | --- | --- |
+| Next.js, React | App framework | MIT |
+| Tailwind CSS | Styling | MIT |
+| Capacitor (core, camera, haptics, iOS) | iPhone app shell | MIT |
+| qrcode | Room QR codes | MIT |
+| jsQR | Scanning a room QR code | Apache-2.0 |
+| Uiverse.io galaxy loader (`components/galaxy/`) | Loading animation while the receipt is read | MIT |
+| Playwright | End-to-end tests | Apache-2.0 |
+| TypeScript | Type checking | Apache-2.0 |
+| Cloudflare Workers + Durable Objects | Hosting and live rooms | Service |
+| ILMU API (`ilmu-glm-5.3-flash`) | Reading receipt photos | Service |
+
 ## Team
 
 - **nonone-424**: backend, deployment
 - **a215445-coder**: frontend, testing
 
-Tools other than ILMUcode are recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md).
+Product code was written with ILMUcode. Any product code written with another tool is recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md). Planning notes and parts of this README and AGENTS.md were drafted with Claude; the organisers allow any tool for non-code work.
