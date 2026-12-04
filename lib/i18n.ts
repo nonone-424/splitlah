@@ -270,7 +270,7 @@ K.unclaimed = add("dishes.unclaimed", "Unclaimed", "Belum dipilih");
 K.tableNav = add("table.nav", "Table progress", "Perkembangan meja");
 K.settleTitle = add("table.settleTitle", "Settle this table?", "Lunaskan meja ini?");
 K.settleConfirmBtn = add("table.confirm", "Confirm and settle", "Sahkan dan lunaskan");
-K.settleUnclaimed = add("table.unclaimed", "{n} unclaimed dish(es) will be split equally among everyone.", "{n} juadah tidak dipilih akan dibahagi sama rata kepada semua.");
+K.settleUnclaimed = add("table.settleUnclaimed", "{n} unclaimed dish(es) will be split equally among everyone.", "{n} juadah tidak dipilih akan dibahagi sama rata kepada semua.");
 K.settleUnfinished = add("table.unfinished", "{n} member(s) are still picking.", "{n} ahli masih memilih.");
 K.settle = add("table.settle", "Settle", "Lunas");
 K.removeMember = add("table.removeMember", "Remove this person? Their dishes will go back to unclaimed.", "Buang orang ini? Juadahnya akan kembali kepada belum dipilih.");
@@ -380,7 +380,7 @@ K.picker = add("table.picker", "{name}’s table", "Meja {name}");
 // ---------- review extras ----------
 K.reviewScanNav = add("review.scanNav", "Scan receipt", "Imbas resit");
 K.checkEachLine = add("review.checkLine", "Check each line against your receipt.", "Semak setiap baris dengan resit anda.");
-K.scanPhotoMsg = add("review.photoFormat", "This photo format or size could not be read. Try a JPEG or retake the photo.", "Format atau saiz foto ini tidak dapat dibaca. Cuba JPEG atau ambil semula.");
+K.photoFormat = add("review.photoFormat", "This photo format or size could not be read. Try a JPEG or retake the photo.", "Format atau saiz foto ini tidak dapat dibaca. Cuba JPEG atau ambil semula.");
 K.noItemsMsg = add("review.noItemsMsg", "No priced items could be read. Try again with a clearer photo, or add the items manually.", "Tiada juadah berharga dapat dibaca. Cuba foto lebih jelas atau tambah juadah secara manual.");
 K.busyMsg = add("review.busyMsg", "The online reader is busy. Wait a minute and try again.", "Pembaca dalam talian sedang sibuk. Tunggu seminit dan cuba lagi.");
 K.networkMsg = add("review.networkMsg", "Could not connect to the online reader. Check your internet and try again.", "Tidak dapat menyambung kepada pembaca dalam talian. Semak internet anda dan cuba lagi.");
@@ -444,7 +444,7 @@ K.awaitingTransfer = add("summary.awaitingTransfer", "Not paid yet", "Belum diba
 K.billSummaryNav = add("summary.navTitle", "Bill summary", "Ringkasan bil");
 K.yourShareTitle = add("share.yourShareTitle", "Your share", "Bahagian anda");
 K.estimatedShare = add("share.estimated", "Estimated share", "Anggaran bahagian");
-K.yourOwnShare = add("share.ownShare", "Your own share", "Bahagian anda sendiri");
+K.ownShare = add("share.ownShare", "Your own share", "Bahagian anda sendiri");
 K.youOwe = add("share.youOwe", "You owe {payer}", "Anda berhutang {payer}");
 K.howCalculated = add("share.howCalc", "How your share is calculated", "Cara bahagian anda dikira");
 K.backYourDishes = add("share.backDishes", "Back to your dishes", "Kembali ke juadah anda");
@@ -476,8 +476,31 @@ K.copyAmount = add("pay.copyAmount", "Copy amount", "Salin jumlah");
 K.joinInvalidPaste = add("home.joinInvalidPaste", "That doesn't look like a SplitLah invite link. Check the link and try again.", "Nampaknya ini bukan pautan jemputan SplitLah. Semak pautan dan cuba lagi.");
 K.openCameraFail = add("home.openCameraFail", "Could not open your camera or photos. Check permissions in Settings.", "Kamera atau foto anda tidak dapat dibuka. Semak kebenaran dalam Tetapan.");
 
-K.ownShare = add("share.ownShare", "Your own share", "Bahagian anda sendiri");
 
-K.photoFormat = add("review.photoFormat", "This photo format or size could not be read. Try a JPEG or retake the photo.", "Format atau saiz foto ini tidak dapat dibaca. Cuba JPEG atau ambil semula.");
 
 K.shareInviteAgain = add("summary.shareInviteAgain", "Share invite link again", "Kongsi pautan jemputan semula");
+
+// ---------- table / summary audit round ----------
+K.inviteMore = add("table.inviteMore", "Invite more friends", "Jemput lebih ramai rakan");
+K.settleBill = add("table.settleBill", "Settle bill", "Selesaikan bil");
+K.membersTitleShort = add("table.membersShort", "Members", "Ahli");
+K.nobodyJoined = add("table.nobodyJoined", "Nobody has joined yet.", "Belum sesiapa menyertai.");
+K.billTotal = add("table.billTotal", "Bill total", "Jumlah bil");
+K.tableSettled = add("table.settledMsg", "Table settled.", "Meja telah dilunaskan.");
+K.equalSplitMembers = add("table.equalSplitMembers", "Equal split · {n} member(s)", "Bahagi sama rata · {n} ahli");
+K.startBillBtn = add("table.startBill", "Start a bill", "Mula bil");
+K.membersAria = add("table.membersAria", "Members", "Ahli");
+K.summaryTableTotal = add("summary.tableTotal", "Table total", "Jumlah meja");
+K.awaitingUpdates = add("summary.awaitingUpdates", "Awaiting transfer updates", "Menunggu kemas kini pindahan");
+K.whoOwesTitle = add("summary.whoOwesTitle", "Who owes what", "Siapa berhutang apa");
+K.doneBackHome = add("summary.doneBackHome", "Done · Back to home", "Selesai · Kembali ke utama");
+K.waitingSettleBill = add("share.waitingSettleBill", "Waiting for {payer} to settle the bill.", "Menunggu {payer} melunaskan bil.");
+K.leaveConfirmShort = add("share.leaveConfirm", "Leave this table?", "Tinggalkan meja ini?");
+K.leaveFailShort = add("share.leaveFail", "Could not leave table.", "Tidak dapat meninggalkan meja.");
+K.selectedReceiptAlt = add("home.selectedReceiptAlt", "Your selected receipt", "Resit pilihan anda");
+K.imageSelectedFallback = add("home.imageSelected", "Image selected", "Imej dipilih");
+
+// ---------- receipt original toggle ----------
+K.viewOriginalReceipt = add("review.viewOriginal", "View original receipt", "Lihat resit asal");
+K.hideOriginalReceipt = add("review.hideOriginal", "Hide original receipt", "Sembunyikan resit asal");
+K.originalReceiptAlt = add("review.originalAlt", "Original receipt", "Resit asal");

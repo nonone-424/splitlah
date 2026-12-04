@@ -83,7 +83,7 @@ export default function TablePage() {
     return (
       <main className="table-screen">
         <BillHeader backHref="/" backLabel={t(lang, K.backToHome)} navigationTitle={t(lang, K.tableNavTitle)} title={t(lang, K.noTableYet)} description={t(lang, K.startBillFirstTable)} />
-        <div className="table-empty"><Button onClick={() => router.push("/")}>Start a bill</Button></div>
+        <div className="table-empty"><Button onClick={() => router.push("/")}>{t(lang, K.startBillBtn)}</Button></div>
       </main>
     );
   }
@@ -96,12 +96,12 @@ export default function TablePage() {
       <BillHeader
         backHref={bill.settled ? owner ? `/new/table/summary?room=${bill.roomCode}` : "/" : `/new/invite?room=${bill.roomCode}`}
         backLabel={bill.settled ? owner ? t(lang, K.backToSummary) : t(lang, K.backToHome) : t(lang, K.backToInvitation)}
-        navigationTitle={`Room ${bill.roomCode}`}
+        navigationTitle={t(lang, K.roomNav, { code: bill.roomCode })}
         title={equal ? bill.title : `${payerName}’s table`}
         description={
           owner
             ? equal
-              ? `Equal split · ${bill.members.length} ${bill.members.length === 1 ? "member" : "members"}`
+              ? t(lang, K.equalSplitMembers, { n: bill.members.length })
               : t(lang, K.checkDishes)
             : t(lang, K.readOnlyPayer)
         }
@@ -145,7 +145,7 @@ export default function TablePage() {
       )}
 
       {equal && (
-        <section className="table-equal" aria-label="Members">
+        <section className="table-equal" aria-label={t(lang, K.membersAria)}>
           <h2>Members</h2>
           <ul>
             {bill.members.map(member => {
@@ -157,13 +157,13 @@ export default function TablePage() {
                 </li>
               );
             })}
-            {bill.members.length === 0 && <li><span>Nobody has joined yet.</span></li>}
+            {bill.members.length === 0 && <li><span>{t(lang, K.nobodyJoined)}</span></li>}
           </ul>
         </section>
       )}
 
       <div className="table-total">
-        <span>Bill total</span>
+        <span>{t(lang, K.billTotal)}</span>
         <strong>{rm(bill.receiptTotalCents)}</strong>
       </div>
       {!bill.settled && owner && <section className="summary-who table-members"><h2>{t(lang, K.membersTitle, { n: bill.members.length })}</h2><ul>{bill.members.map(m=><li key={m.id} className={`table-member-row ${leaving === m.id ? "table-member-row--leaving" : ""}`}><span className="table-member-name">{m.name} · {equal ? t(lang, K.joinedShort) : m.ready ? t(lang, K.readyShort) : t(lang, K.pickingShort)}</span>{m.id!==payerMemberId(bill)&&<button disabled={busy} className="table-member-remove" onClick={()=>removeMember(m.id)}>{t(lang, K.removeMemberBtn)}</button>}</li>)}</ul></section>}
@@ -171,14 +171,14 @@ export default function TablePage() {
       <div className="table-footer">
         {bill.settled ? (
           <>
-            <p className="table-settled" role="status">Table settled.</p>
+            <p className="table-settled" role="status">{t(lang, K.tableSettled)}</p>
           </>
         ) : !owner ? (
           <p className="table-hint">Only {payerName} can settle. You can close this screen and wait for the update.</p>
         ) : (
           <>
-            <Button onClick={() => router.push(`/new/invite?room=${bill.roomCode}`)}>Invite more friends</Button>
-            <Button onClick={() => settle()} disabled={!canSettle || busy}>Settle bill</Button>
+            <Button onClick={() => router.push(`/new/invite?room=${bill.roomCode}`)}>{t(lang, K.inviteMore)}</Button>
+            <Button onClick={() => settle()} disabled={!canSettle || busy}>{t(lang, K.settleBill)}</Button>
             {!canSettle && (
               <p className="table-hint">
                 {bill.members.length === 0

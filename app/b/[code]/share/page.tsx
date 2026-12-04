@@ -133,7 +133,7 @@ export default function SharePage() {
 
       {!payer && <div className="share-footer">
         {
-          !bill.settled ? <><p role="status">Waiting for {payerName} to settle the bill.</p>{!isRoomOwner(code)&&<Button variant="text" onClick={async()=>{if(!window.confirm("Leave this table?"))return;try{if(shared(code))await roomRequest(code,"leave",{});else saveBill({...bill,members:bill.members.filter(m=>m.id!==me.id)});clearCurrentMemberId(code);router.replace("/");}catch{window.alert("Could not leave table.");}}}>Leave table</Button>}</> : share.totalCents<=0 ? <><Button onClick={()=>router.replace("/")}>Done · Back to home</Button><SavedBillSheet bill={bill}/></> : (
+          !bill.settled ? <><p role="status">{t(lang, K.waitingSettleBill, { payer: payerName })}</p>{!isRoomOwner(code)&&<Button variant="text" onClick={async()=>{if(!window.confirm(t(lang, K.leaveConfirmShort)))return;try{if(shared(code))await roomRequest(code,"leave",{});else saveBill({...bill,members:bill.members.filter(m=>m.id!==me.id)});clearCurrentMemberId(code);router.replace("/");}catch{window.alert(t(lang, K.leaveFailShort));}}}>{t(lang, K.leaveTable)}</Button>}</> : share.totalCents<=0 ? <><Button onClick={()=>router.replace("/")}>{t(lang, K.doneBackHome)}</Button><SavedBillSheet bill={bill}/></> : (
           <Button onClick={() => router.push(memberUrl(code, "/pay"))}>Pay {payerName} {rm(share.totalCents)}</Button>
         )}
       </div>}
