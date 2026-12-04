@@ -175,7 +175,8 @@ test("confirmDelete re-reads storage and updates the list immediately", () => {
 });
 
 test("Edit appears for any visible record and every row is selectable", () => {
-  assert.match(pageSource, /bills\?\.length \? <button type="button" className="history-edit-toggle"/, "Edit shows whenever records exist");
+  assert.match(pageSource, /const editToggle = bills\?\.length \? \(/, "Edit shows whenever records exist (nav slot)");
+  assert.match(pageSource, /navRight=\{editToggle\}/, "Edit toggle renders in the nav-right slot");
   assert.match(pageSource, /\{managing && \(\s*\n\s*<input type="checkbox"/, "checkbox on every row, no state filter");
   assert.doesNotMatch(pageSource, /history-protected/, "no more dimmed/protected rows");
   assert.match(pageSource, /managing\) \{ event\.preventDefault\(\); toggleSelect/, "row tap selects in edit mode");
