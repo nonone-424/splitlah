@@ -131,7 +131,7 @@ export default function BillSummaryPage() {
         {bill.settled && <SavedBillSheet bill={bill}/>}
         {isRoomOwner(bill.roomCode) && inviteLink(bill.roomCode) && (
           <>
-            <Button variant="secondary" onClick={reshareInvite}>Reshare invite link</Button>
+            <Button variant="secondary" onClick={reshareInvite}>{t(lang, K.shareInviteAgain)}</Button>
             {reshareNotice && <p className="notice" role="status">{reshareNotice}</p>}
           </>
         )}

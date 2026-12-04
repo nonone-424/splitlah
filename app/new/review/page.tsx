@@ -273,12 +273,12 @@ export default function ReviewReceipt() {
 
       <dialog ref={dialog} className="receipt-editor">
         <form onSubmit={saveItem}>
-          <h2>{editing ? "Edit item" : "Add item"}</h2>
+          <h2>{editing ? t(lang, K.editItem) : t(lang, K.addItem)}</h2>
           <label>Item name<input autoFocus value={name} onChange={e => setName(e.target.value)} required /></label>
           <label>Line total (RM)<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} required /></label>
-          <label>Servings<input type="number" min="1" max="100" value={quantity} onChange={e=>setQuantity(e.target.value)} required /></label>
+          <label>{t(lang, K.quantity)}<input type="number" min="1" max="100" value={quantity} onChange={e=>setQuantity(e.target.value)} required /></label>
           {error && <p className="error-message" role="alert">{error}</p>}
-          <Button type="submit">Save item</Button>
+          <Button type="submit">{t(lang, K.save)}</Button>
           {editing && <Button variant="text" onClick={() => {
             const removeId = editing.id;
             if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {

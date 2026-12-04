@@ -81,7 +81,7 @@ export const K: Record<string, string> = {
   enterManually: add("home.manual", "Enter manually", "Masuk secara manual"),
   joinTable: add("home.join", "Join a table", "Sertai meja"),
   receiptSelected: add("home.receiptSelected", "Receipt selected — reading the lines next.", "Resit dipilih — baris akan dibaca seterusnya."),
-  receiptSelectedApp: add("home.receiptSelectedApp", "Receipt selected. Reading photos needs the iPhone app.", "Resit dipilih. Pembacaan foto memerlukan aplikasi iPhone."),
+  receiptSelectedApp: add("home.receiptSelectedApp", "Receipt selected — reading the lines next.", "Resit dipilih — baris akan dibaca seterusnya."),
   readReceipt: add("home.readReceipt", "Read this receipt", "Baca resit ini"),
   chooseImage: add("home.chooseImage", "Choose a receipt image to continue.", "Pilih imej resit untuk teruskan."),
   emptyImage: add("home.emptyImage", "This image is empty. Please choose another photo.", "Imej ini kosong. Sila pilih foto lain."),
@@ -92,7 +92,7 @@ export const K: Record<string, string> = {
   invitationLink: add("home.invitationLink", "Invitation link", "Pautan jemputan"),
   joinTableBtn: add("home.joinTableBtn", "Join table", "Sertai meja"),
   scanInviteQr: add("home.scanInviteQr", "Scan invitation QR", "Imbas QR jemputan"),
-  joinInvalid: add("home.joinInvalid", "Paste a valid SplitLah invitation from your room server.", "Tampal jemputan SplitLah yang sah dari pelayan meja anda."),
+  joinInvalid: add("home.joinInvalid", "That doesn't look like a SplitLah invite link. Check the link and try again.", "Nampaknya ini bukan pautan jemputan SplitLah. Semak pautan dan cuba lagi."),
   joinQrFail: add("home.joinQrFail", "Could not read the invitation QR. Try again or paste the link.", "QR jemputan tidak dapat dibaca. Cuba lagi atau tampal pautan."),
   closeJoin: add("home.closeJoin", "Close join table", "Tutup sertai meja"),
   language: add("home.language", "Language", "Bahasa"),
@@ -158,7 +158,7 @@ K.reviewTitle = add("review.title", "Check the bill", "Semak bil");
 K.reviewNav = add("review.nav", "New bill", "Bil baru");
 K.readingReceipt = add("review.reading", "Reading your receipt…", "Membaca resit anda…");
 K.readByAi = add("review.readByAi", "Read by AI — please check each line against your receipt.", "Dibaca oleh AI — sila semak setiap baris dengan resit anda.");
-K.readOnPhone = add("review.readOnPhone", "Read on this phone (the online reader was unavailable). Check each line against your receipt.", "Dibaca pada telefon ini (pembaca dalam talian tidak tersedia). Sila semak setiap baris dengan resit anda.");
+K.readOnPhone = add("review.readOnPhone", "Read on your phone because online scanning wasn't available. Check each line against your receipt.", "Dibaca pada telefon anda kerana imbasan dalam talian tidak tersedia. Sila semak setiap baris dengan resit anda.");
 K.sampleReceipt = add("review.sample", "Sample receipt — take a photo to read a real one.", "Resit contoh — ambil foto untuk membaca resit sebenar.");
 K.scanAgain = add("review.scanAgain", "Scan again", "Imbas semula");
 K.scanAgainReplace = add("review.scanAgainReplace", "Scan again (replace items)", "Imbas semula (ganti juadah)");
@@ -212,7 +212,7 @@ K.viewTableProgress = add("invite.viewProgress", "View table progress", "Lihat p
 K.retryInvite = add("invite.retry", "Retry invitation", "Cuba jemputan semula");
 K.preparingInvite = add("invite.preparing", "Preparing your invitation…", "Menyediakan jemputan anda…");
 K.inviteFailed = add("invite.failed", "Could not prepare the invitation. Check your connection and try again.", "Jemputan tidak dapat disediakan. Semak sambungan anda dan cuba lagi.");
-K.qrLost = add("invite.qrLost", "Your payment QR could not be shared with the room. Members will see your phone number instead. Re-create the table to attach it.", "QR pembayaran anda tidak dapat dikongsi dengan meja. Ahli akan melihat nombor telefon anda sebagai gantinya. Cipta semula meja untuk melampirkannya.");
+K.qrLost = add("invite.qrLost", "Your payment QR could not be shared with the room. Members will see your phone number instead.", "QR pembayaran anda tidak dapat dikongsi dengan meja. Ahli akan melihat nombor telefon anda sebagai gantinya.");
 K.linkCopied = add("invite.linkCopied", "Room link copied", "Pautan meja disalin");
 K.copyHint = add("invite.copyHint", "Select the room link to copy it.", "Pilih pautan meja untuk menyalinnya.");
 K.inviteMessage = add("invite.message", "Join my SplitLah room: {link}", "Sertai meja SplitLah saya: {link}");
@@ -250,12 +250,12 @@ K.editSelections = add("dishes.editSelections", "Edit selections", "Sunting pili
 K.waitingSettle = add("dishes.waiting", "Waiting for {payer} to settle", "Menunggu {payer} melunaskan");
 K.finishReady = add("dishes.finishReady", "Finish picking when you're ready", "Selesaikan pemilihan apabila sedia");
 K.allClaimedMsg = add("dishes.allClaimed", "All dishes are claimed.", "Semua juadah telah dipilih.");
-K.dishesDishNeedOwner = add("dishes.dishNeedOwner", "{n} dish still needs an owner.", "{n} juadah masih memerlukan pemilik.");
-K.dishesDishesNeedOwner = add("dishes.dishesNeedOwner", "{n} dishes still need an owner.", "{n} juadah masih memerlukan pemilik.");
+K.dishesDishNeedOwner = add("dishes.dishNeedOwner", "{n} dish hasn't been picked yet.", "{n} juadah masih belum dipilih.");
+K.dishesDishesNeedOwner = add("dishes.dishesNeedOwner", "{n} dishes haven't been picked yet.", "{n} juadah masih belum dipilih.");
 K.seeMyShare = add("dishes.seeMyShare", "See my share · {amount}", "Lihat bahagian saya · {amount}");
 K.backHomeLink = add("dishes.backHome", "Back to home", "Kembali ke utama");
 K.leaveTable = add("dishes.leave", "Leave table", "Tinggalkan meja");
-K.leaveConfirm = add("dishes.leaveConfirm", "Leave this table and release your dishes?", "Tinggalkan meja ini dan lepaskan juadah anda?");
+K.leaveConfirm = add("dishes.leaveConfirm", "Leave this table? Your dishes will go back to unclaimed.", "Tinggalkan meja ini? Juadah anda akan kembali kepada belum dipilih.");
 K.claimFail = add("dishes.claimFail", "Could not update this dish. Check your connection and the table status.", "Juadah ini tidak dapat dikemas kini. Semak sambungan dan status meja.");
 K.readyFail = add("dishes.readyFail", "Could not update your selection status. Try again.", "Status pilihan anda tidak dapat dikemas kini. Cuba lagi.");
 K.leaveFail = add("dishes.leaveFail", "Could not leave table.", "Tidak dapat meninggalkan meja.");
@@ -273,7 +273,7 @@ K.settleConfirmBtn = add("table.confirm", "Confirm and settle", "Sahkan dan luna
 K.settleUnclaimed = add("table.unclaimed", "{n} unclaimed dish(es) will be split equally among everyone.", "{n} juadah tidak dipilih akan dibahagi sama rata kepada semua.");
 K.settleUnfinished = add("table.unfinished", "{n} member(s) are still picking.", "{n} ahli masih memilih.");
 K.settle = add("table.settle", "Settle", "Lunas");
-K.removeMember = add("table.removeMember", "Remove this member and release their dishes?", "Buang ahli ini dan lepaskan juadah mereka?");
+K.removeMember = add("table.removeMember", "Remove this person? Their dishes will go back to unclaimed.", "Buang orang ini? Juadahnya akan kembali kepada belum dipilih.");
 K.removeBtn = add("table.remove", "Remove", "Buang");
 
 // ---------- Pay / share ----------
@@ -287,7 +287,7 @@ K.orAsk = add("pay.orAsk", "or ask {payer} to send it another way.", "atau minta
 K.saveQr = add("pay.saveQr", "Save payment QR", "Simpan QR pembayaran");
 K.qrSaved = add("pay.qrSaved", "QR saved to Photos.", "QR disimpan ke Foto.");
 K.qrSaveFail = add("pay.qrSaveFail", "Could not save QR. Check Photos permission.", "QR tidak dapat disimpan. Semak kebenaran Foto.");
-K.phoneNotShared = add("pay.phoneNotShared", "Phone not shared", "Telefon tidak dikongsi");
+K.phoneNotShared = add("pay.phoneNotShared", "No phone number shared", "Tiada nombor telefon dikongsi");
 K.noTransferDue = add("pay.noTransfer", "No transfer due", "Tiada pindahan perlu");
 K.transferReported = add("pay.reported", "Transfer already reported", "Pindahan telah dilaporkan");
 K.seeSaved = add("pay.seeSaved", "See your saved bill.", "Lihat bil tersimpan anda.");
@@ -374,7 +374,7 @@ K.settleFail = add("table.settleFail", "Could not settle. Refresh the table and 
 K.settleUnbalanced = add("table.unbalanced", "The bill amounts do not balance. Review the receipt before settling.", "Jumlah bil tidak seimbang. Semak resit sebelum melunaskan.");
 K.needFriend = add("table.needFriend", "At least one friend has to join before you can settle.", "Sekurang-kurangnya seorang rakan perlu menyertai sebelum anda boleh melunaskan.");
 K.waitingMembers = add("table.waitingMembers", "Waiting for the members list.", "Menunggu senarai ahli.");
-K.everyDishOwner = add("table.everyDish", "Every dish needs an owner before you can settle.", "Setiap juadah perlu pemilik sebelum anda boleh melunaskan.");
+K.everyDishOwner = add("table.everyDish", "Every dish has to be picked by someone before you can settle.", "Setiap juadah perlu dipilih oleh seseorang sebelum anda boleh melunaskan.");
 K.picker = add("table.picker", "{name}’s table", "Meja {name}");
 
 // ---------- review extras ----------
@@ -388,7 +388,7 @@ K.serviceMsg = add("review.serviceMsg", "The online reader is temporarily unavai
 K.readingNext = add("review.readingNext", "Reading the lines next.", "Membaca baris seterusnya.");
 K.needsIphone = add("review.needsIphone", "Reading photos needs the iPhone app.", "Pembacaan foto memerlukan aplikasi iPhone.");
 K.choosePhoto = add("review.choosePhoto", "Choose a photo of the receipt.", "Pilih foto resit.");
-K.whoSaw = add("review.whoSaw", "What the phone saw", "Apa yang telefon lihat");
+K.whoSaw = add("review.whoSaw", "Text found on the receipt", "Teks yang ditemui pada resit");
 K.editItem = add("review.editItem", "Edit item", "Sunting juadah");
 
 // ---------- record ----------
@@ -396,18 +396,18 @@ K.billRecord = add("record.title", "Bill record", "Rekod bil");
 K.noSavedRecord = add("record.none", "No saved record for this bill on this device.", "Tiada rekod tersimpan untuk bil ini pada peranti ini.");
 
 // ---------- paid ----------
-K.removeTransferConfirm = add("paid.removeConfirm", "Remove your reported transfer? Only do this if you have not transferred the money.", "Buang laporan pindahan anda? Lakukan hanya jika anda belum memindahkan wang itu.");
+K.removeTransferConfirm = add("paid.removeConfirm", "Undo your payment? Only do this if you haven't sent the money yet.", "Batalkan pembayaran anda? Lakukan hanya jika anda belum menghantar wang itu.");
 K.payStatusFail = add("paid.statusFail", "Payment status could not be saved.", "Status pembayaran tidak dapat disimpan.");
 K.backToTable = add("paid.backTable", "Back to the table", "Kembali ke meja");
 K.noPaymentRecorded = add("paid.none", "No payment recorded", "Tiada pembayaran direkodkan");
 K.returnToShare = add("paid.returnShare", "Return to your share to check the bill.", "Kembali ke bahagian anda untuk menyemak bil.");
 K.transferReportedTitle = add("paid.reportedTitle", "Transfer reported", "Pindahan dilaporkan");
-K.paymentMarked = add("paid.marked", "Payment marked", "Pembayaran ditanda");
+K.paymentMarked = add("paid.marked", "Marked as paid", "Ditanda sebagai dibayar");
 
 // ---------- share / SavedBillDetails ----------
 K.yourShare = add("share.title", "Your share", "Bahagian anda");
-K.allTransfers = add("share.allTransfers", "All transfer updates received", "Semua kemas kini pindahan diterima");
-K.awaitingTransfers = add("share.awaiting", "Awaiting transfers", "Menunggu pindahan");
+K.allTransfers = add("share.allTransfers", "All payments received", "Semua pembayaran diterima");
+K.awaitingTransfers = add("share.awaiting", "Waiting for payments", "Menunggu pembayaran");
 K.paidUpfrontBy = add("share.paidUpfrontBy", "Paid upfront by {name}", "Dibayar di hadapan oleh {name}");
 K.paidUpfront = add("share.paidUpfront", "Paid upfront", "Dibayar di hadapan");
 K.noPaymentReq = add("share.noPayment", "No payment required", "Tiada bayaran perlu");
@@ -440,7 +440,7 @@ K.equalSplit = add("summary.equalSplit", "Equal split", "Bahagi sama rata");
 K.youPaidTable = add("summary.youPaid", "You paid for this table.", "Anda membayar meja ini.");
 K.whoOwesAria = add("summary.whoOwes", "Who owes what", "Siapa berhutang apa");
 K.youPaidRole = add("summary.youPaidRole", "You paid", "Anda bayar");
-K.awaitingTransfer = add("summary.awaitingTransfer", "Awaiting transfer", "Menunggu pindahan");
+K.awaitingTransfer = add("summary.awaitingTransfer", "Not paid yet", "Belum dibayar");
 K.billSummaryNav = add("summary.navTitle", "Bill summary", "Ringkasan bil");
 K.yourShareTitle = add("share.yourShareTitle", "Your share", "Bahagian anda");
 K.estimatedShare = add("share.estimated", "Estimated share", "Anggaran bahagian");
@@ -473,9 +473,11 @@ K.copyPhone = add("pay.copyPhone", "Copy phone", "Salin telefon");
 K.copyAmount = add("pay.copyAmount", "Copy amount", "Salin jumlah");
 
 // ---------- home extra ----------
-K.joinInvalidPaste = add("home.joinInvalidPaste", "Paste a valid SplitLah invitation from your room server.", "Tampal jemputan SplitLah yang sah dari pelayan meja anda.");
+K.joinInvalidPaste = add("home.joinInvalidPaste", "That doesn't look like a SplitLah invite link. Check the link and try again.", "Nampaknya ini bukan pautan jemputan SplitLah. Semak pautan dan cuba lagi.");
 K.openCameraFail = add("home.openCameraFail", "Could not open your camera or photos. Check permissions in Settings.", "Kamera atau foto anda tidak dapat dibuka. Semak kebenaran dalam Tetapan.");
 
 K.ownShare = add("share.ownShare", "Your own share", "Bahagian anda sendiri");
 
 K.photoFormat = add("review.photoFormat", "This photo format or size could not be read. Try a JPEG or retake the photo.", "Format atau saiz foto ini tidak dapat dibaca. Cuba JPEG atau ambil semula.");
+
+K.shareInviteAgain = add("summary.shareInviteAgain", "Share invite link again", "Kongsi pautan jemputan semula");
