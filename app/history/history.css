@@ -29,3 +29,4 @@
 .history-notice { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #4a526d; }
 /* In edit mode, bills still in progress are visibly kept: dimmed, no checkbox */
 .history-protected { opacity: .45; }
+.history-delete-warning { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; background: #fdf3f1; border: 1px solid #e2b7b0; color: var(--error); font-size: 13px; line-height: 18px; }
