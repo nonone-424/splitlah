@@ -84,7 +84,7 @@ export default function InvitePage() {
     // Standalone iOS (Add to Home Screen) has no window to open, so lead with
     // the native share sheet and fall back to wa.me only inside a browser.
     if (navigator.share) {
-      try { await navigator.share({ title: "AA", text: message }); return; } catch { return; }
+      try { await navigator.share({ title: "SplitLah", text: message }); return; } catch { return; }
     }
     const opened = window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     if (!opened) {
