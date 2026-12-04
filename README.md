@@ -1,4 +1,4 @@
-# AA (SplitLah)
+# SplitLah
 
 **Split the bill with friends from one receipt photo.** Built with ILMUcode.
 
