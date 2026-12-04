@@ -14,9 +14,10 @@ import { canReadReceipts,saveNativeImage } from "../../../../lib/receipt-ocr";
 import { useResume } from "../../../../lib/use-resume";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./pay.css";
+import { useLang, t, K } from "../../../../lib/i18n";
 
 export default function PayPage() {
-
+  const lang = useLang();
   const router = useRouter();
   const code = useSearchParams().get("room") || "K7M4";
   const [bill, setBill] = useState<Bill | null>(null);
@@ -47,7 +48,7 @@ export default function PayPage() {
 
   async function copy(value: string, label: string) {
     const copied = await copyText(value);
-    setToast(copied ? (label === "phone" ? "Phone number copied" : "Amount copied") : "Copy failed");
+    setToast(copied ? (label === "phone" ? t(lang, K.phoneNotShared).replace(t(lang, K.phoneNotShared), t(lang, K.copied)) : t(lang, K.copied)) : t(lang, K.copyFailed));
     window.setTimeout(() => setCopied(""), 2000);
   }
 
@@ -58,7 +59,7 @@ export default function PayPage() {
     if (!latest?.settled || latest.payer.memberId === memberId) { setBusy(false); refresh(); return; }
     if (shared(code)) {
       try { await roomRequest(code,"paid",{paid:true,note}); router.push(memberUrl(code,"/paid")); }
-      catch { setBusy(false); window.alert("Payment status could not be saved."); }
+      catch { setBusy(false); window.alert(t(lang, K.payStatusFailShort)); }
       return;
     }
     const next = markPaid(latest, memberId, true,note);
@@ -77,8 +78,8 @@ export default function PayPage() {
     );
   }
 
-  if (!bill.settled || memberId === payerMemberId(bill)) return <main className="pay-screen"><BillHeader backHref={memberUrl(code, "/share")} backLabel="Back to your share" title="No transfer due" description="See your share for the current status." /></main>;
-  if (share.totalCents<=0 || bill.members.find(m=>m.id===memberId)?.paid) return <main className="pay-screen"><BillHeader backHref="/" backLabel="Back to home" title={share.totalCents<=0?"No payment required":"Transfer already reported"} description="See your saved bill." /><Button onClick={()=>router.replace(memberUrl(code,share.totalCents<=0?"/share":"/paid"))}>View payment details</Button></main>;
+  if (!bill.settled || memberId === payerMemberId(bill)) return <main className="pay-screen"><BillHeader backHref={memberUrl(code, "/share")} backLabel={t(lang, K.backToShare)} title={t(lang, K.noTransferDue)} description="See your share for the current status." /></main>;
+  if (share.totalCents<=0 || bill.members.find(m=>m.id===memberId)?.paid) return <main className="pay-screen"><BillHeader backHref="/" backLabel="Back to home" title={share.totalCents<=0?t(lang,K.noTransferDue):t(lang,K.transferReported)} description={t(lang, K.seeSaved)} /><Button onClick={()=>router.replace(memberUrl(code,share.totalCents<=0?"/share":"/paid"))}>{t(lang, K.viewDetails)}</Button></main>;
 
   const payerName = bill.payer.name || "the payer";
   const amount = rm(share.totalCents);
@@ -87,10 +88,10 @@ export default function PayPage() {
     <main className="pay-screen">
       <BillHeader
         backHref={memberUrl(code, "/share")}
-        backLabel="Back to your share"
+        backLabel={t(lang, K.backToShare)}
         navigationTitle={`Room ${bill.roomCode}`}
-        title={`Pay ${payerName}`}
-        description="Amount to transfer"
+        title={t(lang, K.payTitle, { payer: payerName })}
+        description={t(lang, K.payAmount)}
       />
 
       <p className="pay-amount">{amount}</p>
@@ -98,31 +99,31 @@ export default function PayPage() {
       <div className="pay-qr">
         {bill.payer.qrDataUrl && !qrFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={qrReload} src={bill.payer.qrDataUrl} alt={`${payerName}’s payment QR`} onError={() => setQrFailed(true)} />
+          <img key={qrReload} src={bill.payer.qrDataUrl} alt={t(lang, K.payQrAlt, { payer: payerName })} onError={() => setQrFailed(true)} />
         ) : qrFailed ? (
           <p role="alert">
-            The payment QR could not be displayed.{" "}
-            <button type="button" className="pay-retry" onClick={() => { setQrFailed(false); setQrReload(n => n + 1); }}>Try again</button>{" "}
-            or ask {payerName} to send it another way.
+            {t(lang, K.qrFail)}{" "}
+            <button type="button" className="pay-retry" onClick={() => { setQrFailed(false); setQrReload(n => n + 1); }}>{t(lang, K.tryAgain)}</button>{" "}
+            {t(lang, K.orAsk, { payer: payerName })}
           </p>
         ) : (
-          <p>Ask {payerName} for their payment QR.</p>
+          <p>{t(lang, K.askForQr, { payer: payerName })}</p>
         )}
       </div>
-      {bill.payer.qrDataUrl && (canReadReceipts() ? <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice("QR saved to Photos.");}catch{setQrNotice("Could not save QR. Check Photos permission.");}}}>Save payment QR</Button> : <a className="button button--secondary" download="payment-qr.png" href={bill.payer.qrDataUrl}>Save payment QR</a>)}
+      {bill.payer.qrDataUrl && (canReadReceipts() ? <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice(t(lang, K.qrSaved));}catch{setQrNotice(t(lang, K.qrSaveFail));}}}>{t(lang, K.saveQr)}</Button> : <a className="button button--secondary" download="payment-qr.png" href={bill.payer.qrDataUrl}>Save payment QR</a>)}
       {qrNotice&&<p role="status">{qrNotice}</p>}
 
       <div className="pay-meta">
         <div>
-          <span>{bill.payer.phone || "Phone not shared"}</span>
+          <span>{bill.payer.phone || t(lang, K.phoneNotShared)}</span>
           <button type="button" onClick={() => copy(bill.payer.phone, "phone")} disabled={!bill.payer.phone}>
-            {copied === "phone" ? "Copied" : "Copy phone"}
+            {copied === "phone" ? t(lang, K.copied) : t(lang, K.copyPhone)}
           </button>
         </div>
         <div>
           <span>{amount}</span>
           <button type="button" onClick={() => copy(money(share.totalCents), "amount")}>
-            {copied === "amount" ? "Copied" : "Copy amount"}
+            {copied === "amount" ? t(lang, K.copied) : t(lang, K.copyAmount)}
           </button>
         </div>
       </div>

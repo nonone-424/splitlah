@@ -7,8 +7,10 @@ import type { Bill } from "../../../lib/bill";
 import { billTitle } from "../../../lib/bill-history";
 import { loadBill } from "../../../lib/practice-room";
 import { useResume } from "../../../lib/use-resume";
+import { useLang, t, K } from "../../../lib/i18n";
 
 export default function BillRecord() {
+  const lang = useLang();
   const [bill,setBill] = useState<Bill | null | undefined>(undefined);
   const refresh = useCallback(() => {
     const room = new URLSearchParams(location.search).get("room");
@@ -18,9 +20,9 @@ export default function BillRecord() {
   useEffect(refresh,[refresh]);
   useResume(refresh, false);
   return <main className="summary-screen">
-    <BillHeader backHref="/history" backLabel="Back to bill history" navigationTitle={bill ? billTitle(bill) : "Bill record"} title={bill ? billTitle(bill) : "Bill record"}
-      description={bill ? new Date(bill.createdAt).toLocaleDateString() + " · Room " + bill.roomCode : ""} />
-    {bill === null && <p>No saved record for this bill on this device.</p>}
+    <BillHeader backHref="/history" backLabel={t(lang, K.backToHistory)} navigationTitle={bill ? billTitle(bill) : "Bill record"} title={bill ? billTitle(bill) : t(lang, K.billRecord)}
+      description={bill ? new Date(bill.createdAt).toLocaleDateString() + " · " + t(lang, K.room) + " " + bill.roomCode : ""} />
+    {bill === null && <p>{t(lang, K.noSavedRecord)}</p>}
     {bill && <><SavedBillDetails bill={bill}/><div className="summary-footer"><ShareBillBreakdown bill={bill}/></div></>}
   </main>;
 }

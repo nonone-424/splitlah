@@ -8,8 +8,10 @@ import { Button } from "../../../components/Button";
 import { parseAmount } from "../../../lib/money";
 import { createWholeBill, startRoom, saveBill } from "../../../lib/practice-room";
 import "./manual.css";
+import { useLang, t, K } from "../../../lib/i18n";
 
 export default function ManualBillPage() {
+  const lang = useLang();
   const router = useRouter();
   const [description, setDescription] = useState("");
   const [total, setTotal] = useState("");
@@ -27,7 +29,7 @@ export default function ManualBillPage() {
   function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (cents === null || cents <= 0) {
-      setError("Enter the bill total, for example 24.00.");
+      setError(t(lang, K.manualInvalid));
       return;
     }
     saveBill(createWholeBill(cents, description.trim(), startRoom()));
@@ -38,9 +40,9 @@ export default function ManualBillPage() {
     <main className="manual-screen">
       <BillHeader
         backHref="/"
-        backLabel="Back to home"
-        title="Enter a bill"
-        description="Split one total equally with your group."
+        backLabel={t(lang, K.backToHome)}
+        title={t(lang, K.manualTitle)}
+        description={t(lang, K.manualDesc)}
       />
       <form className="manual-form" onSubmit={create}>
         <label className="manual-field">

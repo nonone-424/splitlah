@@ -12,9 +12,11 @@ import { getCurrentMemberId, memberUrl, loadBill, membersClaiming, clearCurrentM
 } from "../../../../lib/practice-room";
 import { shared,roomRequest } from "../../../../lib/shared-room";
 import { useResume } from "../../../../lib/use-resume";
+import { useLang, t, K } from "../../../../lib/i18n";
 import "./share.css";
 
 export default function SharePage() {
+  const lang = useLang();
 
   const router = useRouter();
   const code = safeRoomCode(useSearchParams().get("room") || "K7M4");
@@ -64,7 +66,7 @@ export default function SharePage() {
   if (!bill || !me || !share) {
     return (
       <main className="share-screen">
-        <BillHeader backHref={memberUrl(code)} backLabel="Back to the table" navigationTitle={`Room ${code}`} title="Your share" description="Join the table and pick your dishes first." />
+        <BillHeader backHref={memberUrl(code)} backLabel={t(lang, K.backToTableShare)} navigationTitle={`Room ${code}`} title={t(lang, K.yourShareTitle)} description={t(lang, K.joinPickFirst)} />
         <div className="share-empty"><Button onClick={() => router.push(memberUrl(code))}>Join the table</Button></div>
       </main>
     );
@@ -78,19 +80,19 @@ export default function SharePage() {
     <main className="share-screen">
       <BillHeader
         backHref={payer && bill.settled ? `/new/table/summary?room=${code}` : payer && equal ? `/new/invite?room=${code}` : memberUrl(code, equal || bill.settled ? "" : "/dishes")}
-        backLabel={payer && bill.settled ? "Back to bill summary" : payer && equal ? "Back to the invitation" : equal || bill.settled ? "Back to the table" : "Back to your dishes"}
+        backLabel={payer && bill.settled ? t(lang, K.backToSummary) : payer && equal ? t(lang, K.backToInvitationShare) : equal || bill.settled ? t(lang, K.backToTableShare) : t(lang, K.backYourDishes)}
         navigationTitle={`Room ${bill.roomCode}`}
-        title="Your share"
+        title={t(lang, K.yourShareTitle)}
         description=""
       />
 
-      <section className={`share-banner ${me.paid ? "share-banner--paid" : ""}`} aria-label="Amount due">
-        <p className="share-banner-label">{!bill.settled ? "Estimated share" : payer ? "Your own share" : share.totalCents<=0 ? "No payment required" : `You owe ${payerName}`}</p>
+      <section className={`share-banner ${me.paid ? "share-banner--paid" : ""}`} aria-label={t(lang, K.payAmount)}>
+        <p className="share-banner-label">{!bill.settled ? t(lang, K.estimatedShare) : payer ? t(lang, K.ownShare) : share.totalCents<=0 ? t(lang, K.noPaymentReq) : t(lang, K.youOwe, { payer: payerName })}</p>
         <p key={share.totalCents} className="share-banner-amount motion-amount">{rm(share.totalCents)}</p>
       </section>
 
       {equal ? (
-        <section className="share-lines" aria-label="How your share is calculated">
+        <section className="share-lines" aria-label={t(lang, K.howCalculated)}>
           <ul>
             <li>
               <span>{bill.title} <em>· split {bill.members.length} ways</em></span>
@@ -106,7 +108,7 @@ export default function SharePage() {
       </button>
 
       <div className={`share-reveal ${expanded ? "share-reveal--open" : ""}`}>
-        <section className="share-lines" aria-label="How your share is calculated">
+        <section className="share-lines" aria-label={t(lang, K.howCalculated)}>
           <ul>
             {lines.map(line => (
               <li key={line.id}>

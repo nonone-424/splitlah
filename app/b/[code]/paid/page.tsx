@@ -10,10 +10,12 @@ import type { Bill } from "../../../../lib/bill";
 import { rm } from "../../../../lib/money";
 import { getCurrentMemberId, memberUrl, loadBill, markPaid, saveBill } from "../../../../lib/practice-room";
 import { useResume } from "../../../../lib/use-resume";
+import { useLang, t, K } from "../../../../lib/i18n";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./paid.css";
 
 export default function PaidPage() {
+  const lang = useLang();
 
   const router = useRouter();
   const code = useSearchParams().get("room") || "K7M4";
@@ -39,13 +41,13 @@ export default function PaidPage() {
   const me = bill && memberId ? bill.members.find(member => member.id === memberId) ?? null : null;
 
   async function undo() {
-    if (!bill || !memberId || busy || !window.confirm("Remove your reported transfer? Only do this if you have not transferred the money.")) return;
+    if (!bill || !memberId || busy || !window.confirm(t(lang, K.removeTransferConfirm))) return;
     const latest = loadBill(code);
     if (!latest) return;
     setBusy(true);
     if (shared(code)) {
       try { await roomRequest(code,"paid",{paid:false}); router.replace(memberUrl(code,"/pay")); }
-      catch { setBusy(false); window.alert("Payment status could not be saved."); }
+      catch { setBusy(false); window.alert(t(lang, K.payStatusFail)); }
       return;
     }
     const next = markPaid(latest, memberId, false);
@@ -59,7 +61,7 @@ export default function PaidPage() {
   if (!bill?.settled || !share || !me?.paid || me.id === payerMemberId(bill)) {
     return (
       <main className="paid-screen">
-        <BillHeader backHref={memberUrl(code)} backLabel="Back to the table" navigationTitle={`Room ${code}`} title="No payment recorded" description="Return to your share to check the bill." />
+        <BillHeader backHref={memberUrl(code)} backLabel={t(lang, K.backToTable)} navigationTitle={t(lang, K.roomNav, { code })} title={t(lang, K.noPaymentRecorded)} description={t(lang, K.returnToShare)} />
       </main>
     );
   }
@@ -70,13 +72,13 @@ export default function PaidPage() {
     <main className="paid-screen">
       <BillHeader
         backHref="/"
-        backLabel="Back to home"
+        backLabel={t(lang, K.backToHome)}
         navigationTitle={`Room ${bill.roomCode}`}
-        title="Transfer reported"
+        title={t(lang, K.transferReportedTitle)}
         description=""
       />
 
-      <section className="paid-card" aria-label="Payment marked">
+      <section className="paid-card" aria-label={t(lang, K.paymentMarked)}>
         <span className="paid-stamp">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
           PAID

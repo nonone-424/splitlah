@@ -17,9 +17,12 @@ import { money } from "../lib/money";
 import { setPendingReceipt } from "../lib/pending-photo";
 import { canReadReceipts, readNativeQr, scanNativeQr } from "../lib/receipt-ocr";
 import { shared, roomRequest, roomOrigin } from "../lib/shared-room";
+import { useLang, t, plural, K } from "../lib/i18n";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 
 export default function HomePage() {
   const router = useRouter();
+  const lang = useLang();
   const [ongoing, setOngoing] = useState<Bill[]>([]);
   useEffect(() => {
     // Finished bills live in Bill history; the shortcut is only for bills that
@@ -64,7 +67,7 @@ export default function HomePage() {
       if (!/^[A-F0-9]{8}$/.test(code) || !/^[a-f0-9]{48}$/.test(key) || url.origin !== roomOrigin(code)) throw new Error();
       joinPanel.current?.close();
       router.push(memberUrl(code)+"#invite="+key);
-    } catch { setJoinError("Paste a valid AA invitation from your room server."); }
+    } catch { setJoinError(t(lang, K.joinInvalidPaste)); }
   }
   async function scanInvite() {
     setJoinError("");
@@ -81,7 +84,7 @@ export default function HomePage() {
         const result = await readNativeQr(await fileToDataUrl(file));
         join(result.value);
       } catch {
-        setJoinError("Could not read the invitation QR. Try again or paste the link.");
+        setJoinError(t(lang, K.joinQrFail));
       }
     }
   }
@@ -107,11 +110,11 @@ export default function HomePage() {
     if (!selected) return;
     setNotice("");
     if (!selected.type.startsWith("image/") && !/\.(heic|heif)$/i.test(selected.name)) {
-      setError("Choose a receipt image to continue.");
+      setError(t(lang, K.chooseImage));
       return;
     }
     if (selected.size === 0) {
-      setError("This image is empty. Please choose another photo.");
+      setError(t(lang, K.emptyImage));
       return;
     }
     setError("");
@@ -124,7 +127,7 @@ export default function HomePage() {
       return;
     }
     try { acceptPhoto(await nativePhoto(source)); }
-    catch { setError("Could not open your camera or photos. Check permissions in Settings."); }
+    catch { setError(t(lang, K.openCameraFail)); }
   }
 
   async function review() {
@@ -133,7 +136,7 @@ export default function HomePage() {
       const dataUrl = await fileToDataUrl(photo);
       setPendingReceipt({ dataUrl, name: photo.name });
     } catch {
-      setError("That photo could not be read. Try another one.");
+      setError(t(lang, K.photoUnreadable));
       return;
     }
     try { sessionStorage.removeItem("tablesplit.review-items"); } catch {}
@@ -151,11 +154,12 @@ export default function HomePage() {
       <header className="home-header">
         <HomeIcon name="receipt" />
         <span>AA</span>
-        <Link className="home-history" href="/history">Bill history</Link>
+        <LanguageSwitcher />
+        <Link className="home-history" href="/history">{t(lang, K.homeHistory)}</Link>
       </header>
 
       {!photo && ongoing.length > 0 && <div className="home-ongoing" aria-label="Ongoing bills">{ongoing.map(b => <Link className="continue-room" key={b.roomCode} href={continuationHref(b)}>
-        <strong>Continue bill</strong><span>{billTitle(b)} · {b.settled ? "Transfers" : b.mode === "equal" ? "Open table" : "Picking dishes"} ›</span>
+        <strong>{t(lang, K.continueBill)}</strong><span>{billTitle(b)} · {b.settled ? t(lang, K.transfers) : b.mode === "equal" ? t(lang, K.openTable) : t(lang, K.pickingDishes)} ›</span>
       </Link>)}</div>}
       <section className="intro">
         <h1>Split the<br />bill.</h1>
@@ -180,19 +184,19 @@ export default function HomePage() {
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" onChange={choosePhoto} hidden />
         <input ref={galleryInput} type="file" accept="image/*" onChange={choosePhoto} hidden />
         <Button onClick={() => void openPhoto("camera")}>
-          <HomeIcon name="camera" /> Scan receipt
+          <HomeIcon name="camera" /> {t(lang, K.scanReceipt)}
         </Button>
         <Button variant="secondary" onClick={() => void openPhoto("gallery")}>
-          <HomeIcon name="upload" /> Upload a photo
+          <HomeIcon name="upload" /> {t(lang, K.uploadPhoto)}
         </Button>
-        <Link href="/new/manual" className="button button--text" onClick={()=>sessionStorage.removeItem("tablesplit.manual-draft")}>Enter manually</Link>
-        <Button variant="text" aria-haspopup="dialog" onClick={()=>{setJoinError(""); joinPanel.current?.showModal();}}>Join a table</Button>
+        <Link href="/new/manual" className="button button--text" onClick={()=>sessionStorage.removeItem("tablesplit.manual-draft")}>{t(lang, K.enterManually)}</Link>
+        <Button variant="text" aria-haspopup="dialog" onClick={()=>{setJoinError(""); joinPanel.current?.showModal();}}>{t(lang, K.joinTable)}</Button>
         {photo && (
           <>
             <p className="selection-status" role="status">
-              {canReadReceipts() ? "Receipt selected — reading the lines next." : "Receipt selected. Reading photos needs the iPhone app."}
+              {canReadReceipts() ? t(lang, K.receiptSelected) : t(lang, K.receiptSelectedApp)}
             </p>
-            <Button onClick={() => void review()}>Read this receipt</Button>
+            <Button onClick={() => void review()}>{t(lang, K.readReceipt)}</Button>
           </>
         )}
         {error && <p className="error-message" role="alert">{error}</p>}
@@ -201,17 +205,17 @@ export default function HomePage() {
       <dialog ref={joinPanel} className="join-panel" aria-labelledby="join-panel-title" onClick={e=>{if(e.target===e.currentTarget) joinPanel.current?.close();}}>
         <div className="join-panel-content">
           <div className="join-panel-header">
-            <h2 id="join-panel-title">Join a table</h2>
-            <button className="join-panel-close" type="button" aria-label="Close join table" onClick={()=>joinPanel.current?.close()}>×</button>
+            <h2 id="join-panel-title">{t(lang, K.joinPanelTitle)}</h2>
+            <button className="join-panel-close" type="button" aria-label={t(lang, K.closeJoin)} onClick={()=>joinPanel.current?.close()}>×</button>
           </div>
-          <p>Join a friend's bill using their invitation link.</p>
+          <p>{t(lang, K.joinPanelDesc)}</p>
           <form className="join-panel-form" onSubmit={e=>{e.preventDefault(); join();}}>
-            <label className="join-panel-field">Invitation link<input className="join-link-input" value={invite} onChange={e=>{setInvite(e.target.value); setJoinError("");}} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!joinError} aria-describedby={joinError ? "join-panel-error" : undefined} /></label>
+            <label className="join-panel-field">{t(lang, K.invitationLink)}<input className="join-link-input" value={invite} onChange={e=>{setInvite(e.target.value); setJoinError("");}} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!joinError} aria-describedby={joinError ? "join-panel-error" : undefined} /></label>
             {joinError && <p className="error-message" id="join-panel-error" role="alert">{joinError}</p>}
-            <Button type="submit" disabled={!invite.trim()}>Join table</Button>
+            <Button type="submit" disabled={!invite.trim()}>{t(lang, K.joinTableBtn)}</Button>
             {scanning
               ? <QrScanner onResult={link => { setScanning(false); join(link); }} onCancel={() => setScanning(false)} />
-              : <Button variant="secondary" onClick={() => { setJoinError(""); if (canReadReceipts()) void scanInvite(); else setScanning(true); }}>Scan invitation QR</Button>}
+              : <Button variant="secondary" onClick={() => { setJoinError(""); if (canReadReceipts()) void scanInvite(); else setScanning(true); }}>{t(lang, K.scanInviteQr)}</Button>}
           </form>
         </div>
       </dialog>

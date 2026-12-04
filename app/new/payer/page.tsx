@@ -8,10 +8,12 @@ import { Button } from "../../../components/Button";
 import { HomeIcon } from "../../../components/HomeIcons";
 import { addMember, MEMBER_COLOURS, setCurrentMemberId, loadBill, activeRoomCode, setRoomOwner, updateBill } from "../../../lib/practice-room";
 import { preparePaymentQr } from "../../../lib/payment-qr";
+import { useLang, t, K } from "../../../lib/i18n";
 import { isNativeApp, nativePhoto } from "../../../lib/native-photo";
 import "./payer.css";
 
 export default function PayerPage() {
+  const lang = useLang();
   const router = useRouter();
   const [name, setName] = useState("");
   const [participates, setParticipates] = useState(true);
@@ -52,7 +54,7 @@ export default function PayerPage() {
   function acceptQr(file?: File | null) {
     if (!file) return;
     if (!file.type.startsWith("image/") || !file.size) {
-      setError("Choose a valid image of your payment QR.");
+      setError(t(lang, K.qrNotImage));
       return;
     }
     setQr(file);
@@ -62,14 +64,14 @@ export default function PayerPage() {
   async function openQr() {
     if (!isNativeApp()) { fileInput.current?.click(); return; }
     try { acceptQr(await nativePhoto("gallery")); }
-    catch { setError("Could not open your photos. Check permissions in Settings."); }
+    catch { setError(t(lang, K.openPhotosFail)); }
   }
 
   async function createRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!name.trim()) { setError("Enter your name."); return; }
+    if (!name.trim()) { setError(t(lang, K.enterNamePayer)); return; }
     if (phone.trim() && !/^\+?[\d\s().-]{7,20}$/.test(phone.trim())) {
-      setError("Enter a valid phone number.");
+      setError(t(lang, K.enterValidPhone));
       return;
     }
     setError("");
@@ -81,9 +83,9 @@ export default function PayerPage() {
       const prepared = await preparePaymentQr(qr);
       if ("error" in prepared) {
         setError(
-          prepared.error === "not-image" ? "Choose a valid image of your payment QR."
-          : prepared.error === "decode" ? "That QR image could not be read. Try another photo."
-          : "That QR photo is too large even after compression. Crop it closer to the code and try again.",
+          prepared.error === "not-image" ? t(lang, K.qrNotImage)
+          : prepared.error === "decode" ? t(lang, K.qrUnreadable)
+          : t(lang, K.qrTooLarge),
         );
         setSaving(false);
         return;
@@ -98,13 +100,13 @@ export default function PayerPage() {
       bill.payer = { name: name.trim(), phone: phone.trim(), qrDataUrl, memberId: member?.id ?? null };
       return bill;
     });
-    if (!updated) { setError("Start a bill first."); setSaving(false); return; }
+    if (!updated) { setError(t(lang, K.startBillFirst)); setSaving(false); return; }
     // A multi-megabyte QR can exceed localStorage quota; saveBill would
     // swallow the failure and the room would publish without the QR. Never
     // continue silently when the payer chose to attach one.
     const saved = loadBill(code);
     if (qrDataUrl && saved?.payer.qrDataUrl !== qrDataUrl) {
-      setError("The payment QR is too large for this device to keep. Crop it closer to the code and try again.");
+      setError(t(lang, K.qrQuota));
       setSaving(false);
       return;
     }
@@ -118,35 +120,35 @@ export default function PayerPage() {
 
   return (
     <main className="payer-screen">
-      <BillHeader backHref={backHref} backLabel={backHref === "/new/manual" ? "Back to bill amount" : "Back to receipt review"} navigationTitle="New bill" title="Who paid?" description="Friends will transfer their share to you." />
+      <BillHeader backHref={backHref} backLabel={backHref === "/new/manual" ? t(lang, K.payerBackManual) : t(lang, K.payerBackReview)} navigationTitle={t(lang, K.newBillNav)} title={t(lang, K.whoPaidTitle)} description={t(lang, K.payerDescFull)} />
       <form className="payer-form" onSubmit={createRoom}>
         <label className="payer-field">
-          <span>Your name <small className="payer-required">Required</small></span>
+          <span>{t(lang, K.yourName)} <small className="payer-required">{t(lang, K.required)}</small></span>
           <input type="text" autoFocus enterKeyHint="next" value={name} autoComplete="name" maxLength={120} onChange={event => setName(event.target.value)} required />
         </label>
         <label className="payer-field">
-          <span>Your phone number <small className="payer-optional">Optional</small></span>
+          <span>{t(lang, K.phone)} <small className="payer-optional">{t(lang, K.optional)}</small></span>
           <input type="tel" value={phone} autoComplete="tel" onChange={event => setPhone(event.target.value)} />
         </label>
-        <label><input type="checkbox" checked={participates} onChange={e => setParticipates(e.target.checked)} /> Include me in the split</label>
+        <label><input type="checkbox" checked={participates} onChange={e => setParticipates(e.target.checked)} /> {t(lang, K.includeMe)}</label>
         <section className="payer-qr" aria-label="Payment QR">
-          <h2>Payment QR</h2>
+          <h2>{t(lang, K.paymentQr)}</h2>
           <input ref={fileInput} type="file" accept="image/*" onChange={selectQr} hidden />
           <button type="button" className="payer-upload" onClick={() => void openQr()}>
             {showQr ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qrSource} alt="Selected payment QR" onError={() => setPreviewFailed(true)} />
-                <span>Replace payment QR</span>
+                <img src={qrSource} alt={t(lang, K.selectedQr)} onError={() => setPreviewFailed(true)} />
+                <span>{t(lang, K.replaceQr)}</span>
               </>
             ) : (
-              <><HomeIcon name="upload" /><span>Upload payment QR</span></>
+              <><HomeIcon name="upload" /><span>{t(lang, K.uploadQr)}</span></>
             )}
           </button>
         </section>
         <div className="payer-footer">
           {error && <p className="error-message" role="alert">{error}</p>}
-          <Button type="submit" disabled={saving}>{saving ? "Creating room…" : "Create room"}</Button>
+          <Button type="submit" disabled={saving}>{saving ? t(lang, K.creatingRoom) : t(lang, K.createRoom)}</Button>
         </div>
       </form>
     </main>
