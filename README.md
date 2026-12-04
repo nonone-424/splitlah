@@ -24,11 +24,18 @@ You can do this alone; a second browser stands in for a friend.
 
 With a real receipt, tap **Scan receipt** or **Upload a photo** instead of **Enter manually**.
 
-## The problem
+## Why we built it
 
-Eating out with friends in Malaysia is easy; settling the bill afterwards is not.
-One person pays, someone works out the service charge and SST by hand, and someone
-always over- or under-pays. AA does that maths for the group.
+We built AA for the people we split bills with every week: our roommates and our
+friends at university. We often go out together, for makan after class, birthday
+dinners, trips and group shopping, and usually one person pays for everyone.
+
+Splitting that bill is harder than it sounds. A receipt can have a dozen items, some
+shared and some not, plus service charge and SST. And once everyone is busy again,
+people forget. The payer ends up chasing friends for days, or never gets paid back.
+
+AA makes it simple: the payer snaps the receipt, everyone ticks what they ate, the
+app does the maths, and everyone can see who has paid.
 
 ## How it works
 
