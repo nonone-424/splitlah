@@ -16,9 +16,10 @@ import {
 import { useResume } from "../../../../lib/use-resume";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./dishes.css";
+import { useLang, t, plural, K } from "../../../../lib/i18n";
 
 export default function DishesPage() {
-
+  const lang = useLang();
   const router = useRouter();
   const code = safeRoomCode(useSearchParams().get("room") || "K7M4");
   const [bill, setBill] = useState<Bill | null>(null);
@@ -57,7 +58,7 @@ export default function DishesPage() {
       try {
         const selected = !latest.members.find(m=>m.id === memberId)?.claims.includes(itemId);
         setBill(await roomRequest(code,"claim",{itemId,selected}));
-      } catch { window.alert("Could not update this dish. Check your connection and the table status."); }
+      } catch { window.alert(t(lang, K.claimFail)); }
       finally { setBusy(false); }
       return;
     }
@@ -77,7 +78,7 @@ export default function DishesPage() {
         saveBill(next);
         setBill(next);
       }
-    } catch { window.alert("Could not update your selection status. Try again."); }
+    } catch { window.alert(t(lang, K.readyFail)); }
     finally { setBusy(false); }
   }
 
@@ -86,7 +87,7 @@ export default function DishesPage() {
   if (!bill || !me) {
     return (
       <main className="dishes-screen">
-        <BillHeader backHref={memberUrl(code)} backLabel="Back to join" navigationTitle={`Room ${code}`} title="Pick your dishes" description="Join the table first so your friends know who you are." />
+        <BillHeader backHref={memberUrl(code)} backLabel={t(lang, K.backToJoinJoin)} navigationTitle={t(lang, K.roomNav, { code })} title={t(lang, K.dishesTitle)} description={t(lang, K.joinFirst)} />
         <div className="dishes-empty"><Button onClick={() => router.push(memberUrl(code))}>Join the table</Button></div>
       </main>
     );
@@ -100,10 +101,10 @@ export default function DishesPage() {
     <main className="dishes-screen">
       <BillHeader
         backHref={memberUrl(code)}
-        backLabel="Back to join"
+        backLabel={t(lang, K.backToJoinJoin)}
         navigationTitle={`Room ${bill.roomCode}`}
-        title="Pick your dishes"
-        description="Tap everything you ate or shared."
+        title={t(lang, K.dishesTitle)}
+        description={t(lang, K.dishesDesc)}
       />
 
       <div className="claim-progress">
@@ -115,13 +116,13 @@ export default function DishesPage() {
       </div>
 
       <ul className="dish-list">
-        <li className="claim-filters" role="group" aria-label="Filter dishes">{([["all","All"],["mine","Mine"],["unclaimed","Unclaimed"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</li>
-        {!summary.items.length && <li className="claim-hint">{filter === "mine" ? "You haven't claimed any dishes yet." : filter === "unclaimed" ? "All dishes have been claimed." : "No dishes yet."}</li>}
+        <li className="claim-filters" role="group" aria-label={t(lang, K.filterDishesAria)}>{([["all",t(lang,K.all)],["mine",t(lang,K.mine)],["unclaimed",t(lang,K.unclaimed)]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</li>
+        {!summary.items.length && <li className="claim-hint">{filter === "mine" ? t(lang, K.notClaimedYet) : filter === "unclaimed" ? t(lang, K.allClaimedShort) : t(lang, K.noDishes)}</li>}
         {summary.items.map(item => {
           const claimers = membersClaiming(bill, item.id);
           const mine = claimers.some(member => member.id === me.id);
           const others = claimers.filter(member => member.id !== me.id).map(member => member.name);
-          const meta = mine && others.length ? `You + ${others.join(", ")}` : mine ? "You" : claimers.length ? claimers.map(member => member.name).join(", ") : "Unclaimed";
+          const meta = mine && others.length ? t(lang, K.youAnd, { names: others.join(", ") }) : mine ? t(lang, K.you) : claimers.length ? claimers.map(member => member.name).join(", ") : t(lang, K.unclaimed);
           const price = filter === "mine" && claimers.length > 1
             ? distributeRemainder(item.cents, claimers.map(() => 1), bill.items.findIndex(entry => entry.id === item.id))[claimers.findIndex(member => member.id === me.id)]
             : item.cents;
@@ -155,7 +156,7 @@ export default function DishesPage() {
 
       <div className="claim-footer">
         <div className="claim-total" aria-live="polite">
-          <span className="claim-total-label">{summary.label}<small>{filter === "mine" ? "Your portion · Before fees" : "Before fees"}</small></span>
+          <span className="claim-total-label">{summary.label}<small>{filter === "mine" ? t(lang, K.yourPortion) : t(lang, K.beforeFees)}</small></span>
           <strong key={`${filter}-${summary.totalCents}`} className="motion-amount">{rm(summary.totalCents)}</strong>
         </div>
         {bill.settled && myShare ? (
@@ -163,17 +164,17 @@ export default function DishesPage() {
         ) : (
           <>
             <div className="claim-waiting" role="status">
-              <span className="claim-waiting-title">{me.ready ? `Waiting for ${payerName} to settle` : "Finish picking when you're ready"}</span>
+              <span className="claim-waiting-title">{me.ready ? t(lang, K.waitingSettle, { payer: payerName }) : t(lang, K.finishReady)}</span>
               <span className="claim-waiting-sub">
                 {allClaimed
                   ? "All dishes are claimed."
                   : `${bill.items.length - claimedCount} ${bill.items.length - claimedCount === 1 ? "dish still needs" : "dishes still need"} an owner.`}
               </span>
             </div>
-            <Button disabled={busy} onClick={finishPicking}>{me.ready ? "Edit selections" : "Done picking"}</Button>
+            <Button disabled={busy} onClick={finishPicking}>{me.ready ? t(lang, K.editSelections) : t(lang, K.finishPicking)}</Button>
             <Link className="claim-payer-link" href="/">Back to home</Link>
-            {!isRoomOwner(code)&&<button className="claim-payer-link" disabled={busy} onClick={async()=>{if(!window.confirm("Leave this table and release your dishes?"))return;setBusy(true);try{if(shared(code))await roomRequest(code,"leave",{});else saveBill({...bill,members:bill.members.filter(m=>m.id!==me.id)});clearCurrentMemberId(code);router.replace("/");}catch{window.alert("Could not leave table.");}finally{setBusy(false);}}}>Leave table</button>}
-            {isRoomOwner(code) && <Link className="claim-payer-link" href={`/new/table?room=${code}`}>Settle the table</Link>}
+            {!isRoomOwner(code)&&<button className="claim-payer-link" disabled={busy} onClick={async()=>{if(!window.confirm(t(lang, K.leaveConfirm)))return;setBusy(true);try{if(shared(code))await roomRequest(code,"leave",{});else saveBill({...bill,members:bill.members.filter(m=>m.id!==me.id)});clearCurrentMemberId(code);router.replace("/");}catch{window.alert(t(lang, K.leaveFail));}finally{setBusy(false);}}}>{t(lang, K.leaveTable)}</button>}
+            {isRoomOwner(code) && <Link className="claim-payer-link" href={`/new/table?room=${code}`}>{t(lang, K.settleTable)}</Link>}
           </>
         )}
       </div>

@@ -12,9 +12,11 @@ import {
 import { useResume } from "../../../lib/use-resume";
 import { shared, acceptInvite, roomRequest } from "../../../lib/shared-room";
 import "./join.css";
+import { useLang, t, K } from "../../../lib/i18n";
 
 export function JoinTable({ code: fallback }: { code: string }) {
   const code = safeRoomCode(useSearchParams().get("room") || fallback);
+  const lang = useLang();
   const router = useRouter();
   const [payer, setPayer] = useState("Kai");
   const [name, setName] = useState("");
@@ -46,7 +48,7 @@ export function JoinTable({ code: fallback }: { code: string }) {
     event.preventDefault();
     const guestName = name.trim();
     if (!guestName) {
-      setNotice("Enter your name to join the table.");
+      setNotice(t(lang, K.enterNameToJoin));
       return;
     }
     const bill = loadBill(code);
@@ -55,7 +57,7 @@ export function JoinTable({ code: fallback }: { code: string }) {
       try {
         const updated = await roomRequest(code,"join",{name:guestName,colour});
         router.push(memberUrl(code,updated.mode === "equal" ? "/share" : "/dishes"));
-      } catch { setNotice("Could not join. Check your Wi-Fi and try again."); }
+      } catch { setNotice(t(lang, K.joinFailed)); }
       return;
     }
     const member = addMember(bill, guestName, colour);
@@ -68,32 +70,32 @@ export function JoinTable({ code: fallback }: { code: string }) {
 
   return (
     <main className="join-screen">
-      <BillHeader backHref="/" backLabel="Back to home" navigationTitle={`Room ${code}`} title="Join the table" description={`${payer} invited you to split a bill.`} />
+      <BillHeader backHref="/" backLabel="Back to home" navigationTitle={`Room ${code}`} title={t(lang, K.joinTitle)} description={t(lang, K.joinDesc, { payer })} />
       <ReceiptIllustration paired />
-      {appLink && <a className="button button--secondary" href={appLink}>Open in AA</a>}
+      {appLink && <a className="button button--secondary" href={appLink}>{t(lang, K.openInApp)}</a>}
       {existing ? (
         <div className="join-form join-returning">
           <div className="join-member" aria-label="You are already at this table">
             <span className="join-member-avatar" style={{ backgroundColor: colour }}>{Array.from(existing.name)[0]?.toUpperCase()}</span>
             <span>{existing.name}</span>
           </div>
-          <p className="join-returning-note">You are already at this table.</p>
+          <p className="join-returning-note">{t(lang, K.alreadyThere)}</p>
           {canClaim && <Button onClick={() => router.push(memberUrl(code, "/dishes"))}>Pick my dishes</Button>}
           <Button variant="secondary" onClick={() => router.push(memberUrl(code, "/share"))}>See my share</Button>
 
         </div>
-      ) : closed ? <p>This table is closed or unavailable on this device.</p> : (
+      ) : closed ? <p>{t(lang, K.closedTable)}</p> : (
       <form className="join-form" onSubmit={join}>
         <label className="join-name">
-          <span>Your name</span>
+          <span>{t(lang, K.joinNameLabel)}</span>
           <input type="text" value={name} autoComplete="given-name" maxLength={60} onChange={event => { setName(event.target.value); setNotice(""); }} />
         </label>
         <fieldset className="join-colour-field">
-          <legend>Your colour</legend>
+          <legend>{t(lang, K.yourColour)}</legend>
           <div className="join-colours">
             {MEMBER_COLOURS.map(choice => (
               <label className={`join-colour ${colour === choice.value ? "join-colour--selected" : ""}`} key={choice.value}>
-                <input type="radio" name="member-colour" value={choice.value} checked={colour === choice.value} onChange={() => { setColour(choice.value); setNotice(""); }} aria-label={choice.label} />
+                <input type="radio" name="member-colour" value={choice.value} checked={colour === choice.value} onChange={() => { setColour(choice.value); setNotice(""); }} aria-label={t(lang, `join.colour.${choice.label.toLowerCase()}`)} />
                 <span className="join-colour-dot" style={{ backgroundColor: choice.value }}>
                   {colour === choice.value && <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}
                 </span>
@@ -106,7 +108,7 @@ export function JoinTable({ code: fallback }: { code: string }) {
           <span>{displayName}</span>
         </div>
         <div className="join-footer">
-          <Button type="submit">Join table</Button>
+          <Button type="submit">{t(lang, K.joinSubmit)}</Button>
           {notice && <p className="notice" role="status">{notice}</p>}
         </div>
       </form>

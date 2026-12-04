@@ -167,6 +167,7 @@ test("listSavedBills no longer returns deleted bills; other rooms still listed",
 
 // --- page wiring: real list refresh after confirmDelete ---
 const pageSource = readFileSync(new URL("../app/history/page.tsx", import.meta.url), "utf8");
+const i18nSource = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
 
 test("confirmDelete re-reads storage and updates the list immediately", () => {
   assert.match(pageSource, /const remaining = refreshSaved\(\);\s*\n\s*setBills\(remaining\);/,
@@ -183,9 +184,11 @@ test("Edit appears for any visible record and every row is selectable", () => {
 });
 
 test("unfinished warning and honest failure handling", () => {
-  assert.match(pageSource, /This bill is unfinished\. Removing it here does not settle it or delete the shared room\./);
+  assert.match(pageSource, /\{t\(lang, K\.deleteUnfinished\)\}/);
+  assert.match(i18nSource, /This bill is unfinished\. Removing it here does not settle it or delete the shared room\./);
   assert.match(pageSource, /selectedUnfinished > 0/, "warning only when unfinished bills are selected");
-  assert.match(pageSource, /Nothing was deleted on this device\. Try again\./, "failure is reported, not faked");
-  assert.match(pageSource, /These records will be removed from this device only\./);
-  assert.match(pageSource, /variant="secondary" onClick=\{\(\) => dialog\.current\?\.close\(\)\}>Cancel/);
+  assert.match(pageSource, /K\.nothingDeleted/, "failure is reported, not faked");
+  assert.match(pageSource, /\{t\(lang, K\.deleteOnlyDevice\)\}/);
+  assert.match(i18nSource, /These records will be removed from this device only\./);
+  assert.match(pageSource, /variant="secondary" onClick=\{\(\) => dialog\.current\?\.close\(\)\}>\{t\(lang, K\.cancel\)\}/);
 });

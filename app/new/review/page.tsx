@@ -15,6 +15,7 @@ import { parseReceipt, rowsFromLines } from "../../../lib/receipt-parse";
 import { takePendingReceipt } from "../../../lib/pending-photo";
 import { applyReviewItems, activeRoomCode, SAMPLE_RECEIPT } from "../../../lib/practice-room";
 import "./review.css";
+import { useLang, t, K, type Lang } from "../../../lib/i18n";
 
 type ReceiptItem = BillItem;
 type Amounts = { service: string; tax: string; receipt: string };
@@ -22,15 +23,16 @@ const emptyAmounts = { service: "", tax: "", receipt: "" };
 type Adjustment = "" | "equal" | "proportional";
 type ScanSource = "ai" | "device" | "sample" | "none";
 type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null; scanSource?: ScanSource };
-const scanMessages = {
-  photo: "This photo format or size could not be read. Try a JPEG or retake the photo.",
-  "no-items": "No priced items could be read. Try again with a clearer photo, or add the items manually.",
-  "rate-limit": "The online reader is busy. Wait a minute and try again.",
-  network: "Could not connect to the online reader. Check your internet and try again.",
-  service: "The online reader is temporarily unavailable. Try the scan again or add items below.",
-};
+const scanMessages = (lang: Lang) => ({
+  photo: t(lang, K.photoFormat),
+  "no-items": t(lang, K.noItemsMsg),
+  "rate-limit": t(lang, K.busyMsg),
+  network: t(lang, K.networkMsg),
+  service: t(lang, K.serviceMsg),
+});
 
 export default function ReviewReceipt() {
+  const lang = useLang();
   const router = useRouter();
   const [items, setItems] = useState<ReceiptItem[]>(SAMPLE_RECEIPT.items);
   const [amounts, setAmounts] = useState<Amounts>(emptyAmounts);
@@ -122,7 +124,7 @@ export default function ReviewReceipt() {
         return;
       }
       if (!canReadReceipts()) {
-        setScanError(scanMessages[result.failure]);
+        setScanError(scanMessages(lang)[result.failure]);
         setReading(false);
         setReady(true);
         return;
@@ -145,11 +147,11 @@ export default function ReviewReceipt() {
         if (absurd.length) {
           setItems([]);
           setPrinted(null);
-          setScanError(`${scanMessages[result.failure]} This photo was misread — a barcode or long number was taken for a price. Retake the photo or add the items manually.`);
-        } else if (!parsed.items.length) setScanError(`${scanMessages[result.failure]} No items were read on this phone either.`);
-        else setScanError(`${scanMessages[result.failure]} Items below were read on this phone; check them carefully.`);
+          setScanError(`${scanMessages(lang)[result.failure]} This photo was misread — a barcode or long number was taken for a price. Retake the photo or add the items manually.`);
+        } else if (!parsed.items.length) setScanError(`${scanMessages(lang)[result.failure]} No items were read on this phone either.`);
+        else setScanError(`${scanMessages(lang)[result.failure]} Items below were read on this phone; check them carefully.`);
       } catch {
-        if (active) setScanError(scanMessages[result.failure]);
+        if (active) setScanError(scanMessages(lang)[result.failure]);
       } finally {
         if (active) { setReading(false); setReady(true); }
       }
@@ -174,11 +176,11 @@ export default function ReviewReceipt() {
     event.preventDefault();
     const amount = Number(price);
     if (!name.trim() || price.trim() === "" || !Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(price)) {
-      setError("Enter a name and a valid price with up to two decimal places.");
+      setError(t(lang, K.itemValidation));
       return;
     }
     const count = Number(quantity);
-    if (!Number.isInteger(count) || count < 1 || count > 100) { setError("Enter 1 to 100 servings."); return; }
+    if (!Number.isInteger(count) || count < 1 || count > 100) { setError(t(lang, K.servingsValidation)); return; }
     const item = { quantity:count, id: editing?.id ?? `item-${crypto.randomUUID()}`, name: name.trim(), cents: Math.round(amount * 100) };
     setAdjustment("");
     setItems(current => editing ? current.map(row => row.id === editing.id ? item : row) : [...current, item]);
@@ -195,14 +197,14 @@ export default function ReviewReceipt() {
 
   return (
     <main className="review-screen">
-      <BillHeader backHref="/" backLabel="Back to home" title="Review receipt" description="Check the items before you split." />
+      <BillHeader backHref="/" backLabel={t(lang, K.backToHome)} title={t(lang, K.reviewReceiptTitle)} description={t(lang, K.reviewDesc)} />
 
       {reading ? (
         <div className="review-skeleton" role="status" aria-label="Reading your receipt">
           <div className="review-reading">
             {/* Spinner adapted from uiverse.io/galaxy by AHMED-MIT (MIT) */}
             <div className="reading-spinner" aria-hidden="true" />
-            <p className="review-sample">Reading your receipt…</p>
+            <p className="review-sample">{t(lang, K.readingReceipt)}</p>
           </div>
           <div className="skeleton-row" />
           <div className="skeleton-row" />
@@ -214,23 +216,23 @@ export default function ReviewReceipt() {
           </div>
         </div>
       ) : scanSource === "ai" ? (
-        <p className="review-sample review-sample--scan">Read by AI — please check each line against your receipt.</p>
+        <p className="review-sample review-sample--scan">{t(lang, K.readByAi)}</p>
       ) : scanSource === "device" ? (
-        <p className="review-sample review-sample--scan">Read on this phone (the online reader was unavailable). Check each line against your receipt.</p>
+        <p className="review-sample review-sample--scan">{t(lang, K.readOnPhone)}</p>
       ) : scanSource === "sample" ? (
-        <p className="review-sample">Sample receipt — take a photo to read a real one.</p>
+        <p className="review-sample">{t(lang, K.sampleReceipt)}</p>
       ) : null}
 
       {scanError && (
         <div className="review-scan-error" role="alert">
           <p>{scanError}</p>
           {photo.current && !reading && <div className="review-retry-actions">
-            <Button variant="secondary" onClick={() => setScanAttempt(attempt => attempt + 1)}>{items.length ? "Scan again (replace items)" : "Scan again"}</Button>
-            <Button variant="text" onClick={() => router.push("/new/retry")}>Retake photo</Button>
+            <Button variant="secondary" onClick={() => setScanAttempt(attempt => attempt + 1)}>{items.length ? t(lang, K.scanAgainReplace) : t(lang, K.scanAgain)}</Button>
+            <Button variant="text" onClick={() => router.push("/new/retry")}>{t(lang, K.retake)}</Button>
           </div>}
           {sawLines.length > 0 && (
             <details>
-              <summary>What the phone saw</summary>
+              <summary>{t(lang, K.whoSaw)}</summary>
               <ol>
                 {sawLines.map((line, index) => <li key={index}>{line}</li>)}
               </ol>
@@ -256,16 +258,16 @@ export default function ReviewReceipt() {
 
       <div className="review-charges">
         {([
-          ["service", "Service charge", feeRate(service ?? 0, itemsTotal)],
+          ["service", t(lang, K.serviceChargeShort), feeRate(service ?? 0, itemsTotal)],
           ["tax", "SST", feeRate(tax ?? 0, itemsTotal + (service ?? 0))],
-          ["receipt", "Total price", ""],
+          ["receipt", t(lang, K.totalPrice), ""],
         ] as const).map(([key, label, rate]) => (
           <label key={key}>{label}{rate && <small className="fee-rate">{rate}</small>}<input inputMode="decimal" placeholder="0.00"
             value={amounts[key]} onChange={e => { setAmounts({ ...amounts, [key]: e.target.value }); setAdjustment(""); }} /></label>
         ))}
       </div>
       <div className="review-footer">
-        <Button onClick={continueReview} disabled={!valid}>Continue</Button>
+        <Button onClick={continueReview} disabled={!valid}>{t(lang, K.continueReview)}</Button>
 
       </div>
 

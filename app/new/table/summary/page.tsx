@@ -10,6 +10,7 @@ import { payerMemberId, computeSplit } from "../../../../lib/bill";
 import type { Bill } from "../../../../lib/bill";
 import { rm } from "../../../../lib/money";
 import { memberUrl, isRoomOwner, loadBill, activeRoomCode } from "../../../../lib/practice-room";
+import { useLang, t, K } from "../../../../lib/i18n";
 import { inviteLink } from "../../../../lib/shared-room";
 import { copyText } from "../../../../lib/clipboard";
 import { useResume } from "../../../../lib/use-resume";
@@ -42,6 +43,7 @@ function AnimatedRM({ cents }: { cents: number }) {
 
 
 export default function BillSummaryPage() {
+  const lang = useLang();
   const router = useRouter();
   const [bill, setBill] = useState<Bill | null>(null);
   const [ready, setReady] = useState(false);
@@ -52,7 +54,7 @@ export default function BillSummaryPage() {
     const link = inviteLink(activeRoomCode());
     if (!link) return;
     const copied = await copyText(link);
-    setToast(copied ? "Invite link copied" : "Open the invitation from the history to reshare.");
+    setToast(copied ? t(lang, K.inviteCopied) : t(lang, K.reshareHint));
   }
 
   const refresh = useCallback(() => {
@@ -73,7 +75,7 @@ export default function BillSummaryPage() {
   if (!bill || !split) {
     return (
       <main className="summary-screen">
-        <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill summary" title="Bill summary" description="No bill has been started yet." />
+        <BillHeader backHref="/" backLabel={t(lang, K.backToHome)} navigationTitle={t(lang, K.billSummaryNav)} title={t(lang, K.billSummary)} description={t(lang, K.noBillStarted)} />
         <div className="summary-empty"><Button onClick={() => router.push("/")}>Start a bill</Button></div>
       </main>
     );
@@ -89,10 +91,10 @@ export default function BillSummaryPage() {
     <main className="summary-screen">
       <BillHeader
         backHref="/"
-        backLabel="Back to home"
+        backLabel={t(lang, K.backToHome)}
         navigationTitle={`Room ${bill.roomCode}`}
-        title="Bill summary"
-        description={equal ? `${bill.title} · Equal split` : "You paid for this table."}
+        title={t(lang, K.billSummary)}
+        description={equal ? `${bill.title} · ${t(lang, K.equalSplit)}` : t(lang, K.youPaidTable)}
       />
 
       <div className="summary-total">
@@ -106,12 +108,12 @@ export default function BillSummaryPage() {
         <small>{reported.length} of {transfers.length} reported</small>
       </div>
 
-      <section className="summary-who" aria-label="Who owes what">
+      <section className="summary-who" aria-label={t(lang, K.whoOwesAria)}>
         <h2>Who owes what</h2>
         <ul>
           {bill.members.map((member) => {
             const share = split.shares.find(entry => entry.memberId === member.id);
-            const role = member.id === payerMemberId(bill) ? "You paid" : (share?.totalCents??0)<=0 ? "No payment required" : member.paid ? "Transfer reported" : "Awaiting transfer";
+            const role = member.id === payerMemberId(bill) ? t(lang, K.youPaidRole) : (share?.totalCents??0)<=0 ? t(lang, K.noPaymentReq) : member.paid ? t(lang, K.transferReportedTitle) : t(lang, K.awaitingTransfer);
             const tone = member.id === payerMemberId(bill) || (share?.totalCents??0)<=0 ? "payer" : member.paid ? "paid" : "awaiting";
             return (
               <li key={member.id}>

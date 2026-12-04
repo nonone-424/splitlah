@@ -116,6 +116,7 @@ test("custom bill titles still group and the record keeps the payer name", () =>
 
 // --- page wiring ---
 const pageSource = readFileSync(new URL("../app/history/page.tsx", import.meta.url), "utf8");
+const i18nSource = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
 
 test("page: selection collapses to visible rows on any filter/search change", () => {
   assert.match(pageSource, /const visible = bills \? filterHistory\(bills, filter, query, filters\) : \[\];/);
@@ -124,16 +125,21 @@ test("page: selection collapses to visible rows on any filter/search change", ()
 });
 
 test("page: no-matching state differs from the true empty state; Start a bill stays removed", () => {
-  assert.match(pageSource, /No matching bills/);
-  assert.match(pageSource, /No bills yet/);
+  assert.match(pageSource, /K\.noMatching/);
+  assert.match(i18nSource, /No matching bills/);
+  assert.match(pageSource, /K\.noBillsYet/);
+  assert.match(i18nSource, /No bills yet/);
   assert.doesNotMatch(pageSource, /Start a bill/, "Start a bill must stay removed");
+  assert.doesNotMatch(i18nSource, /"Start a bill"/, "Start a bill must stay removed");
 });
 
 test("page: filters panel and Clear filters exist; delete semantics untouched", () => {
-  assert.match(pageSource, /Clear filters/);
+  assert.match(pageSource, /K\.clearFilters/);
+  assert.match(i18nSource, /Clear filters/);
   assert.match(pageSource, /historyFilterOptions\(bills\)/);
   assert.match(pageSource, /groupHistoryByMonth\(visible\)/);
-  assert.match(pageSource, /Paid by \{bill\.payer\.name\}/, "payer name always visible on the record");
+  assert.match(pageSource, /K\.paidByLine, \{ name: bill\.payer\.name \}/, "payer name always visible on the record");
+  assert.match(i18nSource, /Paid by \{name\}/);
   assert.match(pageSource, /deleteSavedBills\(codes\)/, "delete flow unchanged");
 });
 
