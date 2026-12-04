@@ -30,3 +30,21 @@
 /* In edit mode, bills still in progress are visibly kept: dimmed, no checkbox */
 .history-protected { opacity: .45; }
 .history-delete-warning { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; background: #fdf3f1; border: 1px solid #e2b7b0; color: var(--error); font-size: 13px; line-height: 18px; }
+
+/* Filters entry + panel, grouped months */
+.history-toolbar { display: flex; align-items: center; gap: 4px; }
+.history-toolbar .history-search { flex: 1; min-width: 0; }
+.history-secondary { display: flex; align-items: flex-start; gap: 4px; }
+.history-secondary .claim-filters { flex: 1; padding: 4px 0; }
+.history-filters-toggle { background: none; border: 0; padding: 10px 6px; min-height: 44px; min-width: 44px; color: var(--blue); font-weight: 600; font-size: 15px; cursor: pointer; }
+.history-filters-toggle[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.history-filters-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 0; padding: 12px; border: 1px solid #d9dce4; border-radius: 12px; background: #fff; }
+.history-filter-field { display: grid; gap: 4px; min-width: 0; }
+.history-filter-field span { font-size: 12px; font-weight: 600; color: #4a526d; }
+.history-filter-field select { width: 100%; min-height: 44px; padding: 0 8px; border: 1px solid #b9bfce; border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 15px; }
+.history-filters-clear { grid-column: 1 / -1; justify-self: start; background: none; border: 0; padding: 8px 4px; min-height: 44px; color: var(--blue); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.history-active-filters { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--blue); font-weight: 600; }
+.history-group { margin: 0; }
+.history-group-title { margin: 18px 0 0; font-size: 15px; font-weight: 700; color: #4a526d; }
+.history-empty .history-filters-clear { grid-column: auto; }
+.history-empty .button { margin-top: 6px; }

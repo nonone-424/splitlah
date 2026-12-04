@@ -152,3 +152,62 @@ export function billMatchesQuery(bill: Bill, rawQuery: string): boolean {
 
   return haystack.includes(query);
 }
+
+// ---------- History grouping and filters ----------
+
+export type HistoryFilters = {
+  /** four-digit year, or "all" */
+  year: string;
+  /** 0–11 month index, or "all" */
+  month: string;
+  /** payer display name exactly as printed on the record, or "all" */
+  payer: string;
+};
+
+export const defaultHistoryFilters: HistoryFilters = { year: "all", month: "all", payer: "all" };
+
+export const hasActiveFilters = (f: HistoryFilters) => f.year !== "all" || f.month !== "all" || f.payer !== "all";
+
+/** Distinct years, months and payer names across the given records, newest first. */
+export function historyFilterOptions(bills: Bill[]) {
+  const years = [...new Set(bills.map(b => new Date(b.createdAt).getFullYear()))].sort((a, b) => b - a);
+  const months = [...new Set(bills.map(b => new Date(b.createdAt).getMonth()))].sort((a, b) => a - b);
+  const payers = [...new Set(bills.map(b => b.payer.name.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  return { years, months, payers };
+}
+
+/** Applies status, search and the year/month/payer combination in one pass. */
+export function filterHistory(bills: Bill[], status: string, query: string, filters: HistoryFilters): Bill[] {
+  const year = Number(filters.year);
+  const month = Number(filters.month);
+  return bills.filter(bill => {
+    const created = new Date(bill.createdAt);
+    if (filters.year !== "all" && created.getFullYear() !== year) return false;
+    if (filters.month !== "all" && created.getMonth() !== month) return false;
+    if (filters.payer !== "all" && bill.payer.name.trim() !== filters.payer) return false;
+    if (status !== "all" && status !== (!bill.settled ? "active" : paymentComplete(bill) ? "done" : "pending")) return false;
+    return billMatchesQuery(bill, query);
+  });
+}
+
+/** Groups filtered records into "December 2026" sections, newest first, each
+ * section newest-first inside. Cross-year same months never merge because the
+ * group key carries the year. */
+export function groupHistoryByMonth(bills: Bill[]): { key: string; label: string; bills: Bill[] }[] {
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const map = new Map<string, { year: number; month: number; bills: Bill[] }>();
+  for (const bill of bills) {
+    const created = new Date(bill.createdAt);
+    const key = `${created.getFullYear()}-${created.getMonth()}`;
+    const group = map.get(key) ?? { year: created.getFullYear(), month: created.getMonth(), bills: [] };
+    group.bills.push(bill);
+    map.set(key, group);
+  }
+  return [...map.values()]
+    .sort((a, b) => (b.year - a.year) || (b.month - a.month))
+    .map(group => ({
+      key: `${group.year}-${group.month}`,
+      label: `${monthNames[group.month]} ${group.year}`,
+      bills: group.bills.sort((a, b) => b.createdAt - a.createdAt),
+    }));
+}
