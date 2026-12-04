@@ -515,3 +515,9 @@ K.receiptItemsAria = add("review.itemsAria", "Receipt items", "Juadah resit");
 K.checkWarning = add("review.checkWarning", "Check: {q} × {unit} ≠ {total}", "Semak: {q} × {unit} ≠ {total}");
 
 K.cancelDialog = add("review.cancelDialog", "Cancel", "Batal");
+
+K.allDishesClaimed = add("dishes.allClaimedMsg", "All dishes are claimed.", "Semua juadah telah dipilih.");
+K.dishesStillNeedSingular = add("dishes.stillNeedOne", "{n} dish still needs an owner.", "{n} juadah masih belum dipilih.");
+K.dishesStillNeedPlural = add("dishes.stillNeedMany", "{n} dishes still need an owner.", "{n} juadah masih belum dipilih.");
+K.itemsStillNeedSingular = add("table.itemStillNeedOne", "{n} item still needs an owner.", "{n} juadah masih belum dipilih.");
+K.itemsStillNeedPlural = add("table.itemStillNeedMany", "{n} items still need an owner.", "{n} juadah masih belum dipilih.");
