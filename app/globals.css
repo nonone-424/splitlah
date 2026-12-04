@@ -190,6 +190,7 @@ html:has(.saved-bill-sheet[open]) { overflow:hidden; }
 .bill-heading h1 { margin: 0; color: var(--blue); font-size: 32px; line-height: 40px; font-weight: 700; }
 .bill-heading p { margin: 8px 0 0; font-weight: 400; color: var(--ink); line-height: 24px; font-size: 16px; }
 .bill-back:focus-visible { outline: 3px solid #f3ad21; outline-offset: -3px; border-radius: 8px; }
+.bill-nav-right { position: absolute; right: -12px; top: 0; height: 44px; display: grid; place-items: center; }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   body { background: #f0f0f0; }
