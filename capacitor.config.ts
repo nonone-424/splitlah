@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.toto.tablesplit",
-  appName: "AA",
+  appName: "SplitLah",
   webDir: "out",
   // Load the deployed app so a web deploy updates the phone too. The native
   // plugins (camera, haptics, receipt OCR) keep working because the bridge is

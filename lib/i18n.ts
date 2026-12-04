@@ -86,7 +86,7 @@ export const K: Record<string, string> = {
   invitationLink: add("home.invitationLink", "Invitation link", "Pautan jemputan"),
   joinTableBtn: add("home.joinTableBtn", "Join table", "Sertai meja"),
   scanInviteQr: add("home.scanInviteQr", "Scan invitation QR", "Imbas QR jemputan"),
-  joinInvalid: add("home.joinInvalid", "Paste a valid AA invitation from your room server.", "Tampal jemputan AA yang sah dari pelayan meja anda."),
+  joinInvalid: add("home.joinInvalid", "Paste a valid SplitLah invitation from your room server.", "Tampal jemputan SplitLah yang sah dari pelayan meja anda."),
   joinQrFail: add("home.joinQrFail", "Could not read the invitation QR. Try again or paste the link.", "QR jemputan tidak dapat dibaca. Cuba lagi atau tampal pautan."),
   closeJoin: add("home.closeJoin", "Close join table", "Tutup sertai meja"),
   language: add("home.language", "Language", "Bahasa"),
@@ -209,7 +209,7 @@ K.inviteFailed = add("invite.failed", "Could not prepare the invitation. Check y
 K.qrLost = add("invite.qrLost", "Your payment QR could not be shared with the room. Members will see your phone number instead. Re-create the table to attach it.", "QR pembayaran anda tidak dapat dikongsi dengan meja. Ahli akan melihat nombor telefon anda sebagai gantinya. Cipta semula meja untuk melampirkannya.");
 K.linkCopied = add("invite.linkCopied", "Room link copied", "Pautan meja disalin");
 K.copyHint = add("invite.copyHint", "Select the room link to copy it.", "Pilih pautan meja untuk menyalinnya.");
-K.inviteMessage = add("invite.message", "Join my AA room: {link}", "Sertai meja AA saya: {link}");
+K.inviteMessage = add("invite.message", "Join my SplitLah room: {link}", "Sertai meja SplitLah saya: {link}");
 K.copiedPaste = add("invite.copiedPaste", "Link copied — paste it in WhatsApp", "Pautan disalin — tampal dalam WhatsApp");
 
 // ---------- Join table ----------
@@ -217,7 +217,7 @@ K.joinTitle = add("join.title", "Join the table", "Sertai meja");
 K.joinDesc = add("join.desc", "{payer} invited you to split a bill.", "{payer} menjemput anda untuk membahagi bil.");
 K.alreadyThere = add("join.already", "You are already at this table.", "Anda sudah berada di meja ini.");
 K.closedTable = add("join.closed", "This table is closed or unavailable on this device.", "Meja ini telah ditutup atau tidak tersedia pada peranti ini.");
-K.openInApp = add("join.openInApp", "Open in AA", "Buka dalam AA");
+K.openInApp = add("join.openInApp", "Open in SplitLah", "Buka dalam SplitLah");
 K.joinNameLabel = add("join.nameLabel", "Your name", "Nama anda");
 K.yourColour = add("join.colourLabel", "Your colour", "Warna anda");
 K.joinSubmit = add("join.submit", "Join table", "Sertai meja");
@@ -467,5 +467,5 @@ K.copyPhone = add("pay.copyPhone", "Copy phone", "Salin telefon");
 K.copyAmount = add("pay.copyAmount", "Copy amount", "Salin jumlah");
 
 // ---------- home extra ----------
-K.joinInvalidPaste = add("home.joinInvalidPaste", "Paste a valid AA invitation from your room server.", "Tampal jemputan AA yang sah dari pelayan meja anda.");
+K.joinInvalidPaste = add("home.joinInvalidPaste", "Paste a valid SplitLah invitation from your room server.", "Tampal jemputan SplitLah yang sah dari pelayan meja anda.");
 K.openCameraFail = add("home.openCameraFail", "Could not open your camera or photos. Check permissions in Settings.", "Kamera atau foto anda tidak dapat dibuka. Semak kebenaran dalam Tetapan.");
