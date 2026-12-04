@@ -171,9 +171,9 @@ export default function HomePage() {
             {preview && !previewFailed ? (
               /* Local photographs use a temporary object URL. */
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Your selected receipt" onError={() => setPreviewFailed(true)} />
+              <img src={preview} alt={t(lang, K.selectedReceiptAlt)} onError={() => setPreviewFailed(true)} />
             ) : (
-              <div className="photo-fallback"><strong>Image selected</strong><span>{photo.name}</span></div>
+              <div className="photo-fallback"><strong>{t(lang, K.imageSelectedFallback)}</strong><span>{photo.name}</span></div>
             )}
             <button className="remove-photo" onClick={clearPhoto} aria-label="Remove selected receipt">×</button>
           </section>

@@ -193,8 +193,7 @@ export function filterHistory(bills: Bill[], status: string, query: string, filt
 /** Groups filtered records into "December 2026" sections, newest first, each
  * section newest-first inside. Cross-year same months never merge because the
  * group key carries the year. */
-export function groupHistoryByMonth(bills: Bill[]): { key: string; label: string; bills: Bill[] }[] {
-  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+export function groupHistoryByMonth(bills: Bill[]): { key: string; year: number; month: number; bills: Bill[] }[] {
   const map = new Map<string, { year: number; month: number; bills: Bill[] }>();
   for (const bill of bills) {
     const created = new Date(bill.createdAt);
@@ -207,7 +206,8 @@ export function groupHistoryByMonth(bills: Bill[]): { key: string; label: string
     .sort((a, b) => (b.year - a.year) || (b.month - a.month))
     .map(group => ({
       key: `${group.year}-${group.month}`,
-      label: `${monthNames[group.month]} ${group.year}`,
+      year: group.year,
+      month: group.month,
       bills: group.bills.sort((a, b) => b.createdAt - a.createdAt),
     }));
 }

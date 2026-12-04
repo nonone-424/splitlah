@@ -169,7 +169,7 @@ export default function HistoryPage() {
       </div>
     ) : null}
     {groups.map(group => <section key={group.key} className="history-group">
-      <h3 className="history-group-title">{group.label}</h3>
+      <h3 className="history-group-title">{t(lang, K.monthNames).split(",")[group.month]} {group.year}</h3>
       <ul className="history-list">{group.bills.map(bill => {
         const own=computeSplit(bill).shares.find(s=>s.memberId===getCurrentMemberId(bill.roomCode))?.totalCents ?? 0;
         const resume=canContinueBill(bill);

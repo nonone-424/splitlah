@@ -240,7 +240,7 @@ export default function ReviewReceipt() {
           )}
         </div>
       )}
-      {photo.current && <details className="receipt-original"><summary>View original receipt</summary><div className="receipt-scroll"><img src={photo.current.dataUrl} alt="Original receipt" /></div></details>}
+      {photo.current && <OriginalReceiptToggle dataUrl={photo.current.dataUrl} />}
 
       <section className="review-items" aria-label="Receipt items">
         {items.map(item => (
@@ -293,5 +293,20 @@ export default function ReviewReceipt() {
         </form>
       </dialog>
     </main>
+  );
+}
+
+/** Expand/collapse toggle for the original receipt photo, localized. */
+function OriginalReceiptToggle({ dataUrl }: { dataUrl: string }) {
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="receipt-original" open={open} onToggle={event => setOpen((event.target as HTMLDetailsElement).open)}>
+      <summary>{open ? t(lang, K.hideOriginalReceipt) : t(lang, K.viewOriginalReceipt)}</summary>
+      <div className="receipt-scroll">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={dataUrl} alt={t(lang, K.originalReceiptAlt)} />
+      </div>
+    </details>
   );
 }

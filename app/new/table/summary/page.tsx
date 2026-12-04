@@ -76,8 +76,7 @@ export default function BillSummaryPage() {
     return (
       <main className="summary-screen">
         <BillHeader backHref="/" backLabel={t(lang, K.backToHome)} navigationTitle={t(lang, K.billSummaryNav)} title={t(lang, K.billSummary)} description={t(lang, K.noBillStarted)} />
-        <div className="summary-empty"><Button onClick={() => router.push("/")}>Start a bill</Button></div>
-      </main>
+              </main>
     );
   }
 
@@ -98,18 +97,18 @@ export default function BillSummaryPage() {
       />
 
       <div className="summary-total">
-        <span>Table total</span>
+        <span>{t(lang, K.summaryTableTotal)}</span>
         <strong>{rm(bill.receiptTotalCents)}</strong>
       </div>
 
       <div className="summary-awaiting">
-        <span>Awaiting transfer updates</span>
+        <span>{t(lang, K.awaitingUpdates)}</span>
         <strong>{rm(awaitingCents)}</strong>
         <small>{reported.length} of {transfers.length} reported</small>
       </div>
 
       <section className="summary-who" aria-label={t(lang, K.whoOwesAria)}>
-        <h2>Who owes what</h2>
+        <h2>{t(lang, K.whoOwesTitle)}</h2>
         <ul>
           {bill.members.map((member) => {
             const share = split.shares.find(entry => entry.memberId === member.id);
@@ -122,12 +121,12 @@ export default function BillSummaryPage() {
               </li>
             );
           })}
-          {bill.members.length === 0 && <li><span className="summary-name">Nobody has joined yet.</span></li>}
+          {bill.members.length === 0 && <li><span className="summary-name">{t(lang, K.nobodyJoined)}</span></li>}
         </ul>
       </section>
 
       <div className="summary-footer">
-        <Button onClick={() => router.replace("/")}>Done · Back to home</Button>
+        <Button onClick={() => router.replace("/")}>{t(lang, K.doneBackHome)}</Button>
         {bill.settled && <SavedBillSheet bill={bill}/>}
         {isRoomOwner(bill.roomCode) && inviteLink(bill.roomCode) && (
           <>
