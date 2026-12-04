@@ -103,33 +103,40 @@ export default function HistoryPage() {
   const filtersActive = hasActiveFilters(filters);
   const count = selected.size;
   const selectedUnfinished = visible.filter(b => selected.has(b.roomCode) && isUnfinished(b)).length;
+  const editToggle = bills?.length ? (
+    <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button>
+  ) : null;
   return <main className="summary-screen">
-    <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill history" title="Bill history" description="Your bills saved on this device." />
+    <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill history" title="Bill history" description="Your bills saved on this device." navRight={editToggle} />
     <div className="history-toolbar">
       <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
-      {bills?.length ? <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button> : null}
+      {bills?.length ? <button type="button" className="history-filters-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(open=>!open)}>
+        <svg className="history-filter-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M4 6h16M7 12h10M10 18h4" />
+        </svg>
+        Filters{filtersActive ? <span className="history-filter-dot" aria-hidden="true" /> : null}
+      </button> : null}
     </div>
-    <div className="history-secondary">
-      <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
-      {bills?.length ? <button type="button" className="history-filters-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(open=>!open)}>Filters{filtersActive ? " •" : ""}</button> : null}
-    </div>
+    <div className="claim-filters history-status-row">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
     {filtersOpen && (
       <div className="history-filters-panel">
-        <label className="history-filter-field">
-          <span>Year</span>
-          <select value={filters.year} onChange={e=>setFilters(f=>({...f, year:e.target.value}))}>
-            <option value="all">All years</option>
-            {options.years.map(y=><option key={y} value={String(y)}>{y}</option>)}
-          </select>
-        </label>
-        <label className="history-filter-field">
-          <span>Month</span>
-          <select value={filters.month} onChange={e=>setFilters(f=>({...f, month:e.target.value}))}>
-            <option value="all">All months</option>
-            {options.months.map(m=><option key={m} value={String(m)}>{monthNames[m]}</option>)}
-          </select>
-        </label>
-        <label className="history-filter-field">
+        <div className="history-filter-pair">
+          <label className="history-filter-field">
+            <span>Year</span>
+            <select value={filters.year} onChange={e=>setFilters(f=>({...f, year:e.target.value}))}>
+              <option value="all">All years</option>
+              {options.years.map(y=><option key={y} value={String(y)}>{y}</option>)}
+            </select>
+          </label>
+          <label className="history-filter-field">
+            <span>Month</span>
+            <select value={filters.month} onChange={e=>setFilters(f=>({...f, month:e.target.value}))}>
+              <option value="all">All months</option>
+              {options.months.map(m=><option key={m} value={String(m)}>{monthNames[m]}</option>)}
+            </select>
+          </label>
+        </div>
+        <label className="history-filter-field history-filter-wide">
           <span>Paid by</span>
           <select value={filters.payer} onChange={e=>setFilters(f=>({...f, payer:e.target.value}))}>
             <option value="all">All payers</option>
