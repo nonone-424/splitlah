@@ -194,7 +194,7 @@ export default function HomePage() {
         {photo && (
           <>
             <p className="selection-status" role="status">
-              {canReadReceipts() ? t(lang, K.receiptSelected) : t(lang, K.receiptSelectedApp)}
+              {t(lang, K.receiptSelected)}
             </p>
             <Button onClick={() => void review()}>{t(lang, K.readReceipt)}</Button>
           </>

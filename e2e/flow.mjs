@@ -332,7 +332,7 @@ await step("06 认领：初始 0/4，显示等待付款人", async () => {
   const text = await body();
   expect(text.includes("0 of 4 claimed"), "初始进度不对");
   expect(text.includes("Finish picking"), "缺少认领完成提示");
-  expect(text.includes("4 dishes still need an owner"), "没有提示还差几道菜");
+  expect(text.includes("4 dishes haven't been picked yet"), "没有提示还差几道菜");
 });
 
 await step("06 认领：勾选后进度和金额变化", async () => {
