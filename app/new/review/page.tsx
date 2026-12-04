@@ -242,18 +242,18 @@ export default function ReviewReceipt() {
       )}
       {photo.current && <OriginalReceiptToggle dataUrl={photo.current.dataUrl} />}
 
-      <section className="review-items" aria-label="Receipt items">
+      <section className="review-items" aria-label={t(lang, K.receiptItemsAria)}>
         {items.map(item => (
           <div className={`review-item ${leavingId === item.id ? "review-item--leaving" : ""}`} key={item.id}>
             <span>{item.name}{item.quantity !== undefined && item.unitCents !== undefined && item.quantity * item.unitCents !== item.cents &&
-              <small className="review-warning">Check: {item.quantity} × {money(item.unitCents)} ≠ {money(item.cents)}</small>}</span>
+              <small className="review-warning">{t(lang, K.checkWarning, { q: item.quantity, unit: money(item.unitCents), total: money(item.cents) })}</small>}</span>
             <span className="review-item-price">{money(item.cents)}</span>
-            <button type="button" className="review-edit" aria-label={`Edit ${item.name}`} onClick={() => openEditor(item)}>
+            <button type="button" className="review-edit" aria-label={t(lang, K.editAria, { name: item.name })} onClick={() => openEditor(item)}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-1L21 6l-4-4L4 15l-1 5Z" /></svg>
             </button>
           </div>
         ))}
-        <Button variant="secondary" className="review-add" onClick={() => openEditor()}>+ Add item</Button>
+        <Button variant="secondary" className="review-add" onClick={() => openEditor()}>+ {t(lang, K.addItem)}</Button>
       </section>
 
       <div className="review-charges">
@@ -274,8 +274,8 @@ export default function ReviewReceipt() {
       <dialog ref={dialog} className="receipt-editor">
         <form onSubmit={saveItem}>
           <h2>{editing ? t(lang, K.editItem) : t(lang, K.addItem)}</h2>
-          <label>Item name<input autoFocus value={name} onChange={e => setName(e.target.value)} required /></label>
-          <label>Line total (RM)<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} required /></label>
+          <label>{t(lang, K.itemNameLabel)}<input autoFocus value={name} onChange={e => setName(e.target.value)} required /></label>
+          <label>{t(lang, K.lineTotal)}<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} required /></label>
           <label>{t(lang, K.quantity)}<input type="number" min="1" max="100" value={quantity} onChange={e=>setQuantity(e.target.value)} required /></label>
           {error && <p className="error-message" role="alert">{error}</p>}
           <Button type="submit">{t(lang, K.save)}</Button>
@@ -288,8 +288,8 @@ export default function ReviewReceipt() {
               setItems(rows => rows.filter(row => row.id !== removeId));
             }
             setAdjustment(""); dialog.current?.close();
-          }}>Remove item</Button>}
-          <Button variant="text" onClick={() => dialog.current?.close()}>Cancel</Button>
+          }}>{t(lang, K.removeItemBtn)}</Button>}
+          <Button variant="text" onClick={() => dialog.current?.close()}>{t(lang, K.cancelDialog)}</Button>
         </form>
       </dialog>
     </main>

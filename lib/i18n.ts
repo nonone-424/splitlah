@@ -163,7 +163,7 @@ K.sampleReceipt = add("review.sample", "Sample receipt — take a photo to read 
 K.scanAgain = add("review.scanAgain", "Scan again", "Imbas semula");
 K.scanAgainReplace = add("review.scanAgainReplace", "Scan again (replace items)", "Imbas semula (ganti juadah)");
 K.retake = add("review.retake", "Retake photo", "Ambil foto semula");
-K.addItem = add("review.addItem", "Add item", "Tambah juadah");
+K.addItem = add("review.addItem", "Add item", "Tambah item");
 K.itemName = add("review.itemName", "Item name", "Nama juadah");
 K.quantity = add("review.quantity", "Qty", "Kuantiti");
 K.price = add("review.price", "Price", "Harga");
@@ -504,3 +504,14 @@ K.imageSelectedFallback = add("home.imageSelected", "Image selected", "Imej dipi
 K.viewOriginalReceipt = add("review.viewOriginal", "View original receipt", "Lihat resit asal");
 K.hideOriginalReceipt = add("review.hideOriginal", "Hide original receipt", "Sembunyikan resit asal");
 K.originalReceiptAlt = add("review.originalAlt", "Original receipt", "Resit asal");
+
+// ---------- item dialog extras ----------
+K.itemNameLabel = add("review.itemNameLabel", "Item name", "Nama juadah");
+K.lineTotal = add("review.lineTotal", "Line total (RM)", "Jumlah baris (RM)");
+K.removeItemBtn = add("review.removeItem", "Remove item", "Buang juadah");
+
+K.editAria = add("review.editAria", "Edit {name}", "Sunting {name}");
+K.receiptItemsAria = add("review.itemsAria", "Receipt items", "Juadah resit");
+K.checkWarning = add("review.checkWarning", "Check: {q} × {unit} ≠ {total}", "Semak: {q} × {unit} ≠ {total}");
+
+K.cancelDialog = add("review.cancelDialog", "Cancel", "Batal");
