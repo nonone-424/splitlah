@@ -152,7 +152,7 @@ export default function HomePage() {
   return (
     <main className={`home${photo ? " home--photo" : ""}`}>
       <header className="home-header">
-        <span className="home-brand">SPLITLAIT</span>
+        <span className="home-brand">SplitLah</span>
         <span className="home-header-spacer" />
         <Link className="home-history" href="/history">{t(lang, K.homeHistory)}</Link>
         <LanguageSwitcher />
