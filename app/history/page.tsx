@@ -96,7 +96,6 @@ export default function HistoryPage() {
         </svg>
         <h2>No bills yet</h2>
         <p>Scan a receipt or join a friend&apos;s table to get started.</p>
-        <a className="button button--primary" href="/">Start a bill</a>
       </div>
     )}
     <ul className="history-list">{visible.map(bill => {
