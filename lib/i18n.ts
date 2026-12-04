@@ -54,6 +54,12 @@ function add(key: string, english: string, malay: string) {
 /** Translate by key. Unknown keys fall back to their English text. */
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>): string {
   const text = (lang === "ms" ? ms[key] : undefined) ?? en[key] ?? key;
+  if (typeof text !== "string") {
+    // Never crash a page over a missing key: fall back to the key itself
+    // (or an empty string when vars are involved) and log once for detection.
+    console.error("[i18n] missing translation key:", JSON.stringify(key));
+    return vars ? "" : String(key ?? "");
+  }
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ""));
 }
@@ -132,7 +138,7 @@ K.manageHint = add("history.manageHint", "Tick bills to remove their records fro
 K.selectAria = add("history.selectAria", "Select {title}", "Pilih {title}");
 K.myShare = add("history.myShare", "My share", "Bahagian saya");
 K.continueHint = add("history.continueHint", "Continue bill ›", "Sambung bil ›");
-K.paidByPrefix = add("history.paidByLine", "Paid by {name}", "Dibayar oleh {name}");
+K.paidByLine = add("history.paidByLine", "Paid by {name}", "Dibayar oleh {name}");
 K.filtersHint = add("history.filtersHint", "Tick bills to remove their records from this device.", "Tanda bil untuk membuang rekodnya daripada peranti ini.");
 K.monthNames = add("history.months", "January,February,March,April,May,June,July,August,September,October,November,December", "Januari,Februari,Mac,April,Mei,Jun,Julai,Ogos,September,Oktober,November,Disember");
 K.monthShort = add("history.monthShort", "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec", "Jan,Feb,Mac,Apr,Mei,Jun,Jul,Ogo,Sep,Okt,Nov,Dis");
@@ -156,7 +162,7 @@ K.readOnPhone = add("review.readOnPhone", "Read on this phone (the online reader
 K.sampleReceipt = add("review.sample", "Sample receipt — take a photo to read a real one.", "Resit contoh — ambil foto untuk membaca resit sebenar.");
 K.scanAgain = add("review.scanAgain", "Scan again", "Imbas semula");
 K.scanAgainReplace = add("review.scanAgainReplace", "Scan again (replace items)", "Imbas semula (ganti juadah)");
-K.retakePhoto = add("review.retake", "Retake photo", "Ambil foto semula");
+K.retake = add("review.retake", "Retake photo", "Ambil foto semula");
 K.addItem = add("review.addItem", "Add item", "Tambah juadah");
 K.itemName = add("review.itemName", "Item name", "Nama juadah");
 K.quantity = add("review.quantity", "Qty", "Kuantiti");
@@ -242,7 +248,7 @@ K.settleTable = add("dishes.settleTable", "Settle the table", "Lunaskan meja");
 K.finishPicking = add("dishes.finishPicking", "Done picking", "Selesai memilih");
 K.editSelections = add("dishes.editSelections", "Edit selections", "Sunting pilihan");
 K.waitingSettle = add("dishes.waiting", "Waiting for {payer} to settle", "Menunggu {payer} melunaskan");
-K.finishWhenReady = add("dishes.finishReady", "Finish picking when you're ready", "Selesaikan pemilihan apabila sedia");
+K.finishReady = add("dishes.finishReady", "Finish picking when you're ready", "Selesaikan pemilihan apabila sedia");
 K.allClaimedMsg = add("dishes.allClaimed", "All dishes are claimed.", "Semua juadah telah dipilih.");
 K.dishesDishNeedOwner = add("dishes.dishNeedOwner", "{n} dish still needs an owner.", "{n} juadah masih memerlukan pemilik.");
 K.dishesDishesNeedOwner = add("dishes.dishesNeedOwner", "{n} dishes still need an owner.", "{n} juadah masih memerlukan pemilik.");
@@ -277,7 +283,7 @@ K.payQrAlt = add("pay.qrAlt", "{payer}’s payment QR", "QR pembayaran {payer}")
 K.askForQr = add("pay.askQr", "Ask {payer} for their payment QR.", "Minta QR pembayaran {payer}.");
 K.qrFail = add("pay.qrFail", "The payment QR could not be displayed.", "QR pembayaran tidak dapat dipaparkan.");
 K.tryAgain = add("pay.tryAgain", "Try again", "Cuba lagi");
-K.orAskOther = add("pay.orAsk", "or ask {payer} to send it another way.", "atau minta {payer} menghantarnya dengan cara lain.");
+K.orAsk = add("pay.orAsk", "or ask {payer} to send it another way.", "atau minta {payer} menghantarnya dengan cara lain.");
 K.saveQr = add("pay.saveQr", "Save payment QR", "Simpan QR pembayaran");
 K.qrSaved = add("pay.qrSaved", "QR saved to Photos.", "QR disimpan ke Foto.");
 K.qrSaveFail = add("pay.qrSaveFail", "Could not save QR. Check Photos permission.", "QR tidak dapat disimpan. Semak kebenaran Foto.");
@@ -469,3 +475,7 @@ K.copyAmount = add("pay.copyAmount", "Copy amount", "Salin jumlah");
 // ---------- home extra ----------
 K.joinInvalidPaste = add("home.joinInvalidPaste", "Paste a valid SplitLah invitation from your room server.", "Tampal jemputan SplitLah yang sah dari pelayan meja anda.");
 K.openCameraFail = add("home.openCameraFail", "Could not open your camera or photos. Check permissions in Settings.", "Kamera atau foto anda tidak dapat dibuka. Semak kebenaran dalam Tetapan.");
+
+K.ownShare = add("share.ownShare", "Your own share", "Bahagian anda sendiri");
+
+K.photoFormat = add("review.photoFormat", "This photo format or size could not be read. Try a JPEG or retake the photo.", "Format atau saiz foto ini tidak dapat dibaca. Cuba JPEG atau ambil semula.");
