@@ -26,37 +26,60 @@ export const isLocallyDeleted = (code: string) =>
   Boolean(localStorage.getItem(deletedKey(code)));
 
 /**
- * Deletes selected *completed* bills from this device only: removes the
- * bill record and the per-room local state keyed by each roomCode, and
- * marks the room deleted so room sync will not restore it. Rooms that are
- * still unsettled, or settled with payments not yet complete, are refused —
- * the caller decides how to surface that. Never touches other rooms.
- * Returns the codes actually deleted and the ones protected.
+ * Deletes the selected bills' History records from this device, whatever
+ * their state. For each exact roomCode the bill record and the session
+ * members/keys are removed and a deletion marker stops background sync from
+ * re-saving the snapshot. Unfinished bills need the room metadata preserved
+ * (owner flag, invite, identity, origin) so the payer keeps access and the
+ * room can be restored by reopening the original invite link; fully
+ * completed shared rooms may drop everything. Unpublished local bills have
+ * no server copy — removing them is unrecoverable. Never touches other
+ * rooms. Returns per-code results so the caller can confirm precisely.
  */
-export function deleteSavedBills(codes: string[]): { deleted: string[]; protected: string[] } {
-  const deleted: string[] = [];
-  const refused: string[] = [];
-  for (const code of codes) {
+export type DeleteOutcome = {
+  code: string;
+  deleted: boolean;
+  /** bill existed and was an unfinished (unsettled or unpaid) record */
+  unfinished: boolean;
+  /** bill was a shared room (published) — metadata kept when unfinished */
+  sharedRoom: boolean;
+};
+
+export function deleteSavedBills(codes: string[]): DeleteOutcome[] {
+  return codes.map(code => {
     const bill = loadBill(code);
-    // Only completed records may be removed: settled, with every owing
-    // member marked paid. Anything still in progress is protected.
-    if (!bill || !bill.settled || !paymentComplete(bill)) { refused.push(code); continue; }
+    if (!bill) {
+      // Nothing to remove, but still mark so a stale sync cannot restore it.
+      try { localStorage.setItem(deletedKey(code), String(Date.now())); } catch {}
+      return { code, deleted: false, unfinished: false, sharedRoom: false };
+    }
+    const unfinished = !bill.settled || !paymentComplete(bill);
+    const sharedRoom = Boolean(localStorage.getItem(`tablesplit.shared.${code}`));
     for (const key of [
       `tablesplit.bill-${code}`,
       `tablesplit.me-${code}`,
-      `tablesplit.owner-${code}`,
       `tablesplit.activity-${code}`,
-      `tablesplit.shared.${code}`,
-      `tablesplit.shared.${code}.identity`,
-      `tablesplit.shared.${code}.origin`,
-      `tablesplit.shared.${code}.lastSync`,
+      // owner flag: keep for unfinished shared rooms so the payer retains
+      // settle access after restoring the room via its invite link
+      ...(unfinished && sharedRoom ? [] : [`tablesplit.owner-${code}`]),
     ]) {
       try { localStorage.removeItem(key); } catch {}
     }
+    // Unfinished shared rooms keep invite/identity/origin: deleting history
+    // must not cut the payer off from the room itself.
+    if (!(unfinished && sharedRoom)) {
+      for (const key of [
+        `tablesplit.shared.${code}`,
+        `tablesplit.shared.${code}.identity`,
+        `tablesplit.shared.${code}.origin`,
+        `tablesplit.shared.${code}.lastSync`,
+      ]) {
+        try { localStorage.removeItem(key); } catch {}
+      }
+    }
     try { localStorage.setItem(deletedKey(code), String(Date.now())); } catch {}
-    deleted.push(code);
-  }
-  return { deleted, protected: refused };
+    return { code, deleted: true, unfinished, sharedRoom };
+  });
 }
 
 export function paymentComplete(bill: Bill) {

@@ -12,22 +12,21 @@ import { Button } from "../../components/Button";
 import "../new/table/summary/summary.css";
 import "./history.css";
 
-/** Only completed records are deletable: settled and fully paid up. */
-const isDeletable = (bill: Bill) => bill.settled && paymentComplete(bill);
+const refreshSaved = () => listSavedBills().filter(b => b.payer.name && (isRoomOwner(b.roomCode) || b.members.some(m => m.id === getCurrentMemberId(b.roomCode))));
+/** An unfinished record: unsettled, or settled with someone still owing. */
+const isUnfinished = (bill: Bill) => !bill.settled || !paymentComplete(bill);
 
 export default function HistoryPage() {
   const [bills, setBills] = useState<Bill[] | null>(null);
   const [filter,setFilter]=useState("all");
   const [query,setQuery]=useState("");
-  // Edit mode: checkbox per completed bill, Delete (N) footer.
+  // Edit mode: checkbox per record, Delete (N) footer.
   const [managing,setManaging]=useState(false);
   const [selected,setSelected]=useState<Set<string>>(new Set());
   const [notice,setNotice]=useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const refresh = () => {
-      setBills(listSavedBills().filter(b=>b.payer.name&&(isRoomOwner(b.roomCode)||b.members.some(m=>m.id===getCurrentMemberId(b.roomCode)))));
-    };
+    const refresh = () => setBills(refreshSaved());
     refresh();
     window.addEventListener("pageshow", refresh);
     window.addEventListener("storage", refresh);
@@ -55,25 +54,39 @@ export default function HistoryPage() {
 
   function confirmDelete() {
     dialog.current?.close();
-    const result = deleteSavedBills([...selected]);
+    const codes = [...selected];
+    if (!codes.length) return;
+    const results = deleteSavedBills(codes);
+    // Re-read what actually survived the deletion — never trust the previous
+    // list or the storage event (same window does not get one).
+    const remaining = refreshSaved();
+    setBills(remaining);
     setSelected(new Set());
-    setManaging(false);
-    setNotice(
-      result.protected.length
-        ? `Deleted ${result.deleted.length} record${result.deleted.length === 1 ? "" : "s"}. ${result.protected.length} bill${result.protected.length === 1 ? " was" : "s were"} not finished and kept.`
-        : result.deleted.length ? `Deleted ${result.deleted.length} record${result.deleted.length === 1 ? "" : "s"}.` : "",
-    );
+    const removed = results.filter(r => r.deleted);
+    const unfinished = removed.filter(r => r.unfinished);
+    if (!removed.length && !remaining.some(b => codes.includes(b.roomCode))) {
+      setNotice("Nothing was deleted on this device. Try again.");
+      return;
+    }
+    const parts = [
+      `Deleted ${removed.length} record${removed.length === 1 ? "" : "s"}.`,
+      unfinished.length ? `The ${unfinished.length} unfinished ${unfinished.length === 1 ? "record stays" : "records stay"} unfinished on the server for everyone else.` : "",
+      remaining.length === 0 ? "" : "",
+    ].filter(Boolean);
+    setNotice(parts.join(" "));
+    // Leave edit mode only when nothing is left to manage.
+    if (!remaining.length) setManaging(false);
   }
 
   const visible = bills?.filter(b=> (filter==="all"||filter===(!b.settled?"active":paymentComplete(b)?"done":"pending")) && billMatchesQuery(b, query)) ?? [];
-  const anyDeletable = bills?.some(isDeletable) ?? false;
   const count = selected.size;
+  const selectedUnfinished = visible.filter(b => selected.has(b.roomCode) && isUnfinished(b)).length;
   return <main className="summary-screen">
     <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill history" title="Bill history" description="Your bills saved on this device." />
     <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
     <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
-    {anyDeletable && <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button>}
-    {managing && <p className="history-notice">Tick completed bills to delete them. Active and Pending bills are kept until they are finished.</p>}
+    {bills?.length ? <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button> : null}
+    {managing && <p className="history-notice">Tick bills to remove their records from this device. Deleting here does not settle or change anything for other people.</p>}
     {notice && <p className="history-notice" role="status">{notice}</p>}
     {bills?.length === 0 && (
       <div className="history-empty">
@@ -89,13 +102,12 @@ export default function HistoryPage() {
     <ul className="history-list">{visible.map(bill => {
       const own=computeSplit(bill).shares.find(s=>s.memberId===getCurrentMemberId(bill.roomCode))?.totalCents ?? 0;
       const resume=canContinueBill(bill);
-      const deletable=isDeletable(bill);
       const checked=selected.has(bill.roomCode);
-      return <li key={bill.roomCode} className={managing ? (deletable ? "history-managing" : "history-protected") : undefined}>
-        {managing && deletable && (
+      return <li key={bill.roomCode} className={managing ? "history-managing" : undefined}>
+        {managing && (
           <input type="checkbox" className="history-select" aria-label={`Select ${billTitle(bill)}`} checked={checked} onChange={() => toggleSelect(bill.roomCode)} />
         )}
-        <Link draggable={false} href={resume&&!managing?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`} onClick={event => { if (managing && deletable) { event.preventDefault(); toggleSelect(bill.roomCode); } }}>
+        <Link draggable={false} href={resume&&!managing?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`} onClick={event => { if (managing) { event.preventDefault(); toggleSelect(bill.roomCode); } }}>
           <span><strong>{billTitle(bill)}</strong><small>{new Date(bill.createdAt).toLocaleDateString()} · {bill.settled?paymentComplete(bill)?"Done":"Pending":"Active"}</small><small>My share {rm(own)}</small>{resume&&!managing&&<small className="history-continue">Continue bill ›</small>}</span>
           <strong>{rm(bill.receiptTotalCents)} ›</strong>
         </Link>
@@ -108,6 +120,11 @@ export default function HistoryPage() {
     <dialog ref={dialog} className="settle-confirm history-delete-confirm" aria-labelledby="history-delete-title" aria-describedby="history-delete-message">
       <h2 id="history-delete-title">Delete selected bills?</h2>
       <p id="history-delete-message">These records will be removed from this device only.</p>
+      {selectedUnfinished > 0 && (
+        <p className="history-delete-warning" role="alert">
+          This bill is unfinished. Removing it here does not settle it or delete the shared room.
+        </p>
+      )}
       <Button onClick={confirmDelete}>Delete</Button>
       <Button variant="secondary" onClick={() => dialog.current?.close()}>Cancel</Button>
     </dialog>

@@ -6,13 +6,10 @@ import ts from "typescript";
 
 // Regression tests for the history Delete feature, run against the real
 // TypeScript in an isolated VM with a synthetic localStorage — never against
-// the user's real data.
+// the user's real data. Browser interaction coverage lives in
+// e2e/history-delete-e2e.mjs.
 
-// --- storage helpers under test ---
 const historySource = readFileSync(new URL("../lib/bill-history.ts", import.meta.url), "utf8");
-// shared-room's anti-resurrection logic: emulate the guard semantics by
-// reading the source and asserting the key facts (no import — it pulls in
-// @capacitor/core which needs a native bridge).
 const sharedRoomSource = readFileSync(new URL("../lib/shared-room.ts", import.meta.url), "utf8");
 
 function makeStorage() {
@@ -27,11 +24,7 @@ function makeStorage() {
   };
 }
 
-// Minimal bill shape accepted by loadBill: items+members arrays, mode,
-// receiptTotalCents.
 function makeBill(code, { settled = true, paid = true, mine = true } = {}) {
-  // mine=true: this device's user is the payer (settled+paid => deletable).
-  // mine=false: the user is a member who still owes (settle done, unpaid share).
   const members = [];
   if (mine) {
     members.push({ id: `me-${code}`, name: "Toto", colour: "#2948B8", paid, claims: ["i1"] });
@@ -41,17 +34,10 @@ function makeBill(code, { settled = true, paid = true, mine = true } = {}) {
     members.push({ id: `me-${code}`, name: "Toto", colour: "#9B5130", paid, claims: ["i1"] });
   }
   return {
-    roomCode: code,
-    mode: "equal",
-    title: "",
+    roomCode: code, mode: "equal", title: "",
     items: [{ id: "i1", name: "Nasi lemak", cents: 1000 }],
-    members,
-    serviceCents: 0,
-    sstCents: 0,
-    roundingCents: 0,
-    receiptTotalCents: 1000,
-    createdAt: Date.parse("2026-12-01T12:00:00Z"),
-    settled,
+    members, serviceCents: 0, sstCents: 0, roundingCents: 0,
+    receiptTotalCents: 1000, createdAt: 1, settled,
     payer: { name: mine ? "Toto" : "Kai", phone: "", qrDataUrl: "", memberId: mine ? `me-${code}` : `other-${code}` },
   };
 }
@@ -61,12 +47,9 @@ function setup(seed = {}) {
   for (const [k, v] of Object.entries(seed)) storage.setItem(k, v);
   const exports = {};
   vm.runInNewContext(ts.transpileModule(historySource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {
-    exports,
-    localStorage: storage,
-    structuredClone,
-    JSON,
+    exports, localStorage: storage, structuredClone, JSON,
     require(name) {
-      if (name === "./bill") return { payerMemberId: bill => bill.payer.memberId ?? null, computeSplit: (bill) => ({ shares: bill.members.map(m => ({ memberId: m.id, totalCents: m.claims.length ? 500 : 0 })) }) };
+      if (name === "./bill") return { payerMemberId: bill => bill.payer.memberId ?? null, computeSplit: bill => ({ shares: bill.members.map(m => ({ memberId: m.id, totalCents: m.claims.length ? 500 : 0 })) }) };
       if (name === "./practice-room") return {
         getCurrentMemberId: code => `me-${code}`,
         isRoomOwner: code => storage.getItem(`tablesplit.owner-${code}`) !== null,
@@ -83,141 +66,125 @@ function setup(seed = {}) {
 }
 
 const deep = v => JSON.parse(JSON.stringify(v));
-const HEX = (s) => s; // codes used here are valid 8-hex room codes
-const DONE_A = "AAAAAA01", DONE_B = "AAAAAA02", DONE_C = "AAAAAA03", ACTIVE = "BBBBBB01", PENDING = "CCCCCC01";
+const DONE = "AAAAAA01", ACTIVE = "BBBBBB01", PENDING = "CCCCCC01", UNKNOWN = "FFFFFF01";
 
-function seedStandard() {
+function seedAll() {
   return {
-    [`tablesplit.bill-${DONE_A}`]: JSON.stringify(makeBill(DONE_A)),
-    [`tablesplit.bill-${DONE_B}`]: JSON.stringify(makeBill(DONE_B)),
-    [`tablesplit.bill-${DONE_C}`]: JSON.stringify(makeBill(DONE_C)),
+    [`tablesplit.bill-${DONE}`]: JSON.stringify(makeBill(DONE)),
     [`tablesplit.bill-${ACTIVE}`]: JSON.stringify(makeBill(ACTIVE, { settled: false })),
     [`tablesplit.bill-${PENDING}`]: JSON.stringify(makeBill(PENDING, { settled: true, paid: false, mine: false })),
-    [`tablesplit.me-${DONE_A}`]: `me-${DONE_A}`,
-    [`tablesplit.owner-${DONE_A}`]: "1",
-    [`tablesplit.activity-${DONE_A}`]: "1",
-    [`tablesplit.shared.${DONE_A}`]: "d".repeat(48),
-    [`tablesplit.shared.${DONE_A}.identity`]: "1".repeat(48),
-    [`tablesplit.shared.${DONE_A}.origin`]: "https://splitlah.example",
-    [`tablesplit.shared.${DONE_A}.lastSync`]: "1",
-    [`tablesplit.bill-UNRELATED`]: JSON.stringify(makeBill("UNRELAT1")),
+    [`tablesplit.me-${DONE}`]: `me-${DONE}`,
+    [`tablesplit.owner-${DONE}`]: "1",
+    [`tablesplit.activity-${DONE}`]: "1",
+    [`tablesplit.shared.${DONE}`]: "d".repeat(48),
+    [`tablesplit.shared.${DONE}.identity`]: "1".repeat(48),
+    [`tablesplit.shared.${DONE}.origin`]: "https://splitlah.example",
+    [`tablesplit.shared.${DONE}.lastSync`]: "1",
+    [`tablesplit.bill-UNRELAT1`]: JSON.stringify(makeBill("UNRELAT1")),
   };
 }
 
-test("single deletion removes exactly the selected completed bill and its per-room keys", async () => {
-  const { exports, storage } = setup(seedStandard());
-  const { deleted, protected: refused } = exports.deleteSavedBills([HEX(DONE_A)]);
-  assert.deepEqual(deep(deleted), [DONE_A]);
-  assert.deepEqual(deep(refused), []);
-  assert.equal(storage.getItem(`tablesplit.bill-${DONE_A}`), null);
-  assert.equal(storage.getItem(`tablesplit.me-${DONE_A}`), null);
-  assert.equal(storage.getItem(`tablesplit.owner-${DONE_A}`), null);
-  assert.equal(storage.getItem(`tablesplit.shared.${DONE_A}`), null);
-  assert.equal(storage.getItem(`tablesplit.shared.${DONE_A}.identity`), null);
-  assert.equal(storage.getItem(`tablesplit.shared.${DONE_A}.origin`), null);
-  assert.equal(storage.getItem(`tablesplit.shared.${DONE_A}.lastSync`), null);
-  // the deletion marker is set so sync cannot resurrect it
-  assert.ok(storage.getItem(`tablesplit.deleted.${DONE_A}`));
+test("every state is deletable: Done, Active and Pending all succeed", async () => {
+  const { exports, storage } = setup(seedAll());
+  const results = exports.deleteSavedBills([DONE, ACTIVE, PENDING]);
+  assert.ok(results.every(r => r.deleted), "all three states deleted");
+  assert.equal(storage.getItem(`tablesplit.bill-${DONE}`), null);
+  assert.equal(storage.getItem(`tablesplit.bill-${ACTIVE}`), null);
+  assert.equal(storage.getItem(`tablesplit.bill-${PENDING}`), null);
+  const byCode = Object.fromEntries(deep(results).map(r => [r.code, r]));
+  assert.equal(byCode[DONE].unfinished, false);
+  assert.equal(byCode[ACTIVE].unfinished, true);
+  assert.equal(byCode[PENDING].unfinished, true);
 });
 
-test("multi deletion removes all selected and nothing else", async () => {
-  const { exports, storage } = setup(seedStandard());
-  const { deleted } = exports.deleteSavedBills([HEX(DONE_A), HEX(DONE_B), HEX(DONE_C)]);
-  assert.equal(deleted.length, 3);
-  assert.equal(storage.getItem(`tablesplit.bill-${DONE_B}`), null);
-  assert.equal(storage.getItem(`tablesplit.bill-${DONE_C}`), null);
-  // unrelated room untouched
-  assert.ok(storage.getItem("tablesplit.bill-UNRELATED"));
-  // other rooms' keys untouched
-  assert.ok(storage.getItem(`tablesplit.bill-${ACTIVE}`));
-  assert.ok(storage.getItem(`tablesplit.bill-${PENDING}`));
+test("unfinished shared rooms keep owner/invite/identity/origin for restoration", async () => {
+  const { exports, storage } = setup({
+    [`tablesplit.bill-${ACTIVE}`]: JSON.stringify(makeBill(ACTIVE, { settled: false })),
+    [`tablesplit.owner-${ACTIVE}`]: "1",
+    [`tablesplit.shared.${ACTIVE}`]: "d".repeat(48),
+    [`tablesplit.shared.${ACTIVE}.identity`]: "1".repeat(48),
+    [`tablesplit.shared.${ACTIVE}.origin`]: "https://splitlah.example",
+    [`tablesplit.shared.${ACTIVE}.lastSync`]: "9",
+  });
+  const [result] = deep(exports.deleteSavedBills([ACTIVE]));
+  assert.equal(result.deleted, true);
+  assert.equal(result.unfinished, true);
+  assert.ok(storage.getItem(`tablesplit.owner-${ACTIVE}`), "owner flag kept");
+  assert.ok(storage.getItem(`tablesplit.shared.${ACTIVE}`), "invite kept");
+  assert.ok(storage.getItem(`tablesplit.shared.${ACTIVE}.identity`), "identity kept");
+  assert.ok(storage.getItem(`tablesplit.shared.${ACTIVE}.origin`), "origin kept");
+  assert.equal(storage.getItem(`tablesplit.bill-${ACTIVE}`), null);
+  assert.ok(storage.getItem(`tablesplit.deleted.${ACTIVE}`));
 });
 
-test("unsettled (Active) and unpaid (Pending) bills are refused and kept", async () => {
-  const { exports, storage } = setup(seedStandard());
-  const { deleted, protected: refused } = exports.deleteSavedBills([HEX(ACTIVE), HEX(PENDING)]);
-  assert.deepEqual(deep(deleted), []);
-  assert.deepEqual(deep(refused.sort()), [ACTIVE, PENDING].sort());
-  assert.ok(storage.getItem(`tablesplit.bill-${ACTIVE}`));
-  assert.ok(storage.getItem(`tablesplit.bill-${PENDING}`));
-  assert.equal(storage.getItem(`tablesplit.deleted.${ACTIVE}`), null);
+test("completed shared rooms drop the shared metadata; unpublished bills report no server copy", async () => {
+  const { exports, storage } = setup(seedAll());
+  const [doneResult] = deep(exports.deleteSavedBills([DONE]));
+  assert.equal(doneResult.unfinished, false);
+  assert.equal(storage.getItem(`tablesplit.shared.${DONE}`), null, "completed room drops invite");
+  assert.equal(storage.getItem(`tablesplit.owner-${DONE}`), null);
+  const { exports: exports2, storage: storage2 } = setup({
+    [`tablesplit.bill-${UNKNOWN}`]: JSON.stringify(makeBill(UNKNOWN, { settled: false })),
+  });
+  const [unpub] = deep(exports2.deleteSavedBills([UNKNOWN]));
+  assert.equal(unpub.deleted, true);
+  assert.equal(unpub.unfinished, true);
+  assert.equal(unpub.sharedRoom, false, "unpublished local bill has no server copy");
 });
 
-test("mixed selection: completed are deleted, unfinished kept and reported", async () => {
-  const { exports, storage } = setup(seedStandard());
-  const { deleted, protected: refused } = exports.deleteSavedBills([HEX(DONE_A), HEX(ACTIVE)]);
-  assert.deepEqual(deep(deleted), [DONE_A]);
-  assert.deepEqual(deep(refused), [ACTIVE]);
-  assert.equal(storage.getItem(`tablesplit.bill-${DONE_A}`), null);
-  assert.ok(storage.getItem(`tablesplit.bill-${ACTIVE}`));
+test("deletion never touches unrelated rooms", async () => {
+  const { exports, storage } = setup(seedAll());
+  exports.deleteSavedBills([DONE, ACTIVE, PENDING]);
+  assert.ok(storage.getItem("tablesplit.bill-UNRELAT1"));
 });
 
-test("unknown room codes are refused, nothing else is touched", async () => {
-  const { exports, storage } = setup(seedStandard());
-  const { deleted, protected: refused } = exports.deleteSavedBills(["FFFFFF01"]);
-  assert.deepEqual(deep(deleted), []);
-  assert.deepEqual(deep(refused), ["FFFFFF01"]);
-  assert.equal(storage._store.size, Object.keys(seedStandard()).length);
+test("unknown room codes are marked deleted but report deleted:false", async () => {
+  const { exports, storage } = setup(seedAll());
+  const [result] = deep(exports.deleteSavedBills([UNKNOWN]));
+  assert.equal(result.deleted, false);
+  assert.ok(storage.getItem(`tablesplit.deleted.${UNKNOWN}`), "marker still set");
+  assert.equal(storage._store.size, Object.keys(seedAll()).length + 1);
 });
 
-test("deletion marker blocks a room snapshot from being re-saved (anti-resurrection)", () => {
-  const { exports, storage } = setup(seedStandard());
-  exports.deleteSavedBills([HEX(DONE_A)]);
-  // saveBill of a synced snapshot would normally restore the record; with the
-  // marker set the roomRequest guard skips it. Emulate the guard semantics:
-  const markerSet = Boolean(storage.getItem(`tablesplit.deleted.${DONE_A}`));
-  assert.ok(markerSet);
-  assert.match(sharedRoomSource, /locallyDeleted\(code\)/, "shared-room must consult the deletion marker");
-  assert.match(sharedRoomSource, /action !== "publish" && locallyDeleted\(code\)/, "publish must bypass the marker");
-  // non-publish actions return early before saveBill
+test("deletion marker semantics: shared-room guard skips saveBill, acceptInvite clears", () => {
+  assert.match(sharedRoomSource, /locallyDeleted\(code\)/);
+  assert.match(sharedRoomSource, /action !== "publish" && locallyDeleted\(code\)/, "publish bypasses the marker");
   const guard = sharedRoomSource.indexOf('action !== "publish" && locallyDeleted(code)');
-  const saveBillCall = sharedRoomSource.indexOf("saveBill(result.bill)");
-  assert.ok(guard > -1 && saveBillCall > guard, "the deletion guard must come before saveBill(result.bill)");
-});
-
-test("acceptInvite clears the deletion marker so a reopened invite works normally", () => {
-  const { exports, storage } = setup(seedStandard());
-  exports.deleteSavedBills([HEX(DONE_A)]);
-  assert.ok(storage.getItem(`tablesplit.deleted.${DONE_A}`));
-  // emulate acceptInvite's marker-clearing branch
-  assert.match(sharedRoomSource, /removeItem\(`tablesplit\.deleted\.\$\{code\}`\)/, "acceptInvite must clear the marker");
-  // run the real logic shape: marker removed when invite present
-  const invite = "d".repeat(48);
-  storage.setItem(`tablesplit.shared.${DONE_A}`, invite);
-  storage.removeItem(`tablesplit.deleted.${DONE_A}`);
-  assert.equal(storage.getItem(`tablesplit.deleted.${DONE_A}`), null);
+  const save = sharedRoomSource.indexOf("saveBill(result.bill)");
+  assert.ok(guard > -1 && save > guard, "guard precedes saveBill(result.bill)");
+  assert.match(sharedRoomSource, /removeItem\(`tablesplit\.deleted\.\$\{code\}`\)/, "acceptInvite clears the marker");
 });
 
 test("listSavedBills no longer returns deleted bills; other rooms still listed", async () => {
-  const { exports, storage } = setup(seedStandard());
+  const { exports } = setup(seedAll());
   const before = exports.listSavedBills().length;
-  exports.deleteSavedBills([HEX(DONE_A)]);
+  exports.deleteSavedBills([DONE]);
   const after = exports.listSavedBills();
   assert.equal(after.length, before - 1);
-  assert.ok(!after.some(b => b.roomCode === DONE_A));
+  assert.ok(!after.some(b => b.roomCode === DONE));
   assert.ok(after.some(b => b.roomCode === ACTIVE));
 });
 
-// --- UI wiring checks on the page source ---
+// --- page wiring: real list refresh after confirmDelete ---
 const pageSource = readFileSync(new URL("../app/history/page.tsx", import.meta.url), "utf8");
 
-test("history page wires Edit/Done, guarded selection and the confirm dialog", () => {
-  assert.match(pageSource, /\{managing \? "Done" : "Edit"\}/, "Edit/Done toggle");
-  assert.match(pageSource, /Delete \(\{count\}\)/, "Delete (N) footer");
-  assert.match(pageSource, /disabled=\{count === 0\}/, "Delete disabled with no selection");
-  assert.match(pageSource, /These records will be removed from this device only\./, "exact confirmation copy");
-  assert.match(pageSource, /deleteSavedBills\(\[\.\.\.selected\]\)/, "deletion receives exactly the selected codes");
-  // button and Link are never nested
-  assert.doesNotMatch(pageSource, /<Link[^>]*>\s*<button/, "Link must not contain a button");
-  // selecting a row in edit mode navigates nowhere — it toggles the checkbox
-  assert.match(pageSource, /event\.preventDefault\(\); toggleSelect\(bill\.roomCode\)/, "row tap in edit mode selects instead of navigating");
-  // active/pending rows never render a checkbox
-  assert.match(pageSource, /managing && deletable && \(/, "checkbox only for completed bills in edit mode");
+test("confirmDelete re-reads storage and updates the list immediately", () => {
+  assert.match(pageSource, /const remaining = refreshSaved\(\);\s*\n\s*setBills\(remaining\);/,
+    "confirmDelete must setBills from a fresh read, not rely on storage events");
+  assert.match(pageSource, /const refreshSaved = \(\) => listSavedBills\(\)/, "refresh reads real storage");
 });
 
-test("confirm dialog exposes Cancel that aborts deletion", () => {
+test("Edit appears for any visible record and every row is selectable", () => {
+  assert.match(pageSource, /bills\?\.length \? <button type="button" className="history-edit-toggle"/, "Edit shows whenever records exist");
+  assert.match(pageSource, /\{managing && \(\s*\n\s*<input type="checkbox"/, "checkbox on every row, no state filter");
+  assert.doesNotMatch(pageSource, /history-protected/, "no more dimmed/protected rows");
+  assert.match(pageSource, /managing\) \{ event\.preventDefault\(\); toggleSelect/, "row tap selects in edit mode");
+});
+
+test("unfinished warning and honest failure handling", () => {
+  assert.match(pageSource, /This bill is unfinished\. Removing it here does not settle it or delete the shared room\./);
+  assert.match(pageSource, /selectedUnfinished > 0/, "warning only when unfinished bills are selected");
+  assert.match(pageSource, /Nothing was deleted on this device\. Try again\./, "failure is reported, not faked");
+  assert.match(pageSource, /These records will be removed from this device only\./);
   assert.match(pageSource, /variant="secondary" onClick=\{\(\) => dialog\.current\?\.close\(\)\}>Cancel/);
-  // Cancel leaves selection untouched (no state change in the close handler)
-  const cancelLine = pageSource.split("\n").find(l => l.includes(">Cancel"));
-  assert.ok(cancelLine && !cancelLine.includes("setSelected"), "Cancel must not modify selection");
 });
