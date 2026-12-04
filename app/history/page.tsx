@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BillHeader } from "../../components/BillHeader";
-import { billTitle, billMatchesQuery, listSavedBills, paymentComplete, canContinueBill, continuationHref, deleteSavedBills } from "../../lib/bill-history";
+import { billTitle, billMatchesQuery, listSavedBills, paymentComplete, canContinueBill, continuationHref, deleteSavedBills, historyFilterOptions, filterHistory, groupHistoryByMonth, hasActiveFilters, defaultHistoryFilters } from "../../lib/bill-history";
+import type { HistoryFilters } from "../../lib/bill-history";
 import { computeSplit } from "../../lib/bill";
 import { getCurrentMemberId, isRoomOwner } from "../../lib/practice-room";
 import type { Bill } from "../../lib/bill";
@@ -15,11 +16,19 @@ import "./history.css";
 const refreshSaved = () => listSavedBills().filter(b => b.payer.name && (isRoomOwner(b.roomCode) || b.members.some(m => m.id === getCurrentMemberId(b.roomCode))));
 /** An unfinished record: unsettled, or settled with someone still owing. */
 const isUnfinished = (bill: Bill) => !bill.settled || !paymentComplete(bill);
+const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const filterChip = (f: HistoryFilters) => [
+  f.year !== "all" ? `Year ${f.year}` : "",
+  f.month !== "all" ? `Month ${monthNames[Number(f.month)]}` : "",
+  f.payer !== "all" ? `Paid by ${f.payer}` : "",
+].filter(Boolean).join(" · ");
 
 export default function HistoryPage() {
   const [bills, setBills] = useState<Bill[] | null>(null);
   const [filter,setFilter]=useState("all");
   const [query,setQuery]=useState("");
+  const [filters,setFilters]=useState<HistoryFilters>(defaultHistoryFilters);
+  const [filtersOpen,setFiltersOpen]=useState(false);
   // Edit mode: checkbox per record, Delete (N) footer.
   const [managing,setManaging]=useState(false);
   const [selected,setSelected]=useState<Set<string>>(new Set());
@@ -71,21 +80,66 @@ export default function HistoryPage() {
     const parts = [
       `Deleted ${removed.length} record${removed.length === 1 ? "" : "s"}.`,
       unfinished.length ? `The ${unfinished.length} unfinished ${unfinished.length === 1 ? "record stays" : "records stay"} unfinished on the server for everyone else.` : "",
-      remaining.length === 0 ? "" : "",
     ].filter(Boolean);
     setNotice(parts.join(" "));
     // Leave edit mode only when nothing is left to manage.
     if (!remaining.length) setManaging(false);
   }
 
-  const visible = bills?.filter(b=> (filter==="all"||filter===(!b.settled?"active":paymentComplete(b)?"done":"pending")) && billMatchesQuery(b, query)) ?? [];
+  // Selection only ever covers rows the user can currently see. Any filter,
+  // search or data change that hides a selected record drops it from the
+  // selection, so Delete can never touch a hidden bill.
+  const visible = bills ? filterHistory(bills, filter, query, filters) : [];
+  useEffect(() => {
+    setSelected(current => {
+      const visibleCodes = new Set(visible.map(b => b.roomCode));
+      const kept = [...current].filter(code => visibleCodes.has(code));
+      return kept.length === current.size ? current : new Set(kept);
+    });
+  }, [filter, query, filters, visible]);
+
+  const options = bills ? historyFilterOptions(bills) : { years: [], months: [], payers: [] };
+  const groups = groupHistoryByMonth(visible);
+  const filtersActive = hasActiveFilters(filters);
   const count = selected.size;
   const selectedUnfinished = visible.filter(b => selected.has(b.roomCode) && isUnfinished(b)).length;
   return <main className="summary-screen">
     <BillHeader backHref="/" backLabel="Back to home" navigationTitle="Bill history" title="Bill history" description="Your bills saved on this device." />
-    <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
-    <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
-    {bills?.length ? <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button> : null}
+    <div className="history-toolbar">
+      <input className="history-search" aria-label="Search bills" placeholder="Search name, date or room" value={query} onChange={e=>setQuery(e.target.value)} />
+      {bills?.length ? <button type="button" className="history-edit-toggle" aria-pressed={managing} onClick={toggleEdit}>{managing ? "Done" : "Edit"}</button> : null}
+    </div>
+    <div className="history-secondary">
+      <div className="claim-filters">{[["all","All"],["active","Active"],["pending","Pending"],["done","Done"]].map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}</div>
+      {bills?.length ? <button type="button" className="history-filters-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(open=>!open)}>Filters{filtersActive ? " •" : ""}</button> : null}
+    </div>
+    {filtersOpen && (
+      <div className="history-filters-panel">
+        <label className="history-filter-field">
+          <span>Year</span>
+          <select value={filters.year} onChange={e=>setFilters(f=>({...f, year:e.target.value}))}>
+            <option value="all">All years</option>
+            {options.years.map(y=><option key={y} value={String(y)}>{y}</option>)}
+          </select>
+        </label>
+        <label className="history-filter-field">
+          <span>Month</span>
+          <select value={filters.month} onChange={e=>setFilters(f=>({...f, month:e.target.value}))}>
+            <option value="all">All months</option>
+            {options.months.map(m=><option key={m} value={String(m)}>{monthNames[m]}</option>)}
+          </select>
+        </label>
+        <label className="history-filter-field">
+          <span>Paid by</span>
+          <select value={filters.payer} onChange={e=>setFilters(f=>({...f, payer:e.target.value}))}>
+            <option value="all">All payers</option>
+            {options.payers.map(p=><option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
+        {filtersActive && <button type="button" className="history-filters-clear" onClick={()=>setFilters(defaultHistoryFilters)}>Clear filters</button>}
+      </div>
+    )}
+    {filtersActive && !filtersOpen && <p className="history-active-filters">{filterChip(filters)}</p>}
     {managing && <p className="history-notice">Tick bills to remove their records from this device. Deleting here does not settle or change anything for other people.</p>}
     {notice && <p className="history-notice" role="status">{notice}</p>}
     {bills?.length === 0 && (
@@ -98,19 +152,30 @@ export default function HistoryPage() {
         <p>Scan a receipt or join a friend&apos;s table to get started.</p>
       </div>
     )}
-    <ul className="history-list">{visible.map(bill => {
-      const own=computeSplit(bill).shares.find(s=>s.memberId===getCurrentMemberId(bill.roomCode))?.totalCents ?? 0;
-      const resume=canContinueBill(bill);
-      const checked=selected.has(bill.roomCode);
-      return <li key={bill.roomCode} className={managing ? "history-managing" : undefined}>
-        {managing && (
-          <input type="checkbox" className="history-select" aria-label={`Select ${billTitle(bill)}`} checked={checked} onChange={() => toggleSelect(bill.roomCode)} />
-        )}
-        <Link draggable={false} href={resume&&!managing?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`} onClick={event => { if (managing) { event.preventDefault(); toggleSelect(bill.roomCode); } }}>
-          <span><strong>{billTitle(bill)}</strong><small>{new Date(bill.createdAt).toLocaleDateString()} · {bill.settled?paymentComplete(bill)?"Done":"Pending":"Active"}</small><small>My share {rm(own)}</small>{resume&&!managing&&<small className="history-continue">Continue bill ›</small>}</span>
-          <strong>{rm(bill.receiptTotalCents)} ›</strong>
-        </Link>
-      </li>})}</ul>
+    {bills?.length && visible.length === 0 ? (
+      <div className="history-empty">
+        <h2>No matching bills</h2>
+        <p>No records match the current search and filters.</p>
+        {filtersActive && <button type="button" className="history-filters-clear" onClick={()=>setFilters(defaultHistoryFilters)}>Clear filters</button>}
+        <Button variant="secondary" onClick={()=>{setQuery(""); setFilters(defaultHistoryFilters);}}>Reset search too</Button>
+      </div>
+    ) : null}
+    {groups.map(group => <section key={group.key} className="history-group">
+      <h3 className="history-group-title">{group.label}</h3>
+      <ul className="history-list">{group.bills.map(bill => {
+        const own=computeSplit(bill).shares.find(s=>s.memberId===getCurrentMemberId(bill.roomCode))?.totalCents ?? 0;
+        const resume=canContinueBill(bill);
+        const checked=selected.has(bill.roomCode);
+        return <li key={bill.roomCode} className={managing ? "history-managing" : undefined}>
+          {managing && (
+            <input type="checkbox" className="history-select" aria-label={`Select ${billTitle(bill)}`} checked={checked} onChange={() => toggleSelect(bill.roomCode)} />
+          )}
+          <Link draggable={false} href={resume&&!managing?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`} onClick={event => { if (managing) { event.preventDefault(); toggleSelect(bill.roomCode); } }}>
+            <span><strong>{billTitle(bill)}</strong><small>Paid by {bill.payer.name}</small><small>{new Date(bill.createdAt).toLocaleDateString()} · {bill.settled?paymentComplete(bill)?"Done":"Pending":"Active"}</small><small>My share {rm(own)}</small>{resume&&!managing&&<small className="history-continue">Continue bill ›</small>}</span>
+            <strong>{rm(bill.receiptTotalCents)} ›</strong>
+          </Link>
+        </li>})}</ul>
+    </section>)}
     {managing && (
       <div className="history-delete-bar">
         <Button disabled={count === 0} onClick={() => dialog.current?.showModal()}>Delete ({count})</Button>
