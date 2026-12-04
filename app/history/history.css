@@ -48,3 +48,22 @@
 .history-group-title { margin: 18px 0 0; font-size: 15px; font-weight: 700; color: #4a526d; }
 .history-empty .history-filters-clear { grid-column: auto; }
 .history-empty .button { margin-top: 6px; }
+
+/* ---------- Vertical rhythm for the History page only ---------- */
+/* gap from the heading description to the search/Edit toolbar */
+.history-toolbar { margin-top: 16px; }
+/* toolbar → status chips + Filters row */
+.history-secondary { margin-top: 14px; }
+/* expanded filters panel: 12px above, comfortable spacing inside */
+.history-filters-panel { margin-top: 12px; gap: 12px; padding: 14px; }
+.history-filter-field { gap: 8px; }
+.history-filters-clear { margin-top: 4px; }
+/* filters area (or chips row) → grouped list: at least 16px */
+.history-active-filters { margin-top: 10px; margin-bottom: 6px; }
+.history-group { margin-top: 16px; }
+.history-group:first-of-type { margin-top: 16px; }
+.history-group-title { margin: 0 0 4px; }
+/* edit-mode delete bar keeps a 12px rhythm */
+.history-delete-bar { padding-top: 12px; margin-top: 16px; }
+/* confirm dialog: 12px between Delete and Cancel */
+.history-delete-confirm .button { margin-top: 12px; }
