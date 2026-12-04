@@ -55,12 +55,14 @@ html:has(main.home) { overflow:hidden; overscroll-behavior:none; }
   flex: 0 0 44px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 20px;
   line-height: 24px;
   font-weight: 600;
   color: var(--blue);
 }
+.home-brand { font-weight: 800; letter-spacing: 0.06em; font-size: 17px; color: var(--blue); user-select: none; }
+.home-header-spacer { flex: 1 1 auto; }
 .home-icon { flex: 0 0 24px; width: 24px; height: 24px; }
 .join-link-input, .history-search { width:100%; min-height:48px; padding:10px 12px; border:1px solid #778098; border-radius:8px; background:white; color:var(--ink); }
 html:has(.join-panel[open]) { overflow: hidden; }
