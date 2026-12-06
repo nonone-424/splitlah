@@ -43,7 +43,7 @@ app does the maths, and everyone can see who has paid.
    service charge and SST. Everything the AI reads is labelled "Read by AI - please
    check" and can be corrected.
 2. **The payer creates a room** and shares the link, QR code or WhatsApp message.
-   Friends open it in any browser, no install needed.
+   Friends open it in any browser — nothing to install.
 3. **Everyone ticks the dishes they ate.** A shared dish is split equally.
 4. **The app does the maths.** Service charge and SST are split in proportion to each
    person's dishes. All amounts are integer sen, so the shares always add up to the
@@ -99,36 +99,35 @@ Set the API key once with `npx wrangler secret put ILMU_API_KEY`.
 Tools other than ILMUcode are recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md).
 
 
-## Download & installation
+## App access link & getting started guide
 
-SplitLah is a web app that you can add to your home screen. No account, app-store download, APK or IPA is required.
+SplitLah is a PWA (Progressive Web App). You access it in your browser and add it
+to your home screen — there is no App Store or Google Play download and no APK to install.
 
-### Install on iPhone (iOS)
+**App access link: [https://splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)**
 
-[**Open SplitLah on iPhone**](https://splitlah.a215445.workers.dev/)
+### Use on iPhone (iOS)
 
 1. Open the link above in **Safari** on your iPhone. If it opens inside another app, open Safari and paste the link into the address bar.
 2. Tap the **Share** icon (a square with an upward arrow).
 3. Scroll down the share menu and tap **Add to Home Screen**.
 4. If shown, enable **Open as Web App**, then tap **Add** in the top-right corner.
-5. Return to your home screen and tap the **SplitLah** icon to launch it.
+5. Return to your home screen and tap the **SplitLah** icon to open SplitLah.
 
-### Install on Android
-
-[**Open SplitLah on Android**](https://splitlah.a215445.workers.dev/)
+### Use on Android
 
 1. Open the link above in **Google Chrome** on your Android phone.
 2. Tap the **three-dot menu (⋮)** in the top-right corner.
-3. Tap **Install app** or **Add to Home screen**, depending on the browser version.
-4. Confirm by tapping **Install** or **Add**.
+3. Tap **Add to Home Screen** — some Chrome versions may show **Install app** instead.
+4. Confirm by tapping **Add** (or **Install**).
 5. Open **SplitLah** from your home screen or app drawer.
 
-### Use without installation
+### Use without adding to the home screen
 
-[**Launch SplitLah in your browser**](https://splitlah.a215445.workers.dev/) — works directly on mobile and desktop. No App Store or Google Play download is required.
+[**Open SplitLah in your browser**](https://splitlah.a215445.workers.dev/) — works directly on mobile and desktop, with no app store needed.
 
 To try a shared bill, use two devices or a normal window and a private window. Allow camera access only when scanning a receipt or QR code.
 
-### Download the source code
+### Source code
 
-[**Download latest source code (ZIP)**](https://github.com/nonone-424/splitlah/archive/refs/heads/main.zip) — extract it and follow the **Run locally** section. See [v1.0 release notes](https://github.com/nonone-424/splitlah/releases/tag/v1.0) for more details.
+[**Download the source code (ZIP)**](https://github.com/nonone-424/splitlah/archive/refs/heads/main.zip) — extract it and follow the **Run locally** section. See the [v1.0 release notes](https://github.com/nonone-424/splitlah/releases/tag/v1.0) for more details.
