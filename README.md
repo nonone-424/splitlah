@@ -2,9 +2,9 @@
 
 **Split the bill with friends from one receipt photo.** Built with ILMUcode.
 
-| Live app | Demo video |
-| --- | --- |
-| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** |
+| Live app | Demo video | Real user test |
+| --- | --- | --- |
+| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** | **[Two real users](#real-user-test-friends-split-a-real-bill)** |
 
 | Home | New bill | Room | Settle | History |
 | --- | --- | --- | --- | --- |
@@ -30,9 +30,44 @@ Save the photo, open SplitLah and tap **Upload a photo**. The Hassan Bistro rece
 
 <a href="https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/013.jpg"><img src="docs/hassan-bistro-receipt.jpg" alt="Hassan Bistro sample receipt, RM15.00" width="360"></a>
 
+
+## Real user test: friends split a real bill
+
+We put SplitLah in front of real users. Friends opened the live app on
+**their own phones** and split a sample receipt from start to finish — no
+install, no help from us. Two of them recorded it.
+
+| User test 1 — on a phone | User test 2 — picking dishes |
+| --- | --- |
+| [![User test 1](docs/screenshots/user-test-1-phone.png)](https://youtube.com/shorts/4jW8hnJqDXA) | [![User test 2](docs/screenshots/user-test-2-pick.png)](https://youtu.be/mvl010gLZwM) |
+| [▶ Watch on YouTube](https://youtube.com/shorts/4jW8hnJqDXA) — entering the room code and joining the table. | [▶ Watch on YouTube](https://youtu.be/mvl010gLZwM) — ticking dishes and watching the share update. |
+
+<details>
+<summary><b>What each user did, and the result</b></summary>
+
+**Join → Pick dishes → See share → Settle.** Everyone joined from a QR code,
+ticked what they ate, saw an itemised share with service charge and SST split
+in proportion, and the payer settled the bill — nobody had to chase.
+
+| Measure | Result |
+| --- | --- |
+| Sample receipt total | **RM 54.50** |
+| Each person's exact share | **RM 40.50 + RM 14.00** |
+| Still owed after everyone marked as paid | **RM 0.00** |
+
+- Friends joined from a QR code, with nothing to install.
+- Nobody had to read the receipt line by line; service charge and SST were split by code.
+- It worked in a phone browser and on a laptop.
+
+📄 Full user-test report — [docs/USER-TEST.md](docs/USER-TEST.md)
+
+</details>
+
+
+
 ## Why we built it
 
-We built AA for the people we split bills with every week: our roommates and our
+We built SplitLah for the people we split bills with every week: our roommates and our
 friends at university. We often go out together, for makan after class, birthday
 dinners, trips and group shopping, and usually one person pays for everyone.
 
@@ -40,7 +75,7 @@ Splitting that bill is harder than it sounds. A receipt can have a dozen items, 
 shared and some not, plus service charge and SST. And once everyone is busy again,
 people forget. The payer ends up chasing friends for days, or never gets paid back.
 
-AA makes it simple: the payer snaps the receipt, everyone ticks what they ate, the
+SplitLah makes it simple: the payer snaps the receipt, everyone ticks what they ate, the
 app does the maths, and everyone can see who has paid.
 
 ## How it works
@@ -97,10 +132,29 @@ npx wrangler deploy    # deploy Worker + static assets
 
 Set the API key once with `npx wrangler secret put ILMU_API_KEY`.
 
+## Credits
+
+SplitLah is built on these open-source projects and services. Thank you to their authors.
+
+| Component | What we use it for | License |
+| --- | --- | --- |
+| Next.js, React | App framework | MIT |
+| Tailwind CSS | Styling | MIT |
+| Capacitor (core, camera, haptics, iOS) | iPhone app shell | MIT |
+| qrcode | Room QR codes | MIT |
+| jsQR | Scanning a room QR code | Apache-2.0 |
+| Uiverse.io galaxy loader (`components/galaxy/`) | Loading animation while the receipt is read | MIT |
+| Playwright | End-to-end tests | Apache-2.0 |
+| TypeScript | Type checking | Apache-2.0 |
+| Cloudflare Workers + Durable Objects | Hosting and live rooms | Service |
+| ILMU API (`ilmu-glm-5.3-flash`) | Reading receipt photos | Service |
+
 ## Team
 
 - **nonone-424**: backend, deployment
 - **a215445-coder**: frontend, testing
+
+Product code was written with ILMUcode. Any product code written with another tool is recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md). Planning notes and parts of this README and AGENTS.md were drafted with Claude; the organisers allow any tool for non-code work.
 
 Tools other than ILMUcode are recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md).
 

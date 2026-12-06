@@ -34,8 +34,8 @@ await page.waitForTimeout(1500);
 const code = await page.locator(".invitation-code").innerText();
 console.log("code:", code);
 
-// Into claim page: owner must join own table first — go through invite "View table progress"->table, or直接 memberUrl. Use invite page link "My share of the bill" lands on /share; dishes 需要从 share 页返回链接进入（未结算时 backHref=dishes）。
-await page.getByText(/My share of the bill/i).first().click();
+// Into claim page: owner must join own table first — the invite page entry "Select what you had" lands on /share (equal) or /dishes (dishes mode); dishes 需要从 share 页返回链接进入（未结算时 backHref=dishes）。
+await page.getByText(/Select what you had/i).first().click();
 await page.waitForTimeout(1000);
 console.log("url after share click:", page.url());
 // share page back link goes to dishes when not settled
