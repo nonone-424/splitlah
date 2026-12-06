@@ -14,6 +14,7 @@ import {
   safeRoomCode,
 } from "../../../../lib/practice-room";
 import { useResume } from "../../../../lib/use-resume";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./dishes.css";
 import { useLang, t, plural, K } from "../../../../lib/i18n";
@@ -26,10 +27,12 @@ export default function DishesPage() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [burstId, setBurstId] = useState<string | null>(null);
   const [filter,setFilter] = useState<DishFilter>("all");
 
   const refresh = useCallback(() => {
+    rememberOrigin(code);
     const loaded = loadBill(code);
     const current = getCurrentMemberId(code);
     if (loaded && current && loaded.members.some(entry => entry.id === current)) {
@@ -67,6 +70,47 @@ export default function DishesPage() {
     setBill({ ...next, members: next.members.map(member => ({ ...member, claims: [...member.claims] })) });
   }
 
+  // One tap claims (or releases) every dish the current user can still change,
+  // leaving other members' claims untouched. Reads the latest persisted bill so
+  // quick taps never work from a stale snapshot, and retries each request once.
+  async function setAllClaims(select: boolean) {
+    if (!memberId || bulkBusy || me?.ready || !bill || bill.settled) return;
+    setBulkBusy(true);
+    try {
+      const latest = loadBill(code) ?? bill;
+      if (!latest) return;
+      const me0 = latest.members.find(m => m.id === memberId)!;
+      const changes = latest.items
+        .filter(item => me0.claims.includes(item.id) !== select)
+        .map(item => ({ itemId: item.id, selected: select }));
+      if (!changes.length) return;
+      if (shared(code)) {
+        let next: Bill | null = null;
+        for (const change of changes) {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try { next = await roomRequest(code, "claim", change); break; }
+            catch { if (attempt === 1) window.alert(t(lang, K.claimFail)); }
+          }
+        }
+        if (next) setBill(next);
+      } else {
+        const next = { ...latest, members: latest.members.map(m => m.id === memberId
+          ? { ...m, ready: false, claims: select
+            ? [...new Set([...m.claims, ...changes.map(c => c.itemId)])]
+            : m.claims.filter(id => !changes.some(c => c.itemId === id)) }
+          : m) };
+        saveBill(next);
+        setBill({ ...next, members: next.members.map(member => ({ ...member, claims: [...member.claims] })) });
+      }
+    } finally { setBulkBusy(false); }
+  }
+
+  const claimsOfMe = me?.claims ?? [];
+  const claimableItems = bill ? bill.items : [];
+  const selectedCount = claimableItems.filter(item => claimsOfMe.includes(item.id)).length;
+  const allSelected = claimableItems.length > 0 && selectedCount === claimableItems.length;
+  const anySelected = selectedCount > 0;
+
   async function finishPicking() {
     if (!bill || !me || busy || bill.settled) return;
     setBusy(true);
@@ -100,6 +144,7 @@ export default function DishesPage() {
   return (
     <main className="dishes-screen">
       <BillHeader
+        backRoom={code}
         backHref={memberUrl(code)}
         backLabel={t(lang, K.backToJoinJoin)}
         navigationTitle={`Room ${bill.roomCode}`}
@@ -113,6 +158,15 @@ export default function DishesPage() {
         <span className="claim-progress-bar" aria-hidden="true">
           <span style={{ transform: `scaleX(${bill.items.length ? claimedCount / bill.items.length : 0})` }} />
         </span>
+      </div>
+
+      <div className="claim-bulk">
+        <button className="claim-bulk-btn" disabled={bulkBusy || me.ready || bill.settled} onClick={() => setAllClaims(true)}>
+          {t(lang, K.selectAll)}
+        </button>
+        <button className="claim-bulk-btn" disabled={bulkBusy || me.ready || bill.settled || !anySelected} onClick={() => setAllClaims(false)}>
+          {t(lang, K.deselectAll)}
+        </button>
       </div>
 
       <ul className="dish-list">
@@ -167,8 +221,8 @@ export default function DishesPage() {
               <span className="claim-waiting-title">{me.ready ? t(lang, K.waitingSettle, { payer: payerName }) : t(lang, K.finishReady)}</span>
               <span className="claim-waiting-sub">
                 {allClaimed
-                  ? "All dishes are claimed."
-                  : `${bill.items.length - claimedCount} ${bill.items.length - claimedCount === 1 ? "dish still needs" : "dishes still need"} an owner.`}
+                  ? t(lang, K.allDishesClaimed)
+                  : plural(lang, bill.items.length - claimedCount, "dishes.stillNeedOne", "dishes.stillNeedMany")}
               </span>
             </div>
             <Button disabled={busy} onClick={finishPicking}>{me.ready ? t(lang, K.editSelections) : t(lang, K.finishPicking)}</Button>

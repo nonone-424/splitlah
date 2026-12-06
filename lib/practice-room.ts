@@ -53,6 +53,37 @@ export const SAMPLE_RECEIPT = {
 const billKey = (code: string) => `tablesplit.bill-${code}`;
 const meKey = (code: string) => `tablesplit.me-${code}`;
 
+/** Every logical bill gets one stable id so a re-scan or re-entry of the same
+ * meal reuses its room instead of creating a duplicate History record. */
+export function newBillId(): string {
+  return crypto.randomUUID();
+}
+
+/**
+ * Returns a room code for a new bill. When the caller already carries a billId
+ * (a re-scanned receipt or an edited draft of the same meal) and a saved room
+ * holds that same billId and is still an untouched draft, that room is reused
+ * so History keeps a single record; otherwise a fresh room is minted. Rooms
+ * that already have a payer or members are live bills — never overwritten.
+ */
+export function roomForBill(billId?: string): string {
+  if (billId) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith("tablesplit.bill-")) continue;
+      const bill = loadBill(key.slice("tablesplit.bill-".length));
+      if (bill?.billId === billId && !bill.settled && !bill.payer.name && bill.members.length === 0) {
+        return bill.roomCode;
+      }
+    }
+  }
+  let code: string;
+  do {
+    code = Array.from(crypto.getRandomValues(new Uint8Array(4)), n => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+  } while (loadBill(code));
+  return code;
+}
+
 export function createBill(items: BillItem[], code = PRACTICE_ROOM_CODE): Bill {
   return {
     roomCode: code,
@@ -201,8 +232,11 @@ export function markPaid(bill: Bill, memberId: string, paid: boolean, note?:stri
 
 export function applyReviewItems(items: BillItem[], charges: {
   serviceCents: number; sstCents: number; receiptTotalCents: number;
-}, adjustmentMode: Bill["adjustmentMode"]) {
-  const bill = { ...createBill(portionItems(items), startRoom()), ...charges, adjustmentMode };
+}, adjustmentMode: Bill["adjustmentMode"], billId?: string) {
+  // A re-scan or re-entry of the same receipt reuses the draft room carrying
+  // the same billId, so History never grows a duplicate for one meal.
+  const bill = { ...createBill(portionItems(items), roomForBill(billId)), ...charges, adjustmentMode, billId };
+  sessionStorage.setItem("tablesplit.active-room", bill.roomCode);
   saveBill(bill);
   return bill;
 }

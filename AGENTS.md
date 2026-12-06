@@ -1,4 +1,4 @@
-# AA (SplitLah) - rules for AI coding agents
+# SplitLah - rules for AI coding agents
 
 Read this file before every task. The live app is https://splitlah.a215445.workers.dev
 (Worker name "splitlah", deployed from main).
@@ -69,3 +69,12 @@ and the app works out what each person owes. Service charge and SST are split in
   -> rebuild the iOS app and reinstall it on the connected iPhone (device id
   00008140-0004791A22F3001C). Check `xcrun devicectl list devices` first; skip the
   install if the phone is unplugged and tell the user.
+
+## Release notes (persistent rule)
+
+Every time a SplitLah update is released, update the existing GitHub v1.0 release
+in place: move the v1.0 tag to the commit that was just deployed, refresh any
+release assets, and keep the release page, its existing notes and links intact.
+Never create a v1.1 or another tag for ordinary updates. After pushing, verify
+the tag target and assets against the remote and report the before/after commit,
+the asset check and the release URL.

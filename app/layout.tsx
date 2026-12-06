@@ -5,10 +5,10 @@ import { NativeFeedback } from "../components/NativeFeedback";
 import { Splash } from "../components/Splash";
 
 export const metadata: Metadata = {
-  title: "AA",
-  description: "Split a receipt with your friends.",
+  title: "SplitLah",
+  description: "Split a receipt with your friends. — SplitLah",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "AA", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "SplitLah", statusBarStyle: "black-translucent" },
   icons: { apple: "/app-icon-192.png" },
 };
 

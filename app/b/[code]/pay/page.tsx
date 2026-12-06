@@ -12,9 +12,11 @@ import { copyText } from "../../../../lib/clipboard";
 import { Toast } from "../../../../components/Toast";
 import { canReadReceipts,saveNativeImage } from "../../../../lib/receipt-ocr";
 import { useResume } from "../../../../lib/use-resume";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./pay.css";
 import { useLang, t, K } from "../../../../lib/i18n";
+import { isWeChatBrowser } from "../../../../lib/wechat";
 
 export default function PayPage() {
   const lang = useLang();
@@ -30,8 +32,11 @@ export default function PayPage() {
   const [qrNotice,setQrNotice] = useState("");
   const [qrFailed,setQrFailed] = useState(false);
   const [qrReload,setQrReload] = useState(0);
+  const [qrPreview,setQrPreview] = useState(false);
+  const [wechat] = useState(() => isWeChatBrowser());
 
   const refresh = useCallback(() => {
+    rememberOrigin(code);
     const loaded = loadBill(code);
     const current = getCurrentMemberId(code);
     if (loaded && current) {
@@ -87,6 +92,7 @@ export default function PayPage() {
   return (
     <main className="pay-screen">
       <BillHeader
+        backRoom={code}
         backHref={memberUrl(code, "/share")}
         backLabel={t(lang, K.backToShare)}
         navigationTitle={`Room ${bill.roomCode}`}
@@ -110,7 +116,7 @@ export default function PayPage() {
           <p>{t(lang, K.askForQr, { payer: payerName })}</p>
         )}
       </div>
-      {bill.payer.qrDataUrl && (canReadReceipts() ? <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice(t(lang, K.qrSaved));}catch{setQrNotice(t(lang, K.qrSaveFail));}}}>{t(lang, K.saveQr)}</Button> : <a className="button button--secondary" download="payment-qr.png" href={bill.payer.qrDataUrl}>Save payment QR</a>)}
+      {bill.payer.qrDataUrl && (canReadReceipts() ? <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice(t(lang, K.qrSaved));}catch{setQrNotice(t(lang, K.qrSaveFail));}}}>{t(lang, K.saveQr)}</Button> : wechat ? <Button variant="secondary" onClick={()=>setQrPreview(true)}>{t(lang, K.openPreview)}</Button> : <a className="button button--secondary" download="payment-qr.png" href={bill.payer.qrDataUrl}>{t(lang, K.saveQr)}</a>)}
       {qrNotice&&<p role="status">{qrNotice}</p>}
 
       <div className="pay-meta">
@@ -130,9 +136,19 @@ export default function PayPage() {
 
       <div className="pay-footer">
         <label className="manual-field">Transfer note (optional)<input value={note} maxLength={200} onChange={e=>setNote(e.target.value)} className="join-link-input" /></label>
-        <p className="pay-note">Only mark this after you have transferred the money.</p>
         <Button onClick={pay} disabled={busy}>I’ve transferred</Button>
       </div>
+      {qrPreview && bill.payer.qrDataUrl && (
+        <div className="qr-preview-overlay" role="dialog" aria-modal="true" aria-label={t(lang, K.openPreview)}>
+          <div className="qr-preview-card">
+            <p className="qr-preview-hint">{t(lang, K.qrPreviewHint)}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="qr-preview-img" src={bill.payer.qrDataUrl} alt={t(lang, K.qrPreviewAlt)} />
+            {canReadReceipts() && <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice(t(lang, K.qrSaved));setQrPreview(false);}catch{setQrNotice(t(lang, K.qrSaveFail));}}}>{t(lang, K.saveQr)}</Button>}
+            <button type="button" className="qr-preview-close" onClick={() => setQrPreview(false)}>{t(lang, K.closePreview)}</button>
+          </div>
+        </div>
+      )}
       <Toast message={toast} />
     </main>
   );

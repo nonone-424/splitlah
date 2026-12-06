@@ -8,6 +8,7 @@ import { payerMemberId, computeSplit, settleBill } from "../../../lib/bill";
 import type { Bill } from "../../../lib/bill";
 import { money, rm } from "../../../lib/money";
 import { isRoomOwner, loadBill, membersClaiming, activeRoomCode, saveBill } from "../../../lib/practice-room";
+import { rememberOrigin } from "../../../lib/back-nav";
 import { useResume } from "../../../lib/use-resume";
 import { shared, roomRequest, roomRevision } from "../../../lib/shared-room";
 import "./table.css";
@@ -22,7 +23,7 @@ export default function TablePage() {
   const [leaving, setLeaving] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [confirmation, setConfirmation] = useState({ snapshot: "", count: 0, unfinished: 0 });
+  const [confirmation, setConfirmation] = useState({ snapshot: "", count: 0, unfinished: 0, unclaimedCents: 0 });
   async function removeMember(memberId:string) {
     if (!bill || !owner || busy || bill.settled || !window.confirm(t(lang, K.removeMember))) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -36,8 +37,10 @@ export default function TablePage() {
   }
 
   const refresh = useCallback(() => {
-    setBill(loadBill(activeRoomCode()));
-    setOwner(isRoomOwner(activeRoomCode()));
+    const code = activeRoomCode();
+    rememberOrigin(code);
+    setBill(loadBill(code));
+    setOwner(isRoomOwner(code));
     setReady(true);
   }, []);
   useEffect(refresh, [refresh]);
@@ -54,10 +57,11 @@ export default function TablePage() {
     setBill(latest);
     if (!latest || latest.settled || !latest.members.length) { dialog.current?.close(); return; }
     const ids = computeSplit(latest).unclaimedItemIds;
+    const unclaimedCents = latest.items.filter(item => ids.includes(item.id)).reduce((sum, item) => sum + item.cents, 0);
     const unfinished = latest.mode === "equal" ? [] : latest.members.filter(m => !m.ready).map(m => m.id);
     const snapshot = JSON.stringify([latest.createdAt, latest.members, latest.items.filter(i => ids.includes(i.id))]);
     if (!confirmed || snapshot !== confirmation.snapshot) {
-      setConfirmation({ snapshot, count: ids.length, unfinished: unfinished.length });
+      setConfirmation({ snapshot, count: ids.length, unfinished: unfinished.length, unclaimedCents });
       if (!dialog.current?.open) dialog.current?.showModal();
       return;
     }
@@ -83,7 +87,7 @@ export default function TablePage() {
     return (
       <main className="table-screen">
         <BillHeader backHref="/" backLabel={t(lang, K.backToHome)} navigationTitle={t(lang, K.tableNavTitle)} title={t(lang, K.noTableYet)} description={t(lang, K.startBillFirstTable)} />
-        <div className="table-empty"><Button onClick={() => router.push("/")}>Start a bill</Button></div>
+        <div className="table-empty"><Button onClick={() => router.push("/")}>{t(lang, K.startBillBtn)}</Button></div>
       </main>
     );
   }
@@ -94,14 +98,15 @@ export default function TablePage() {
   return (
     <main className="table-screen">
       <BillHeader
+        backRoom={bill.roomCode}
         backHref={bill.settled ? owner ? `/new/table/summary?room=${bill.roomCode}` : "/" : `/new/invite?room=${bill.roomCode}`}
         backLabel={bill.settled ? owner ? t(lang, K.backToSummary) : t(lang, K.backToHome) : t(lang, K.backToInvitation)}
-        navigationTitle={`Room ${bill.roomCode}`}
+        navigationTitle={t(lang, K.roomNav, { code: bill.roomCode })}
         title={equal ? bill.title : `${payerName}’s table`}
         description={
           owner
             ? equal
-              ? `Equal split · ${bill.members.length} ${bill.members.length === 1 ? "member" : "members"}`
+              ? plural(lang, bill.members.length, "table.equalSplitMembersOne", "table.equalSplitMembers")
               : t(lang, K.checkDishes)
             : t(lang, K.readOnlyPayer)
         }
@@ -126,7 +131,7 @@ export default function TablePage() {
                 <li key={item.id} className={claimers.length ? "" : "table-item--unclaimed"}>
                   <span className="table-item-main">
                     <span className="table-item-name">{item.name}</span>
-                    <span className="table-item-owner">{bill.tableSharedItemIds?.includes(item.id) ? t(lang, K.splitEqually) : claimers.length ? owner : t(lang, K.unclaimedShort)}</span>
+                    <span className="table-item-owner">{claimers.length ? owner : bill.settled && bill.unclaimedPayer ? t(lang, K.payerCovers) : t(lang, K.unclaimedShort)}</span>
                   </span>
                   <span className="table-item-price">{money(item.cents)}</span>
                 </li>
@@ -136,16 +141,16 @@ export default function TablePage() {
 
           {unclaimed.length > 0 ? (
             <p className="table-strip table-strip--warn">
-              {unclaimed.length} {unclaimed.length === 1 ? "item still needs" : "items still need"} an owner.
+              {plural(lang, unclaimed.length, "table.itemStillNeedOne", "table.itemStillNeedMany")}
             </p>
           ) : (
-            <p className="table-strip table-strip--ok">{bill.tableSharedItemIds?.length ? t(lang, K.allInSplit) : t(lang, K.allClaimedTable)}</p>
+            <p className="table-strip table-strip--ok">{t(lang, K.allClaimedTable)}</p>
           )}
         </>
       )}
 
       {equal && (
-        <section className="table-equal" aria-label="Members">
+        <section className="table-equal" aria-label={t(lang, K.membersAria)}>
           <h2>Members</h2>
           <ul>
             {bill.members.map(member => {
@@ -157,13 +162,13 @@ export default function TablePage() {
                 </li>
               );
             })}
-            {bill.members.length === 0 && <li><span>Nobody has joined yet.</span></li>}
+            {bill.members.length === 0 && <li><span>{t(lang, K.nobodyJoined)}</span></li>}
           </ul>
         </section>
       )}
 
       <div className="table-total">
-        <span>Bill total</span>
+        <span>{t(lang, K.billTotal)}</span>
         <strong>{rm(bill.receiptTotalCents)}</strong>
       </div>
       {!bill.settled && owner && <section className="summary-who table-members"><h2>{t(lang, K.membersTitle, { n: bill.members.length })}</h2><ul>{bill.members.map(m=><li key={m.id} className={`table-member-row ${leaving === m.id ? "table-member-row--leaving" : ""}`}><span className="table-member-name">{m.name} · {equal ? t(lang, K.joinedShort) : m.ready ? t(lang, K.readyShort) : t(lang, K.pickingShort)}</span>{m.id!==payerMemberId(bill)&&<button disabled={busy} className="table-member-remove" onClick={()=>removeMember(m.id)}>{t(lang, K.removeMemberBtn)}</button>}</li>)}</ul></section>}
@@ -171,14 +176,14 @@ export default function TablePage() {
       <div className="table-footer">
         {bill.settled ? (
           <>
-            <p className="table-settled" role="status">Table settled.</p>
+            <p className="table-settled" role="status">{t(lang, K.tableSettled)}</p>
           </>
         ) : !owner ? (
           <p className="table-hint">Only {payerName} can settle. You can close this screen and wait for the update.</p>
         ) : (
           <>
-            <Button onClick={() => router.push(`/new/invite?room=${bill.roomCode}`)}>Invite more friends</Button>
-            <Button onClick={() => settle()} disabled={!canSettle || busy}>Settle bill</Button>
+            <Button onClick={() => router.push(`/new/invite?room=${bill.roomCode}`)}>{t(lang, K.inviteMore)}</Button>
+            <Button onClick={() => settle()} disabled={!canSettle || busy}>{t(lang, K.settleBill)}</Button>
             {!canSettle && (
               <p className="table-hint">
                 {bill.members.length === 0
@@ -193,7 +198,7 @@ export default function TablePage() {
       </div>
       <dialog ref={dialog} className="settle-confirm" aria-labelledby="settle-title" aria-describedby="settle-message">
         <h2 id="settle-title">{t(lang, K.settleTitle)}</h2>
-        <p id="settle-message">{confirmation.count > 0 && `${t(lang, K.settleUnclaimed, { n: confirmation.count })} `}{confirmation.unfinished > 0 && t(lang, K.settleUnfinished, { n: confirmation.unfinished })}</p>
+        <p id="settle-message">{confirmation.count > 0 && `${plural(lang, confirmation.count, "table.settleUnclaimedOne", "table.settleUnclaimedMany", { amount: rm(confirmation.unclaimedCents) })} `}{confirmation.unfinished > 0 && t(lang, K.settleUnfinished, { n: confirmation.unfinished })}{confirmation.count > 0 && <><br />{t(lang, K.settleReturn)}</>}</p>
         <ul className="settlement-preview">{computeSplit(settleBill(bill,unclaimed)).shares.map(s=><li key={s.memberId}>{bill.members.find(m=>m.id===s.memberId)?.name} <strong>{rm(s.totalCents)}</strong></li>)}</ul>
         <Button onClick={() => settle(true)}>{t(lang, K.settleConfirmBtn)}</Button>
         <Button variant="secondary" onClick={() => dialog.current?.close()}>{t(lang, K.cancel)}</Button>

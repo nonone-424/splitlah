@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "AA",
-  "short_name": "AA",
+  "name": "SplitLah",
+  "short_name": "SplitLah",
   "description": "Split a receipt with friends.",
   "start_url": "/",
   "scope": "/",

@@ -322,7 +322,7 @@ await step("04 邀请：房间号和二维码都在", async () => {
 });
 
 await step("04 邀请：付款人入桌并认领", async () => {
-  await page.getByRole("button", { name: /My share of the bill/ }).click();
+  await page.getByRole("button", { name: /Select what you had/ }).click();
   await page.waitForTimeout(800);
   expect(page.url().includes(`/b/${ROOM}/dishes`), `没有进入认领页：${page.url()}`);
 });
@@ -332,7 +332,7 @@ await step("06 认领：初始 0/4，显示等待付款人", async () => {
   const text = await body();
   expect(text.includes("0 of 4 claimed"), "初始进度不对");
   expect(text.includes("Finish picking"), "缺少认领完成提示");
-  expect(text.includes("4 dishes still need an owner"), "没有提示还差几道菜");
+  expect(text.includes("4 dishes haven't been picked yet"), "没有提示还差几道菜");
 });
 
 await step("06 认领：勾选后进度和金额变化", async () => {
@@ -541,7 +541,7 @@ await step("08H 汇总：显示成员已付状态", async () => {
   });
   await page.goto(`${BASE}/new/table/summary`, { waitUntil: "networkidle" });
   await page.waitForTimeout(2500);
-  expect((await body()).includes("Transfer reported"), "汇总里没有已付标记");
+  expect((await body()).includes("Marked as paid"), "汇总里没有已付标记");
 });
 
 await step("08H 汇总：账单弹层和房间返回不产生循环", async () => {
@@ -591,15 +591,15 @@ await step("11 手动账单：付款人建桌并邀请", async () => {
   await clickButton("Create room");
   await page.waitForTimeout(700);
   expect(page.url().includes("/new/invite"), "没有进入邀请页");
-  await page.getByRole("button", { name: /My share of the bill/ }).click();
+  await page.getByRole("button", { name: /Select what you had/ }).click();
   await page.waitForTimeout(800);
   expect(page.url().includes("/share"), `均摊模式应直接到个人结算：${page.url()}`);
   expect((await body()).includes("Estimated share"), "均摊结算页不对");
   roomCode = new URL(page.url()).searchParams.get("room");
   expect(await page.getByRole("button",{name:"View table progress"}).count()===0,"个人明细里存在重复的房间入口");
   await page.getByRole("link",{name:"Back to the invitation"}).click();
-  await page.getByRole("button",{name:"View table progress"}).waitFor();
-  await page.getByRole("button",{name:"My share of the bill"}).click();
+  expect(await page.getByRole("button",{name:"View table progress"}).count()===0,"邀请页不应再有 View table progress");
+  await page.getByRole("button",{name:"Select what you had"}).click();
   await page.getByRole("heading",{name:"Your share"}).waitFor();
 });
 

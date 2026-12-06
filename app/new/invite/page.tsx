@@ -12,6 +12,7 @@ import { copyText } from "../../../lib/clipboard";
 import { publishRoom } from "../../../lib/shared-room";
 import { useResume } from "../../../lib/use-resume";
 import { useCallback } from "react";
+import { rememberOrigin } from "../../../lib/back-nav";
 import "./invite.css";
 import { useLang, t, K } from "../../../lib/i18n";
 
@@ -27,7 +28,10 @@ export default function InvitePage() {
   const [toast, setToast] = useState("");
   const [showLink, setShowLink] = useState(false);
   const [members,setMembers] = useState<string[]>([]);
-  const refresh = useCallback(()=>setMembers(loadBill(activeRoomCode())?.members.map(m=>m.name) ?? []),[]);
+  const refresh = useCallback(()=>{
+    rememberOrigin(activeRoomCode());
+    setMembers(loadBill(activeRoomCode())?.members.map(m=>m.name) ?? []);
+  },[]);
   useEffect(refresh,[refresh]);
   useResume(refresh);
 
@@ -84,7 +88,7 @@ export default function InvitePage() {
     // Standalone iOS (Add to Home Screen) has no window to open, so lead with
     // the native share sheet and fall back to wa.me only inside a browser.
     if (navigator.share) {
-      try { await navigator.share({ title: "AA", text: message }); return; } catch { return; }
+      try { await navigator.share({ title: "SplitLah", text: message }); return; } catch { return; }
     }
     const opened = window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     if (!opened) {
@@ -97,6 +101,7 @@ export default function InvitePage() {
   return (
     <main className="invite-screen">
       <BillHeader
+        backRoom={roomCode || undefined}
         backHref="/"
         backLabel={t(lang, K.backToHome)}
         navigationTitle={`Room ${roomCode}`}
@@ -115,7 +120,6 @@ export default function InvitePage() {
         <Button onClick={shareRoomLink} disabled={!roomLink}>{t(lang, K.shareWhatsapp)}</Button>
         <Button variant="secondary" onClick={copyRoomLink} disabled={!roomLink}>{t(lang, K.copyRoomLink)}</Button>
         {participates && <Button variant="text" className="invite-back" onClick={continueAsPayer}>{t(lang, K.myShareOfBill)}</Button>}
-        <Button variant="text" onClick={() => router.push(`/new/table?room=${roomCode}`)}>{t(lang, K.viewTableProgress)}</Button>
         {!roomLink && <Button variant="text" onClick={() => retry(n => n+1)}>{t(lang, K.retryInvite)}</Button>}
         {notice && <p className="notice" role="status">{notice}</p>}
         <Toast message={toast} />

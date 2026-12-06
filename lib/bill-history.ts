@@ -2,6 +2,39 @@ import type { Bill } from "./bill";
 import { payerMemberId, computeSplit } from "./bill";
 import { getCurrentMemberId, isRoomOwner, loadBill, memberUrl } from "./practice-room";
 
+/**
+ * Merges two records that provably carry the same stable billId into one,
+ * keeping the most complete data: prefer the newest non-empty fields, the
+ * longer member list and the settled state once reached. Records without a
+ * billId (legacy data) are never merged — similar name, amount or date alone
+ * prove nothing and must not cause a different room to be dropped.
+ */
+function mergeSameBill(bills: Bill[]): Bill[] {
+  const byId = new Map<string, Bill>();
+  const kept: Bill[] = [];
+  for (const bill of bills) {
+    if (!bill.billId) { kept.push(bill); continue; }
+    const existing = byId.get(bill.billId);
+    if (!existing) { byId.set(bill.billId, bill); kept.push(bill); continue; }
+    const [newer, older] = bill.createdAt >= existing.createdAt ? [bill, existing] : [existing, bill];
+    const merged: Bill = {
+      ...older,
+      ...newer,
+      // Keep whichever side has the richer data per field.
+      items: newer.items.length >= older.items.length ? newer.items : older.items,
+      members: newer.members.length >= older.members.length ? newer.members : older.members,
+      payer: newer.payer.name ? newer.payer : older.payer,
+      title: newer.title || older.title,
+      createdAt: Math.min(older.createdAt, newer.createdAt),
+      // Once settled it stays settled; a stale unset copy must not reopen it.
+      settled: older.settled || newer.settled,
+    };
+    byId.set(bill.billId, merged);
+    kept[kept.findIndex(b => b.billId === bill.billId)] = merged;
+  }
+  return kept;
+}
+
 export function listSavedBills(): Bill[] {
   const bills: Bill[] = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -10,7 +43,8 @@ export function listSavedBills(): Bill[] {
     const bill = loadBill(key.slice("tablesplit.bill-".length));
     if (bill) bills.push(bill);
   }
-  return bills.sort((a,b) => b.createdAt - a.createdAt);
+  return mergeSameBill(bills)
+    .sort((a,b) => b.createdAt - a.createdAt);
 }
 
 export const listSettledBills = () => listSavedBills().filter(bill => bill.settled);
@@ -193,8 +227,7 @@ export function filterHistory(bills: Bill[], status: string, query: string, filt
 /** Groups filtered records into "December 2026" sections, newest first, each
  * section newest-first inside. Cross-year same months never merge because the
  * group key carries the year. */
-export function groupHistoryByMonth(bills: Bill[]): { key: string; label: string; bills: Bill[] }[] {
-  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+export function groupHistoryByMonth(bills: Bill[]): { key: string; year: number; month: number; bills: Bill[] }[] {
   const map = new Map<string, { year: number; month: number; bills: Bill[] }>();
   for (const bill of bills) {
     const created = new Date(bill.createdAt);
@@ -207,7 +240,8 @@ export function groupHistoryByMonth(bills: Bill[]): { key: string; label: string
     .sort((a, b) => (b.year - a.year) || (b.month - a.month))
     .map(group => ({
       key: `${group.year}-${group.month}`,
-      label: `${monthNames[group.month]} ${group.year}`,
+      year: group.year,
+      month: group.month,
       bills: group.bills.sort((a, b) => b.createdAt - a.createdAt),
     }));
 }

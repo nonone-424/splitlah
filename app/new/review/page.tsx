@@ -13,7 +13,7 @@ import { scanReceiptOnServer } from "../../../lib/ilmu-scan";
 import type { ScanResult } from "../../../lib/ilmu-scan";
 import { parseReceipt, rowsFromLines } from "../../../lib/receipt-parse";
 import { takePendingReceipt } from "../../../lib/pending-photo";
-import { applyReviewItems, activeRoomCode, SAMPLE_RECEIPT } from "../../../lib/practice-room";
+import { applyReviewItems, newBillId, activeRoomCode, SAMPLE_RECEIPT } from "../../../lib/practice-room";
 import "./review.css";
 import { useLang, t, K, type Lang } from "../../../lib/i18n";
 
@@ -22,7 +22,7 @@ type Amounts = { service: string; tax: string; receipt: string };
 const emptyAmounts = { service: "", tax: "", receipt: "" };
 type Adjustment = "" | "equal" | "proportional";
 type ScanSource = "ai" | "device" | "sample" | "none";
-type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null; scanSource?: ScanSource };
+type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null; scanSource?: ScanSource; billId?: string };
 const scanMessages = (lang: Lang) => ({
   photo: t(lang, K.photoFormat),
   "no-items": t(lang, K.noItemsMsg),
@@ -53,6 +53,9 @@ export default function ReviewReceipt() {
   const [price, setPrice] = useState("");
   const [printed, setPrinted] = useState<number | null>(null);
   const [error, setError] = useState("");
+  // Stable identity of this logical bill: minted once per receipt photo, kept
+  // across draft edits so re-entering this screen never mints a second room.
+  const [billId, setBillId] = useState(() => newBillId());
 
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -79,6 +82,7 @@ export default function ReviewReceipt() {
         setSample(draft.sample);
         setScanSource(draft.scanSource ?? (draft.sample ? "sample" : "none"));
         setPrinted(draft.printed ?? null);
+        setBillId(draft.billId ?? newBillId());
       } else {
         if (Array.isArray(draft) && draft.every(item => typeof item?.name === "string" && Number.isSafeInteger(item.cents))) setItems(draft);
         setSample(true);
@@ -96,6 +100,9 @@ export default function ReviewReceipt() {
     setScanError("");
     setSawLines([]);
     setPrinted(null);
+    // A brand-new receipt photo is a new bill: drop any id from the previous
+    // one so it cannot reuse that draft room.
+    setBillId(newBillId());
     setReady(false);
     let active = true;
     setReading(true);
@@ -160,7 +167,7 @@ export default function ReviewReceipt() {
   }, [scanAttempt]);
 
   useEffect(() => {
-    if (ready) sessionStorage.setItem("tablesplit.review-items", JSON.stringify({ items, amounts, adjustment, sample, printed, scanSource }));
+    if (ready) sessionStorage.setItem("tablesplit.review-items", JSON.stringify({ items, amounts, adjustment, sample, printed, scanSource, billId }));
   }, [ready, items, amounts, adjustment, sample, printed, scanSource]);
 
   function openEditor(item?: ReceiptItem) {
@@ -191,7 +198,7 @@ export default function ReviewReceipt() {
     if (!valid || receipt === null || service === null || tax === null) return;
     // Keep the confirmed total authoritative without showing any difference UI:
     // a mismatch is folded into everyone's share in proportion to what they ate.
-    applyReviewItems(items, { serviceCents: service, sstCents: tax, receiptTotalCents: receipt }, "proportional");
+    applyReviewItems(items, { serviceCents: service, sstCents: tax, receiptTotalCents: receipt }, "proportional", billId);
     router.push("/new/payer");
   }
 
@@ -240,20 +247,20 @@ export default function ReviewReceipt() {
           )}
         </div>
       )}
-      {photo.current && <details className="receipt-original"><summary>View original receipt</summary><div className="receipt-scroll"><img src={photo.current.dataUrl} alt="Original receipt" /></div></details>}
+      {photo.current && <OriginalReceiptToggle dataUrl={photo.current.dataUrl} />}
 
-      <section className="review-items" aria-label="Receipt items">
+      <section className="review-items" aria-label={t(lang, K.receiptItemsAria)}>
         {items.map(item => (
           <div className={`review-item ${leavingId === item.id ? "review-item--leaving" : ""}`} key={item.id}>
             <span>{item.name}{item.quantity !== undefined && item.unitCents !== undefined && item.quantity * item.unitCents !== item.cents &&
-              <small className="review-warning">Check: {item.quantity} × {money(item.unitCents)} ≠ {money(item.cents)}</small>}</span>
+              <small className="review-warning">{t(lang, K.checkWarning, { q: item.quantity, unit: money(item.unitCents), total: money(item.cents) })}</small>}</span>
             <span className="review-item-price">{money(item.cents)}</span>
-            <button type="button" className="review-edit" aria-label={`Edit ${item.name}`} onClick={() => openEditor(item)}>
+            <button type="button" className="review-edit" aria-label={t(lang, K.editAria, { name: item.name })} onClick={() => openEditor(item)}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-1L21 6l-4-4L4 15l-1 5Z" /></svg>
             </button>
           </div>
         ))}
-        <Button variant="secondary" className="review-add" onClick={() => openEditor()}>+ Add item</Button>
+        <Button variant="secondary" className="review-add" onClick={() => openEditor()}>+ {t(lang, K.addItem)}</Button>
       </section>
 
       <div className="review-charges">
@@ -273,12 +280,12 @@ export default function ReviewReceipt() {
 
       <dialog ref={dialog} className="receipt-editor">
         <form onSubmit={saveItem}>
-          <h2>{editing ? "Edit item" : "Add item"}</h2>
-          <label>Item name<input autoFocus value={name} onChange={e => setName(e.target.value)} required /></label>
-          <label>Line total (RM)<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} required /></label>
-          <label>Servings<input type="number" min="1" max="100" value={quantity} onChange={e=>setQuantity(e.target.value)} required /></label>
+          <h2>{editing ? t(lang, K.editItem) : t(lang, K.addItem)}</h2>
+          <label>{t(lang, K.itemNameLabel)}<input autoFocus value={name} onChange={e => setName(e.target.value)} required /></label>
+          <label>{t(lang, K.lineTotal)}<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} required /></label>
+          <label>{t(lang, K.quantity)}<input type="number" min="1" max="100" value={quantity} onChange={e=>setQuantity(e.target.value)} required /></label>
           {error && <p className="error-message" role="alert">{error}</p>}
-          <Button type="submit">Save item</Button>
+          <Button type="submit">{t(lang, K.save)}</Button>
           {editing && <Button variant="text" onClick={() => {
             const removeId = editing.id;
             if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -288,10 +295,25 @@ export default function ReviewReceipt() {
               setItems(rows => rows.filter(row => row.id !== removeId));
             }
             setAdjustment(""); dialog.current?.close();
-          }}>Remove item</Button>}
-          <Button variant="text" onClick={() => dialog.current?.close()}>Cancel</Button>
+          }}>{t(lang, K.removeItemBtn)}</Button>}
+          <Button variant="text" onClick={() => dialog.current?.close()}>{t(lang, K.cancelDialog)}</Button>
         </form>
       </dialog>
     </main>
+  );
+}
+
+/** Expand/collapse toggle for the original receipt photo, localized. */
+function OriginalReceiptToggle({ dataUrl }: { dataUrl: string }) {
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="receipt-original" open={open} onToggle={event => setOpen((event.target as HTMLDetailsElement).open)}>
+      <summary>{open ? t(lang, K.hideOriginalReceipt) : t(lang, K.viewOriginalReceipt)}</summary>
+      <div className="receipt-scroll">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={dataUrl} alt={t(lang, K.originalReceiptAlt)} />
+      </div>
+    </details>
   );
 }
