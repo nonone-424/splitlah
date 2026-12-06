@@ -353,6 +353,8 @@ K.settledStamp = add("summary.settled", "Settled", "Selesai");
 
 // ---------- manual ----------
 K.manualTitle = add("manual.title", "Enter a bill", "Masukkan bil");
+K.manualDescription = add("manual.description", "Description", "Keterangan");
+K.manualTotal = add("manual.total", "Total amount (RM)", "Jumlah (RM)");
 K.manualDesc = add("manual.desc", "Split one total equally with your group.", "Bahagi satu jumlah sama rata dengan kumpulan anda.");
 K.manualInvalid = add("manual.invalid", "Enter the bill total, for example 24.00.", "Masukkan jumlah bil, contohnya 24.00.");
 

@@ -48,12 +48,13 @@ export default function ManualBillPage() {
       <BillHeader
         backHref="/"
         backLabel={t(lang, K.backToHome)}
+        navigationTitle={t(lang, K.newBillNav)}
         title={t(lang, K.manualTitle)}
         description={t(lang, K.manualDesc)}
       />
       <form className="manual-form" onSubmit={create}>
         <label className="manual-field">
-          <span>Description</span>
+          <span>{t(lang, K.manualDescription)}</span>
           <input
             type="text"
             autoFocus
@@ -65,7 +66,7 @@ export default function ManualBillPage() {
           />
         </label>
         <label className="manual-field">
-          <span>Total amount (RM)</span>
+          <span>{t(lang, K.manualTotal)}</span>
           <input
             inputMode="decimal"
             ref={amountInput}
@@ -78,7 +79,7 @@ export default function ManualBillPage() {
 
         <div className="manual-footer">
           {error && <p className="error-message" role="alert">{error}</p>}
-          <Button type="submit">Continue</Button>
+          <Button type="submit">{t(lang, K.continueReview)}</Button>
         </div>
       </form>
     </main>
