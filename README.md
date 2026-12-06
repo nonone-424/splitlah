@@ -4,7 +4,7 @@
 
 | Live app | Demo video | Real users |
 | --- | --- | --- |
-| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | _link added before submission_ | _added after our 5 Dec test dinner_ |
+| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** | _added after our 5 Dec test dinner_ |
 
 | Home | New bill | Room | Settle | History |
 | --- | --- | --- | --- | --- |
