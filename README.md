@@ -2,9 +2,9 @@
 
 **Split the bill with friends from one receipt photo.** Built with ILMUcode.
 
-| Live app | Demo video | Real users |
-| --- | --- | --- |
-| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** | _added after our 5 Dec test dinner_ |
+| Live app | Demo video |
+| --- | --- |
+| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** |
 
 | Home | New bill | Room | Settle | History |
 | --- | --- | --- | --- | --- |
