@@ -24,6 +24,13 @@ You can do this alone; a second browser stands in for a friend.
 
 With a real receipt, tap **Scan receipt** or **Upload a photo** instead of **Enter manually**.
 
+**[Try a sample receipt (JPG)](https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/013.jpg)** · [Repository copy](docs/hassan-bistro-receipt.jpg)
+
+Save the photo, open SplitLah and tap **Upload a photo**. The Hassan Bistro receipt has four item lines totalling **RM15.00**.
+
+<a href="https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/013.jpg"><img src="docs/hassan-bistro-receipt.jpg" alt="Hassan Bistro sample receipt, RM15.00" width="360"></a>
+
+
 ## Real user test: friends split a real bill
 
 We put SplitLah in front of real users. Friends opened the live app on
@@ -55,6 +62,8 @@ in proportion, and the payer settled the bill — nobody had to chase.
 📄 Full user-test report — [docs/USER-TEST.md](docs/USER-TEST.md)
 
 </details>
+
+
 
 ## Why we built it
 
