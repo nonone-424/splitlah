@@ -114,7 +114,6 @@ export default function PayPage() {
         )}
       </div>
       {bill.payer.qrDataUrl && (canReadReceipts() ? <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice(t(lang, K.qrSaved));}catch{setQrNotice(t(lang, K.qrSaveFail));}}}>{t(lang, K.saveQr)}</Button> : wechat ? <Button variant="secondary" onClick={()=>setQrPreview(true)}>{t(lang, K.openPreview)}</Button> : <a className="button button--secondary" download="payment-qr.png" href={bill.payer.qrDataUrl}>{t(lang, K.saveQr)}</a>)}
-      {wechat && bill.payer.qrDataUrl && <p className="pay-wechat-hint">{t(lang, K.isWeChat)} {t(lang, K.longPressHint)}</p>}
       {qrNotice&&<p role="status">{qrNotice}</p>}
 
       <div className="pay-meta">
@@ -134,7 +133,6 @@ export default function PayPage() {
 
       <div className="pay-footer">
         <label className="manual-field">Transfer note (optional)<input value={note} maxLength={200} onChange={e=>setNote(e.target.value)} className="join-link-input" /></label>
-        <p className="pay-note">Only mark this after you have transferred the money.</p>
         <Button onClick={pay} disabled={busy}>I’ve transferred</Button>
       </div>
       {qrPreview && bill.payer.qrDataUrl && (

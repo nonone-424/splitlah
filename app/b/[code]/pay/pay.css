@@ -34,12 +34,9 @@
 .pay-meta button:disabled { color: #8b92a6; cursor: default; }
 .pay-meta button:focus-visible { outline: 3px solid #f3ad21; outline-offset: 2px; border-radius: 6px; }
 .pay-footer { margin-top: auto; padding-top: 24px; display: grid; gap: 8px; }
-.pay-note { margin: 0; font-size: 13px; line-height: 18px; color: #4a526d; text-align: center; }
-
 .pay-retry { color: var(--blue); font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 /* WeChat save flow: full-screen preview so the user can long-press-save */
-.pay-wechat-hint { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #4a526d; text-align: center; }
 .qr-preview-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgb(17 26 60 / 48%); }
 .qr-preview-card { width: min(320px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; display: grid; justify-items: center; gap: 10px; padding: 16px; border-radius: 16px; background: var(--paper); color: var(--ink); text-align: center; }
 .qr-preview-hint { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
