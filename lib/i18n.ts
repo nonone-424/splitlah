@@ -525,6 +525,7 @@ K.itemsStillNeedSingular = add("table.itemStillNeedOne", "{n} item hasn't been p
 K.itemsStillNeedPlural = add("table.itemStillNeedMany", "{n} items haven't been picked yet.", "{n} juadah masih belum dipilih.");
 
 // ---------- WeChat save-QR preview ----------
+K.qrPreviewHint = add("pay.qrPreviewHint", "Press and hold the QR code to save and pay.", "Tekan lama kod QR untuk simpan dan bayar.");
 K.isWeChat = add("pay.isWeChat", "WeChat doesn't support browser downloads. Press and hold the QR, then choose Save Image.", "WeChat tidak menyokong muat turun pelayar. Tekan dan tahan QR, kemudian pilih Simpan Imej.");
 K.longPressHint = add("pay.longPressHint", "Press and hold the QR below, then choose Save Image to save it to your photos.", "Tekan dan tahan kod QR di bawah, kemudian pilih Simpan Imej untuk menyimpannya ke foto anda.");
 K.openPreview = add("pay.openPreview", "View QR to save", "Lihat QR untuk simpan");

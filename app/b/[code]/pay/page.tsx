@@ -140,12 +140,10 @@ export default function PayPage() {
       {qrPreview && bill.payer.qrDataUrl && (
         <div className="qr-preview-overlay" role="dialog" aria-modal="true" aria-label={t(lang, K.openPreview)}>
           <div className="qr-preview-card">
-            <p className="qr-preview-hint">{t(lang, K.isWeChat)}</p>
-            <p className="qr-preview-subhint">{t(lang, K.longPressHint)}</p>
+            <p className="qr-preview-hint">{t(lang, K.qrPreviewHint)}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="qr-preview-img" src={bill.payer.qrDataUrl} alt={t(lang, K.qrPreviewAlt)} />
             {canReadReceipts() && <Button variant="secondary" onClick={async()=>{try{await saveNativeImage(bill.payer.qrDataUrl);setQrNotice(t(lang, K.qrSaved));setQrPreview(false);}catch{setQrNotice(t(lang, K.qrSaveFail));}}}>{t(lang, K.saveQr)}</Button>}
-            <p className="qr-preview-fallback">{t(lang, K.useSystemBrowser)}</p>
             <button type="button" className="qr-preview-close" onClick={() => setQrPreview(false)}>{t(lang, K.closePreview)}</button>
           </div>
         </div>
