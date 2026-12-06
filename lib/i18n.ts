@@ -523,3 +523,11 @@ K.dishesStillNeedSingular = add("dishes.stillNeedOne", "{n} dish hasn't been pic
 K.dishesStillNeedPlural = add("dishes.stillNeedMany", "{n} dishes haven't been picked yet.", "{n} juadah masih belum dipilih.");
 K.itemsStillNeedSingular = add("table.itemStillNeedOne", "{n} item hasn't been picked yet.", "{n} juadah masih belum dipilih.");
 K.itemsStillNeedPlural = add("table.itemStillNeedMany", "{n} items haven't been picked yet.", "{n} juadah masih belum dipilih.");
+
+// ---------- WeChat save-QR preview ----------
+K.isWeChat = add("pay.isWeChat", "WeChat doesn't support browser downloads. Press and hold the QR, then choose Save Image.", "WeChat tidak menyokong muat turun pelayar. Tekan dan tahan QR, kemudian pilih Simpan Imej.");
+K.longPressHint = add("pay.longPressHint", "Press and hold the QR below, then choose Save Image to save it to your photos.", "Tekan dan tahan kod QR di bawah, kemudian pilih Simpan Imej untuk menyimpannya ke foto anda.");
+K.openPreview = add("pay.openPreview", "View QR to save", "Lihat QR untuk simpan");
+K.closePreview = add("pay.closePreview", "Close", "Tutup");
+K.qrPreviewAlt = add("pay.qrPreviewAlt", "Payment QR — press and hold to save", "QR pembayaran — tekan dan tahan untuk simpan");
+K.useSystemBrowser = add("pay.useSystemBrowser", "If the menu doesn't appear, open this page in your phone's browser (Safari/Chrome) instead.", "Jika menu tidak muncul, buka halaman ini dalam pelayar telefon anda (Safari/Chrome).");
