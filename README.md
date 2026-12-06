@@ -97,3 +97,24 @@ Set the API key once with `npx wrangler secret put ILMU_API_KEY`.
 - **a215445-coder**: frontend, testing
 
 Tools other than ILMUcode are recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md).
+
+
+## Download & installation
+
+**Recommended for judges:** open [SplitLah](https://splitlah.a215445.workers.dev) in a mobile browser. No account, app-store download or installation is required.
+
+### iPhone (iOS)
+1. Open the live app in Safari.
+2. Tap Share, then Add to Home Screen.
+3. Tap Add and launch SplitLah from its home-screen icon.
+
+### Android
+1. Open the live app in Chrome.
+2. Open the browser menu and choose Install app or Add to Home screen (depending on your browser).
+3. Confirm, then open SplitLah from the home screen.
+
+### Desktop / browser
+Open the live app directly. To try a shared bill, use two devices or a normal window and a private window. Allow camera access only when scanning a receipt or QR code.
+
+### Download the source code
+See [GitHub Releases](https://github.com/nonone-424/splitlah/releases) for versioned source archives, or use Code → Download ZIP on the repository. Extract the archive and follow the **Run locally** section. The recommended installation is the web app above; no standalone APK or IPA is currently provided.
