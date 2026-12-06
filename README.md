@@ -2,9 +2,9 @@
 
 **Split the bill with friends from one receipt photo.** Built with ILMUcode.
 
-| Live app | Demo video |
-| --- | --- |
-| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** |
+| Live app | Demo video | Real user test |
+| --- | --- | --- |
+| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** | **[Two real users](#real-user-test-friends-split-a-real-bill)** |
 
 | Home | New bill | Room | Settle | History |
 | --- | --- | --- | --- | --- |
@@ -23,6 +23,38 @@ You can do this alone; a second browser stands in for a friend.
 6. The bill is saved under **Bill history** on the home screen.
 
 With a real receipt, tap **Scan receipt** or **Upload a photo** instead of **Enter manually**.
+
+## Real user test: friends split a real bill
+
+We put SplitLah in front of real users. Friends opened the live app on
+**their own phones** and split a sample receipt from start to finish — no
+install, no help from us. Two of them recorded it.
+
+| User test 1 — on a phone | User test 2 — picking dishes |
+| --- | --- |
+| [![User test 1](docs/screenshots/user-test-1-phone.png)](https://youtube.com/shorts/4jW8hnJqDXA) | [![User test 2](docs/screenshots/user-test-2-pick.png)](https://youtu.be/mvl010gLZwM) |
+| [▶ Watch on YouTube](https://youtube.com/shorts/4jW8hnJqDXA) — entering the room code and joining the table. | [▶ Watch on YouTube](https://youtu.be/mvl010gLZwM) — ticking dishes and watching the share update. |
+
+<details>
+<summary><b>What each user did, and the result</b></summary>
+
+**Join → Pick dishes → See share → Settle.** Everyone joined from a QR code,
+ticked what they ate, saw an itemised share with service charge and SST split
+in proportion, and the payer settled the bill — nobody had to chase.
+
+| Measure | Result |
+| --- | --- |
+| Sample receipt total | **RM 54.50** |
+| Each person's exact share | **RM 40.50 + RM 14.00** |
+| Still owed after everyone marked as paid | **RM 0.00** |
+
+- Friends joined from a QR code, with nothing to install.
+- Nobody had to read the receipt line by line; service charge and SST were split by code.
+- It worked in a phone browser and on a laptop.
+
+📄 Full user-test report — [docs/USER-TEST.md](docs/USER-TEST.md)
+
+</details>
 
 ## Why we built it
 
