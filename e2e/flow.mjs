@@ -322,7 +322,7 @@ await step("04 邀请：房间号和二维码都在", async () => {
 });
 
 await step("04 邀请：付款人入桌并认领", async () => {
-  await page.getByRole("button", { name: /My share of the bill/ }).click();
+  await page.getByRole("button", { name: /Select what you had/ }).click();
   await page.waitForTimeout(800);
   expect(page.url().includes(`/b/${ROOM}/dishes`), `没有进入认领页：${page.url()}`);
 });
@@ -591,15 +591,15 @@ await step("11 手动账单：付款人建桌并邀请", async () => {
   await clickButton("Create room");
   await page.waitForTimeout(700);
   expect(page.url().includes("/new/invite"), "没有进入邀请页");
-  await page.getByRole("button", { name: /My share of the bill/ }).click();
+  await page.getByRole("button", { name: /Select what you had/ }).click();
   await page.waitForTimeout(800);
   expect(page.url().includes("/share"), `均摊模式应直接到个人结算：${page.url()}`);
   expect((await body()).includes("Estimated share"), "均摊结算页不对");
   roomCode = new URL(page.url()).searchParams.get("room");
   expect(await page.getByRole("button",{name:"View table progress"}).count()===0,"个人明细里存在重复的房间入口");
   await page.getByRole("link",{name:"Back to the invitation"}).click();
-  await page.getByRole("button",{name:"View table progress"}).waitFor();
-  await page.getByRole("button",{name:"My share of the bill"}).click();
+  expect(await page.getByRole("button",{name:"View table progress"}).count()===0,"邀请页不应再有 View table progress");
+  await page.getByRole("button",{name:"Select what you had"}).click();
   await page.getByRole("heading",{name:"Your share"}).waitFor();
 });
 

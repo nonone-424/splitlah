@@ -120,7 +120,6 @@ export default function InvitePage() {
         <Button onClick={shareRoomLink} disabled={!roomLink}>{t(lang, K.shareWhatsapp)}</Button>
         <Button variant="secondary" onClick={copyRoomLink} disabled={!roomLink}>{t(lang, K.copyRoomLink)}</Button>
         {participates && <Button variant="text" className="invite-back" onClick={continueAsPayer}>{t(lang, K.myShareOfBill)}</Button>}
-        <Button variant="text" onClick={() => router.push(`/new/table?room=${roomCode}`)}>{t(lang, K.viewTableProgress)}</Button>
         {!roomLink && <Button variant="text" onClick={() => retry(n => n+1)}>{t(lang, K.retryInvite)}</Button>}
         {notice && <p className="notice" role="status">{notice}</p>}
         <Toast message={toast} />
