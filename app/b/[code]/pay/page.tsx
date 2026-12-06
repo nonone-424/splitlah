@@ -12,6 +12,7 @@ import { copyText } from "../../../../lib/clipboard";
 import { Toast } from "../../../../components/Toast";
 import { canReadReceipts,saveNativeImage } from "../../../../lib/receipt-ocr";
 import { useResume } from "../../../../lib/use-resume";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./pay.css";
 import { useLang, t, K } from "../../../../lib/i18n";
@@ -35,6 +36,7 @@ export default function PayPage() {
   const [wechat] = useState(() => isWeChatBrowser());
 
   const refresh = useCallback(() => {
+    rememberOrigin(code);
     const loaded = loadBill(code);
     const current = getCurrentMemberId(code);
     if (loaded && current) {
@@ -90,6 +92,7 @@ export default function PayPage() {
   return (
     <main className="pay-screen">
       <BillHeader
+        backRoom={code}
         backHref={memberUrl(code, "/share")}
         backLabel={t(lang, K.backToShare)}
         navigationTitle={`Room ${bill.roomCode}`}

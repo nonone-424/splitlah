@@ -7,6 +7,7 @@ import { billTitle, billMatchesQuery, listSavedBills, paymentComplete, canContin
 import type { HistoryFilters } from "../../lib/bill-history";
 import { computeSplit } from "../../lib/bill";
 import { getCurrentMemberId, isRoomOwner } from "../../lib/practice-room";
+import { rememberOrigin } from "../../lib/back-nav";
 import type { Bill } from "../../lib/bill";
 import { rm } from "../../lib/money";
 import { Button } from "../../components/Button";
@@ -178,7 +179,7 @@ export default function HistoryPage() {
           {managing && (
             <input type="checkbox" className="history-select" aria-label={t(lang, K.selectAria, { title: billTitle(bill) })} checked={checked} onChange={() => toggleSelect(bill.roomCode)} />
           )}
-          <Link draggable={false} href={resume&&!managing?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`} onClick={event => { if (managing) { event.preventDefault(); toggleSelect(bill.roomCode); } }}>
+          <Link draggable={false} href={resume&&!managing?continuationHref(bill):`/history/record?room=${encodeURIComponent(bill.roomCode)}`} onClick={event => { if (managing) { event.preventDefault(); toggleSelect(bill.roomCode); } else rememberOrigin(bill.roomCode); }}>
             <span><strong>{billTitle(bill)}</strong><small>{t(lang, K.paidByLine, { name: bill.payer.name })}</small><small>{new Date(bill.createdAt).toLocaleDateString()} · {bill.settled?(paymentComplete(bill)?t(lang,K.statusDone):t(lang,K.statusPending)):t(lang,K.statusActive)}</small><small>{t(lang, K.myShare)} {rm(own)}</small>{resume&&!managing&&<small className="history-continue">{t(lang, K.continueHint)}</small>}</span>
             <strong>{rm(bill.receiptTotalCents)} ›</strong>
           </Link>

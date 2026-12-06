@@ -12,6 +12,7 @@ import { copyText } from "../../../lib/clipboard";
 import { publishRoom } from "../../../lib/shared-room";
 import { useResume } from "../../../lib/use-resume";
 import { useCallback } from "react";
+import { rememberOrigin } from "../../../lib/back-nav";
 import "./invite.css";
 import { useLang, t, K } from "../../../lib/i18n";
 
@@ -27,7 +28,10 @@ export default function InvitePage() {
   const [toast, setToast] = useState("");
   const [showLink, setShowLink] = useState(false);
   const [members,setMembers] = useState<string[]>([]);
-  const refresh = useCallback(()=>setMembers(loadBill(activeRoomCode())?.members.map(m=>m.name) ?? []),[]);
+  const refresh = useCallback(()=>{
+    rememberOrigin(activeRoomCode());
+    setMembers(loadBill(activeRoomCode())?.members.map(m=>m.name) ?? []);
+  },[]);
   useEffect(refresh,[refresh]);
   useResume(refresh);
 
@@ -97,6 +101,7 @@ export default function InvitePage() {
   return (
     <main className="invite-screen">
       <BillHeader
+        backRoom={roomCode || undefined}
         backHref="/"
         backLabel={t(lang, K.backToHome)}
         navigationTitle={`Room ${roomCode}`}

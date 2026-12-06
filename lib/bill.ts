@@ -18,6 +18,10 @@ export type BillMode = "dishes" | "equal";
 
 export type Bill = {
   roomCode: string;
+  /** Stable identity of the logical bill. Re-entering the receipt/manual flow
+   * reuses the room that carries the same billId instead of minting a second
+   * room for the same meal — this is what keeps History free of duplicates. */
+  billId?: string;
   /** dishes = everyone claims their own plates, equal = one total split evenly. */
   mode: BillMode;
   /** Equal-split bills carry the description typed on the manual screen. */

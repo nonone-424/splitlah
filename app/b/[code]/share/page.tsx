@@ -12,6 +12,7 @@ import { getCurrentMemberId, memberUrl, loadBill, membersClaiming, clearCurrentM
 } from "../../../../lib/practice-room";
 import { shared,roomRequest } from "../../../../lib/shared-room";
 import { useResume } from "../../../../lib/use-resume";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { useLang, t, K } from "../../../../lib/i18n";
 import "./share.css";
 
@@ -26,6 +27,7 @@ export default function SharePage() {
   const [ready, setReady] = useState(false);
 
   const refresh = useCallback(() => {
+    rememberOrigin(code);
     const loaded = loadBill(code);
     const current = getCurrentMemberId(code);
     if (loaded && current) {
@@ -79,6 +81,7 @@ export default function SharePage() {
   return (
     <main className="share-screen">
       <BillHeader
+        backRoom={code}
         backHref={payer && bill.settled ? `/new/table/summary?room=${code}` : payer && equal ? `/new/invite?room=${code}` : memberUrl(code, equal || bill.settled ? "" : "/dishes")}
         backLabel={payer && bill.settled ? t(lang, K.backToSummary) : payer && equal ? t(lang, K.backToInvitationShare) : equal || bill.settled ? t(lang, K.backToTableShare) : t(lang, K.backYourDishes)}
         navigationTitle={`Room ${bill.roomCode}`}

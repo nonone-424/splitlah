@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { BillHeader } from "../../../components/BillHeader";
 import { Button } from "../../../components/Button";
 import { parseAmount } from "../../../lib/money";
-import { createWholeBill, startRoom, saveBill } from "../../../lib/practice-room";
+import { createWholeBill, newBillId, roomForBill, saveBill } from "../../../lib/practice-room";
 import "./manual.css";
 import { useLang, t, K } from "../../../lib/i18n";
 
@@ -16,14 +16,17 @@ export default function ManualBillPage() {
   const [description, setDescription] = useState("");
   const [total, setTotal] = useState("");
   const [error, setError] = useState("");
+  // Stable identity of this logical bill, kept across draft edits so returning
+  // to this screen and resubmitting never mints a second room for one meal.
+  const [billId, setBillId] = useState(() => newBillId());
   const cents = parseAmount(total);
   const amountInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    try { const draft = JSON.parse(sessionStorage.getItem("tablesplit.manual-draft") || "null"); if (draft) { setDescription(draft.description); setTotal(draft.total); } } catch {}
+    try { const draft = JSON.parse(sessionStorage.getItem("tablesplit.manual-draft") || "null"); if (draft) { setDescription(draft.description); setTotal(draft.total); if (typeof draft.billId === "string") setBillId(draft.billId); } } catch {}
   }, []);
   function updateDraft(description: string, total: string) {
     setDescription(description); setTotal(total); setError("");
-    sessionStorage.setItem("tablesplit.manual-draft",JSON.stringify({description,total}));
+    sessionStorage.setItem("tablesplit.manual-draft",JSON.stringify({description,total,billId}));
   }
 
   function create(event: FormEvent<HTMLFormElement>) {
@@ -32,7 +35,11 @@ export default function ManualBillPage() {
       setError(t(lang, K.manualInvalid));
       return;
     }
-    saveBill(createWholeBill(cents, description.trim(), startRoom()));
+    // The same draft resubmitted (user went back and pressed Continue again)
+    // reuses its untouched draft room instead of minting a duplicate.
+    const code = roomForBill(billId);
+    saveBill({ ...createWholeBill(cents, description.trim(), code), billId });
+    sessionStorage.setItem("tablesplit.active-room", code);
     router.push("/new/payer?manual=1");
   }
 

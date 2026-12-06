@@ -10,6 +10,7 @@ import type { Bill } from "../../../../lib/bill";
 import { rm } from "../../../../lib/money";
 import { getCurrentMemberId, memberUrl, loadBill, markPaid, saveBill } from "../../../../lib/practice-room";
 import { useResume } from "../../../../lib/use-resume";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { useLang, t, K } from "../../../../lib/i18n";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./paid.css";
@@ -25,6 +26,7 @@ export default function PaidPage() {
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(() => {
+    rememberOrigin(code);
     const loaded = loadBill(code);
     const current = getCurrentMemberId(code);
     if (loaded && current) {
@@ -71,6 +73,7 @@ export default function PaidPage() {
   return (
     <main className="paid-screen">
       <BillHeader
+        backRoom={code}
         backHref="/"
         backLabel={t(lang, K.backToHome)}
         navigationTitle={`Room ${bill.roomCode}`}

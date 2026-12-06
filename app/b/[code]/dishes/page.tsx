@@ -14,6 +14,7 @@ import {
   safeRoomCode,
 } from "../../../../lib/practice-room";
 import { useResume } from "../../../../lib/use-resume";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { shared, roomRequest } from "../../../../lib/shared-room";
 import "./dishes.css";
 import { useLang, t, plural, K } from "../../../../lib/i18n";
@@ -30,6 +31,7 @@ export default function DishesPage() {
   const [filter,setFilter] = useState<DishFilter>("all");
 
   const refresh = useCallback(() => {
+    rememberOrigin(code);
     const loaded = loadBill(code);
     const current = getCurrentMemberId(code);
     if (loaded && current && loaded.members.some(entry => entry.id === current)) {
@@ -100,6 +102,7 @@ export default function DishesPage() {
   return (
     <main className="dishes-screen">
       <BillHeader
+        backRoom={code}
         backHref={memberUrl(code)}
         backLabel={t(lang, K.backToJoinJoin)}
         navigationTitle={`Room ${bill.roomCode}`}

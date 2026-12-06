@@ -13,7 +13,7 @@ import { scanReceiptOnServer } from "../../../lib/ilmu-scan";
 import type { ScanResult } from "../../../lib/ilmu-scan";
 import { parseReceipt, rowsFromLines } from "../../../lib/receipt-parse";
 import { takePendingReceipt } from "../../../lib/pending-photo";
-import { applyReviewItems, activeRoomCode, SAMPLE_RECEIPT } from "../../../lib/practice-room";
+import { applyReviewItems, newBillId, activeRoomCode, SAMPLE_RECEIPT } from "../../../lib/practice-room";
 import "./review.css";
 import { useLang, t, K, type Lang } from "../../../lib/i18n";
 
@@ -22,7 +22,7 @@ type Amounts = { service: string; tax: string; receipt: string };
 const emptyAmounts = { service: "", tax: "", receipt: "" };
 type Adjustment = "" | "equal" | "proportional";
 type ScanSource = "ai" | "device" | "sample" | "none";
-type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null; scanSource?: ScanSource };
+type Draft = { items: ReceiptItem[]; amounts: Amounts; adjustment: Adjustment; sample: boolean; printed?: number | null; scanSource?: ScanSource; billId?: string };
 const scanMessages = (lang: Lang) => ({
   photo: t(lang, K.photoFormat),
   "no-items": t(lang, K.noItemsMsg),
@@ -53,6 +53,9 @@ export default function ReviewReceipt() {
   const [price, setPrice] = useState("");
   const [printed, setPrinted] = useState<number | null>(null);
   const [error, setError] = useState("");
+  // Stable identity of this logical bill: minted once per receipt photo, kept
+  // across draft edits so re-entering this screen never mints a second room.
+  const [billId, setBillId] = useState(() => newBillId());
 
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -79,6 +82,7 @@ export default function ReviewReceipt() {
         setSample(draft.sample);
         setScanSource(draft.scanSource ?? (draft.sample ? "sample" : "none"));
         setPrinted(draft.printed ?? null);
+        setBillId(draft.billId ?? newBillId());
       } else {
         if (Array.isArray(draft) && draft.every(item => typeof item?.name === "string" && Number.isSafeInteger(item.cents))) setItems(draft);
         setSample(true);
@@ -96,6 +100,9 @@ export default function ReviewReceipt() {
     setScanError("");
     setSawLines([]);
     setPrinted(null);
+    // A brand-new receipt photo is a new bill: drop any id from the previous
+    // one so it cannot reuse that draft room.
+    setBillId(newBillId());
     setReady(false);
     let active = true;
     setReading(true);
@@ -160,7 +167,7 @@ export default function ReviewReceipt() {
   }, [scanAttempt]);
 
   useEffect(() => {
-    if (ready) sessionStorage.setItem("tablesplit.review-items", JSON.stringify({ items, amounts, adjustment, sample, printed, scanSource }));
+    if (ready) sessionStorage.setItem("tablesplit.review-items", JSON.stringify({ items, amounts, adjustment, sample, printed, scanSource, billId }));
   }, [ready, items, amounts, adjustment, sample, printed, scanSource]);
 
   function openEditor(item?: ReceiptItem) {
@@ -191,7 +198,7 @@ export default function ReviewReceipt() {
     if (!valid || receipt === null || service === null || tax === null) return;
     // Keep the confirmed total authoritative without showing any difference UI:
     // a mismatch is folded into everyone's share in proportion to what they ate.
-    applyReviewItems(items, { serviceCents: service, sstCents: tax, receiptTotalCents: receipt }, "proportional");
+    applyReviewItems(items, { serviceCents: service, sstCents: tax, receiptTotalCents: receipt }, "proportional", billId);
     router.push("/new/payer");
   }
 

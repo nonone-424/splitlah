@@ -4,15 +4,13 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { BillHeader } from "../../../../components/BillHeader";
 import { Button } from "../../../../components/Button";
-import { Toast } from "../../../../components/Toast";
 import { SavedBillSheet } from "../../../../components/SavedBillDetails";
 import { payerMemberId, computeSplit } from "../../../../lib/bill";
 import type { Bill } from "../../../../lib/bill";
 import { rm } from "../../../../lib/money";
 import { memberUrl, isRoomOwner, loadBill, activeRoomCode } from "../../../../lib/practice-room";
+import { rememberOrigin } from "../../../../lib/back-nav";
 import { useLang, t, K } from "../../../../lib/i18n";
-import { inviteLink } from "../../../../lib/shared-room";
-import { copyText } from "../../../../lib/clipboard";
 import { useResume } from "../../../../lib/use-resume";
 import "./summary.css";
 
@@ -47,18 +45,11 @@ export default function BillSummaryPage() {
   const router = useRouter();
   const [bill, setBill] = useState<Bill | null>(null);
   const [ready, setReady] = useState(false);
-  const [reshareNotice, setReshareNotice] = useState("");
-  const [toast, setToast] = useState("");
-
-  async function reshareInvite() {
-    const link = inviteLink(activeRoomCode());
-    if (!link) return;
-    const copied = await copyText(link);
-    setToast(copied ? t(lang, K.inviteCopied) : t(lang, K.reshareHint));
-  }
 
   const refresh = useCallback(() => {
-    const loaded = loadBill(activeRoomCode());
+    const code = activeRoomCode();
+    rememberOrigin(code);
+    const loaded = loadBill(code);
     setBill(loaded);
     setReady(true);
     if (loaded && !isRoomOwner(activeRoomCode())) {
@@ -89,6 +80,7 @@ export default function BillSummaryPage() {
   return (
     <main className="summary-screen">
       <BillHeader
+        backRoom={bill.roomCode}
         backHref="/"
         backLabel={t(lang, K.backToHome)}
         navigationTitle={`Room ${bill.roomCode}`}
@@ -128,14 +120,7 @@ export default function BillSummaryPage() {
       <div className="summary-footer">
         <Button onClick={() => router.replace("/")}>{t(lang, K.doneBackHome)}</Button>
         {bill.settled && <SavedBillSheet bill={bill}/>}
-        {isRoomOwner(bill.roomCode) && inviteLink(bill.roomCode) && (
-          <>
-            <Button variant="secondary" onClick={reshareInvite}>{t(lang, K.shareInviteAgain)}</Button>
-            {reshareNotice && <p className="notice" role="status">{reshareNotice}</p>}
-          </>
-        )}
       </div>
-      <Toast message={toast} />
     </main>
   );
 }

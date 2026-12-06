@@ -8,6 +8,7 @@ import { payerMemberId, computeSplit, settleBill } from "../../../lib/bill";
 import type { Bill } from "../../../lib/bill";
 import { money, rm } from "../../../lib/money";
 import { isRoomOwner, loadBill, membersClaiming, activeRoomCode, saveBill } from "../../../lib/practice-room";
+import { rememberOrigin } from "../../../lib/back-nav";
 import { useResume } from "../../../lib/use-resume";
 import { shared, roomRequest, roomRevision } from "../../../lib/shared-room";
 import "./table.css";
@@ -36,8 +37,10 @@ export default function TablePage() {
   }
 
   const refresh = useCallback(() => {
-    setBill(loadBill(activeRoomCode()));
-    setOwner(isRoomOwner(activeRoomCode()));
+    const code = activeRoomCode();
+    rememberOrigin(code);
+    setBill(loadBill(code));
+    setOwner(isRoomOwner(code));
     setReady(true);
   }, []);
   useEffect(refresh, [refresh]);
@@ -94,6 +97,7 @@ export default function TablePage() {
   return (
     <main className="table-screen">
       <BillHeader
+        backRoom={bill.roomCode}
         backHref={bill.settled ? owner ? `/new/table/summary?room=${bill.roomCode}` : "/" : `/new/invite?room=${bill.roomCode}`}
         backLabel={bill.settled ? owner ? t(lang, K.backToSummary) : t(lang, K.backToHome) : t(lang, K.backToInvitation)}
         navigationTitle={t(lang, K.roomNav, { code: bill.roomCode })}
