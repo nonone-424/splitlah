@@ -30,7 +30,6 @@ Save the photo, open SplitLah and tap **Upload a photo**. The Hassan Bistro rece
 
 <a href="https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/013.jpg"><img src="docs/hassan-bistro-receipt.jpg" alt="Hassan Bistro sample receipt, RM15.00" width="360"></a>
 
-
 ## Real user test: friends split a real bill
 
 We put SplitLah in front of real users. Friends opened the live app on
@@ -62,8 +61,6 @@ in proportion, and the payer settled the bill — nobody had to chase.
 📄 Full user-test report — [docs/USER-TEST.md](docs/USER-TEST.md)
 
 </details>
-
-
 
 ## Why we built it
 
