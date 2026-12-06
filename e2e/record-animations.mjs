@@ -76,7 +76,7 @@ await page.getByRole("button", { name: /Create room/i }).click();
 await page.waitForTimeout(1200);
 
 // --- record claim burst + progress landing on dishes page ---
-await page.getByText(/My share of the bill/i).first().click();
+await page.getByText(/Select what you had/i).first().click();
 await page.waitForTimeout(1200);
 console.log("url:", page.url());
 const rows = page.locator(".claim-item");
