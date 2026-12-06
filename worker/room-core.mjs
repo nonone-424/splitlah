@@ -1,4 +1,4 @@
-import { computeSplit } from "./bill-calculation.mjs";
+import { computeSplit, payerMemberId } from "./bill-calculation.mjs";
 
 // Caller identity is hashed with WebCrypto in the Worker before we get here,
 // because SubtleCrypto is async and the action logic is synchronous.
@@ -78,8 +78,18 @@ export function applyRoomAction(room, {code, action, token, callerId, invite, da
     if (!b.members.length || JSON.stringify(missing)!==JSON.stringify(data.ids) || JSON.stringify(b.members.map(m=>m.id))!==JSON.stringify(data.members)) return fail(409,"The table changed. Review it before settling.");
     const unfinished = b.mode === "equal" ? [] : b.members.filter(m => !m.ready).map(m=>m.id);
     if (JSON.stringify(unfinished) !== JSON.stringify(data.unfinished ?? [])) return fail(409,"Picking status changed. Review the table.");
-    b.tableSharedItemIds=missing;
-    for (const m of b.members) m.claims.push(...missing);
+    // The payer confirming the settlement explicitly takes over the unclaimed
+    // dishes. Keep them unclaimed and mark the bill: members who never picked
+    // them pay nothing extra, and the payer's share carries the remainder.
+    if (missing.length && !b.members.some(m=>m.id===payerMemberId(b))) {
+      // No member payer (payer paid outside the table): fall back to spreading
+      // the unclaimed dishes across everyone so the bill still balances.
+      b.tableSharedItemIds=missing;
+      for (const m of b.members) m.claims.push(...missing);
+    } else {
+      b.tableSharedItemIds=[];
+      b.unclaimedPayer=missing.length>0;
+    }
     b.settled=true;
     const result=computeSplit(b);
     if(result.allocatedTotalCents!==b.receiptTotalCents || result.shares.some(s=>s.totalCents<0 || !Number.isSafeInteger(s.totalCents))) return fail(409,"The bill amounts do not balance. Review the receipt before settling.");

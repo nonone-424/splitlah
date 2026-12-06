@@ -37,6 +37,9 @@ export type Bill = {
   settled: boolean;
   settlement?: SplitResult;
   tableSharedItemIds?: string[];
+  /** Set on settlement when the payer explicitly confirmed covering every
+   * dish nobody claimed — those dishes stay unclaimed and land on the payer. */
+  unclaimedPayer?: boolean;
   createdAt: number;
 };
 
@@ -128,26 +131,36 @@ export function computeSplit(bill: Bill): SplitResult {
   }
 
   const claimedSubtotal = Array.from(subtotals.values()).reduce((sum, value) => sum + value, 0);
+  const unclaimedCents = itemsTotalCents - claimedSubtotal;
   const weights = bill.members.map(member => subtotals.get(member.id) ?? 0);
   // While dishes are unclaimed, only the claimed portion of the charges is allocated,
   // so nobody is charged tax or service for food that has not been claimed yet.
+  // With unclaimedPayer the payer covers everything nobody picked, so fees and
+  // receipt differences apply to the whole bill and the payer's weight carries
+  // the unclaimed subtotal on top of their claimed dishes.
+  const fullCoverage = Boolean(bill.unclaimedPayer) && unclaimedItemIds.length > 0;
   const claimedRatio = itemsTotalCents > 0 ? claimedSubtotal / itemsTotalCents : 0;
-  const allocatedService = Math.round(bill.serviceCents * claimedRatio);
-  const allocatedSst = Math.round(bill.sstCents * claimedRatio);
-  const serviceParts = distributeRemainder(allocatedService, weights);
-  const sstParts = distributeRemainder(allocatedSst, weights);
+  const ratioBase = fullCoverage ? 1 : claimedRatio;
+  const allocatedService = Math.round(bill.serviceCents * ratioBase);
+  const allocatedSst = Math.round(bill.sstCents * ratioBase);
+  const payerId = payerMemberId(bill);
+  const splitWeights = bill.members.map(member => (subtotals.get(member.id) ?? 0)
+    + (fullCoverage && member.id === payerId ? unclaimedCents : 0));
+  const serviceParts = distributeRemainder(allocatedService, splitWeights);
+  const sstParts = distributeRemainder(allocatedSst, splitWeights);
 
   const difference = bill.adjustmentMode
     ? bill.receiptTotalCents - itemsTotalCents - bill.serviceCents - bill.sstCents - bill.roundingCents
     : 0;
-  const gross = weights.map((weight, i) => weight + serviceParts[i] + sstParts[i]);
+  const gross = splitWeights.map((weight, i) => weight + serviceParts[i] + sstParts[i]);
   const adjustmentWeights = bill.adjustmentMode === "equal" ? weights.map(() => 1) : gross;
-  const allocatedDifference = bill.adjustmentMode === "proportional" ? Math.round(difference * claimedRatio) : difference;
+  const allocatedDifference = bill.adjustmentMode === "proportional" ? Math.round(difference * ratioBase) : difference;
   const adjustments = distributeRemainder(allocatedDifference, adjustmentWeights);
   const payerIndex = bill.members.findIndex(member => member.id === payerMemberId(bill));
   const roundingParts = payerIndex < 0 ? distributeRemainder(bill.roundingCents, weights) : [];
   const shares: MemberShare[] = bill.members.map((member, index) => {
-    const subtotalCents = subtotals.get(member.id) ?? 0;
+    const subtotalCents = (subtotals.get(member.id) ?? 0)
+      + (fullCoverage && member.id === payerId ? unclaimedCents : 0);
     const serviceCents = serviceParts[index];
     const sstCents = sstParts[index];
     const roundingCents = payerIndex < 0 ? roundingParts[index] : index === payerIndex ? bill.roundingCents : 0;
@@ -196,11 +209,14 @@ export function settleBill(bill: Bill, confirmed: string[] = []): Bill {
   if (bill.settled || !bill.members.length) return bill;
   const ids = computeSplit(bill).unclaimedItemIds;
   if (ids.length !== confirmed.length || ids.some(id => !confirmed.includes(id))) return bill;
-  const next = { ...bill, settled: true, settlement:undefined, tableSharedItemIds: ids,
-    members: ids.length ? bill.members.map(m => ({ ...m, claims: [...m.claims, ...ids] })) : bill.members };
-  const result=computeSplit(next);
-  if(result.allocatedTotalCents!==next.receiptTotalCents || result.shares.some(s=>s.totalCents<0)) return bill;
-  return {...next,settlement:result};
+  // The payer explicitly confirmed covering the unclaimed dishes: mark the bill
+  // instead of pushing the dishes into everyone's claims, so members who never
+  // picked them pay nothing extra.
+  const next = { ...bill, settled: true, settlement: undefined, tableSharedItemIds: [],
+    unclaimedPayer: ids.length > 0 };
+  const result = computeSplit(next);
+  if (result.allocatedTotalCents !== next.receiptTotalCents || result.shares.some(s => s.totalCents < 0)) return bill;
+  return { ...next, settlement: result };
 }
 
 export function shareFor(result: SplitResult, memberId: string): MemberShare | null {

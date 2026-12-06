@@ -23,7 +23,7 @@ export default function TablePage() {
   const [leaving, setLeaving] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [confirmation, setConfirmation] = useState({ snapshot: "", count: 0, unfinished: 0 });
+  const [confirmation, setConfirmation] = useState({ snapshot: "", count: 0, unfinished: 0, unclaimedCents: 0 });
   async function removeMember(memberId:string) {
     if (!bill || !owner || busy || bill.settled || !window.confirm(t(lang, K.removeMember))) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -57,10 +57,11 @@ export default function TablePage() {
     setBill(latest);
     if (!latest || latest.settled || !latest.members.length) { dialog.current?.close(); return; }
     const ids = computeSplit(latest).unclaimedItemIds;
+    const unclaimedCents = latest.items.filter(item => ids.includes(item.id)).reduce((sum, item) => sum + item.cents, 0);
     const unfinished = latest.mode === "equal" ? [] : latest.members.filter(m => !m.ready).map(m => m.id);
     const snapshot = JSON.stringify([latest.createdAt, latest.members, latest.items.filter(i => ids.includes(i.id))]);
     if (!confirmed || snapshot !== confirmation.snapshot) {
-      setConfirmation({ snapshot, count: ids.length, unfinished: unfinished.length });
+      setConfirmation({ snapshot, count: ids.length, unfinished: unfinished.length, unclaimedCents });
       if (!dialog.current?.open) dialog.current?.showModal();
       return;
     }
@@ -130,7 +131,7 @@ export default function TablePage() {
                 <li key={item.id} className={claimers.length ? "" : "table-item--unclaimed"}>
                   <span className="table-item-main">
                     <span className="table-item-name">{item.name}</span>
-                    <span className="table-item-owner">{bill.tableSharedItemIds?.includes(item.id) ? t(lang, K.splitEqually) : claimers.length ? owner : t(lang, K.unclaimedShort)}</span>
+                    <span className="table-item-owner">{claimers.length ? owner : bill.settled && bill.unclaimedPayer ? t(lang, K.payerCovers) : t(lang, K.unclaimedShort)}</span>
                   </span>
                   <span className="table-item-price">{money(item.cents)}</span>
                 </li>
@@ -143,7 +144,7 @@ export default function TablePage() {
               {plural(lang, unclaimed.length, "table.itemStillNeedOne", "table.itemStillNeedMany")}
             </p>
           ) : (
-            <p className="table-strip table-strip--ok">{bill.tableSharedItemIds?.length ? t(lang, K.allInSplit) : t(lang, K.allClaimedTable)}</p>
+            <p className="table-strip table-strip--ok">{t(lang, K.allClaimedTable)}</p>
           )}
         </>
       )}
@@ -197,7 +198,7 @@ export default function TablePage() {
       </div>
       <dialog ref={dialog} className="settle-confirm" aria-labelledby="settle-title" aria-describedby="settle-message">
         <h2 id="settle-title">{t(lang, K.settleTitle)}</h2>
-        <p id="settle-message">{confirmation.count > 0 && `${plural(lang, confirmation.count, "table.settleUnclaimedOne", "table.settleUnclaimedMany")} `}{confirmation.unfinished > 0 && t(lang, K.settleUnfinished, { n: confirmation.unfinished })}</p>
+        <p id="settle-message">{confirmation.count > 0 && `${plural(lang, confirmation.count, "table.settleUnclaimedOne", "table.settleUnclaimedMany", { amount: rm(confirmation.unclaimedCents) })} `}{confirmation.unfinished > 0 && t(lang, K.settleUnfinished, { n: confirmation.unfinished })}{confirmation.count > 0 && <><br />{t(lang, K.settleReturn)}</>}</p>
         <ul className="settlement-preview">{computeSplit(settleBill(bill,unclaimed)).shares.map(s=><li key={s.memberId}>{bill.members.find(m=>m.id===s.memberId)?.name} <strong>{rm(s.totalCents)}</strong></li>)}</ul>
         <Button onClick={() => settle(true)}>{t(lang, K.settleConfirmBtn)}</Button>
         <Button variant="secondary" onClick={() => dialog.current?.close()}>{t(lang, K.cancel)}</Button>

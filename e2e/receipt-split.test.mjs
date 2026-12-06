@@ -55,7 +55,9 @@ test("settlement requires consent for the remaining soup and allocates the exact
   const result = computeSplit(settled);
   assert.equal(result.allocatedTotalCents, 65200);
   assert.deepEqual(result.shares.map(share => share.adjustmentCents), [1400, 1400]);
-  assert.deepEqual(result.shares.map(share => share.totalCents), [20800, 44400]);
+  // New rule: the confirmed unclaimed soup goes entirely to the payer (Kai),
+  // never spread across members who never picked it. Total still conserved.
+  assert.deepEqual(result.shares.map(share => share.totalCents), [21700, 43500]);
 });
 test("proportional discounts conserve the confirmed amount to the cent", () => {
   const settled = settleBill({...bill, adjustmentMode: "proportional", receiptTotalCents: 61999}, [receipt.items.at(-1).id]);

@@ -265,13 +265,17 @@ K.allClaimedShort = add("dishes.allClaimedShort", "All dishes have been claimed.
 K.you = add("dishes.you", "You", "Anda");
 K.youAnd = add("dishes.youAnd", "You + {names}", "Anda + {names}");
 K.unclaimed = add("dishes.unclaimed", "Unclaimed", "Belum dipilih");
+K.selectAll = add("dishes.selectAll", "Select all", "Pilih semua");
+K.deselectAll = add("dishes.deselectAll", "Deselect all", "Nyahpilih semua");
 
 // ---------- Table (payer progress) ----------
 K.tableNav = add("table.nav", "Table progress", "Perkembangan meja");
 K.settleTitle = add("table.settleTitle", "Settle this table?", "Lunaskan meja ini?");
 K.settleConfirmBtn = add("table.confirm", "Confirm and settle", "Sahkan dan lunaskan");
-K.settleUnclaimedOne = add("table.settleUnclaimedOne", "1 unpicked dish will be split equally.", "1 juadah belum dipilih akan dibahagi sama rata.");
-K.settleUnclaimedMany = add("table.settleUnclaimedMany", "{n} unpicked dishes will be split equally.", "{n} juadah belum dipilih akan dibahagi sama rata.");
+K.settleUnclaimedOne = add("table.settleUnclaimedOne", "1 unpicked dish ({amount}) is not claimed by anyone. You will cover it.", "1 juadah belum dipilih ({amount}) tidak dipilih sesiapa. Anda akan menanggungnya.");
+K.settleUnclaimedMany = add("table.settleUnclaimedMany", "{n} unpicked dishes ({amount}) are not claimed by anyone. You will cover them.", "{n} juadah belum dipilih ({amount}) tidak dipilih sesiapa. Anda akan menanggungnya.");
+K.payerCovers = add("table.payerCovers", "Covered by the payer", "Ditanggung oleh pembayar");
+K.settleReturn = add("table.settleReturn", "To split them instead, go back and let members pick their dishes.", "Untuk membahagi, kembali dan biar ahli memilih juadah mereka.");
 K.settleUnfinished = add("table.unfinished", "{n} member(s) are still picking.", "{n} ahli masih memilih.");
 K.settle = add("table.settle", "Settle", "Lunas");
 K.removeMember = add("table.removeMember", "Remove this person? Their dishes will go back to unclaimed.", "Buang orang ini? Juadahnya akan kembali kepada belum dipilih.");
