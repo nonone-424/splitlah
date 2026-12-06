@@ -101,20 +101,34 @@ Tools other than ILMUcode are recorded in [docs/TOOLS-LOG.md](docs/TOOLS-LOG.md)
 
 ## Download & installation
 
-**Recommended for judges:** open [SplitLah](https://splitlah.a215445.workers.dev) in a mobile browser. No account, app-store download or installation is required.
+SplitLah is a web app that you can add to your home screen. No account, app-store download, APK or IPA is required.
 
-### iPhone (iOS)
-1. Open the live app in Safari.
-2. Tap Share, then Add to Home Screen.
-3. Tap Add and launch SplitLah from its home-screen icon.
+### Install on iPhone (iOS)
 
-### Android
-1. Open the live app in Chrome.
-2. Open the browser menu and choose Install app or Add to Home screen (depending on your browser).
-3. Confirm, then open SplitLah from the home screen.
+[**Open SplitLah on iPhone**](https://splitlah.a215445.workers.dev/)
 
-### Desktop / browser
-Open the live app directly. To try a shared bill, use two devices or a normal window and a private window. Allow camera access only when scanning a receipt or QR code.
+1. Open the link above in **Safari** on your iPhone. If it opens inside another app, open Safari and paste the link into the address bar.
+2. Tap the **Share** icon (a square with an upward arrow).
+3. Scroll down the share menu and tap **Add to Home Screen**.
+4. If shown, enable **Open as Web App**, then tap **Add** in the top-right corner.
+5. Return to your home screen and tap the **SplitLah** icon to launch it.
+
+### Install on Android
+
+[**Open SplitLah on Android**](https://splitlah.a215445.workers.dev/)
+
+1. Open the link above in **Google Chrome** on your Android phone.
+2. Tap the **three-dot menu (⋮)** in the top-right corner.
+3. Tap **Install app** or **Add to Home screen**, depending on the browser version.
+4. Confirm by tapping **Install** or **Add**.
+5. Open **SplitLah** from your home screen or app drawer.
+
+### Use without installation
+
+[**Launch SplitLah in your browser**](https://splitlah.a215445.workers.dev/) — works directly on mobile and desktop. No App Store or Google Play download is required.
+
+To try a shared bill, use two devices or a normal window and a private window. Allow camera access only when scanning a receipt or QR code.
 
 ### Download the source code
-See [GitHub Releases](https://github.com/nonone-424/splitlah/releases) for versioned source archives, or use Code → Download ZIP on the repository. Extract the archive and follow the **Run locally** section. The recommended installation is the web app above; no standalone APK or IPA is currently provided.
+
+[**Download latest source code (ZIP)**](https://github.com/nonone-424/splitlah/archive/refs/heads/main.zip) — extract it and follow the **Run locally** section. See [v1.0 release notes](https://github.com/nonone-424/splitlah/releases/tag/v1.0) for more details.
