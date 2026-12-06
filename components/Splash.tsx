@@ -40,7 +40,6 @@ export function Splash() {
       </span>
       <span className="splash-copy">
         <span className="splash-word">SplitLah</span>
-        <span className="splash-tag">Split the bill. — SplitLah</span>
       </span>
     </div>
   );
