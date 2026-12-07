@@ -11,30 +11,36 @@ invite link and a sample receipt. Two users recorded their screens.
 
 ## The test in photos
 
-Six photos from the session, in the order things happened. Every user followed
-the same four steps; the photos below walk through them.
+Photos from the session, in the order things happened — four steps, four photos,
+all the same size.
 
-**Step 1 — Join the table.** A friend opens the invite link on a laptop while
-another joins on a phone: scan the QR or type the room code, enter a name.
+**Step 1 — Join the table.** A friend opens the invite link and joins on a
+phone: scan the QR or type the room code, enter a name.
 
-| Joining the table | On a phone |
-| --- | --- |
-| ![](screenshots/user-test-1-phone.png) | ![](screenshots/user-test-2-pick.png) |
+| Joining the table | | |
+| --- | --- | --- |
+| ![](screenshots/user-test-1-phone.png) | | |
 
 **Step 2 — Pick the dishes.** Each person ticks only what they ate. The app
 shows every dish the AI read from the receipt, so nobody has to squint at paper.
 
-| Ticking dishes | Checking a share |
-| --- | --- |
-| ![](screenshots/user-test-4-group.png) | ![](screenshots/user-test-3-share.png) |
+| Ticking dishes | | |
+| --- | --- | --- |
+| ![](screenshots/user-test-2-pick.png) | | |
 
-**Step 3 — See the bill summary.** The payer's screen shows the table total,
-what is still owed, and exactly who owes what — service charge and SST already
-split in proportion.
+**Step 3 — See a fair share.** The app works out each person's share, with
+service charge and SST split in proportion.
 
-| The whole table | Bill summary |
-| --- | --- |
-| ![](screenshots/user-test-5-table.jpg) | ![](screenshots/user-test-6-settle.jpg) |
+| Checking a share | | |
+| --- | --- | --- |
+| ![](screenshots/user-test-3-share.png) | | |
+
+**Step 4 — Bill summary.** The payer's screen shows the table total, what is
+still owed, and exactly who owes what.
+
+| Bill summary | | |
+| --- | --- | --- |
+| ![](screenshots/user-test-6-settle.jpg) | | |
 
 ## What each user did
 
