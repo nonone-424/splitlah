@@ -16,9 +16,9 @@ the share, see the summary.
 
 | Join the table | Pick the dishes |
 | --- | --- |
-| ![](screenshots/user-test-1-phone.png) | ![](screenshots/user-test-2-pick.png) |
+| <img src="screenshots/user-test-1-phone.png" width="220"> | <img src="screenshots/user-test-2-pick.png" width="220"> |
 | **Check the share** | **Bill summary** |
-| ![](screenshots/user-test-3-share.png) | ![](screenshots/user-test-6-settle.jpg) |
+| <img src="screenshots/user-test-3-share.png" width="220"> | <img src="screenshots/user-test-6-settle.jpg" width="220"> |
 
 ## What each user did
 
