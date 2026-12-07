@@ -7,14 +7,9 @@ invite link and a sample receipt. Two users recorded their screens.
 
 | User test 1 — on a phone | User test 2 — picking dishes |
 | --- | --- |
-| [![User test 1](screenshots/user-test-1-phone.png)](https://youtube.com/shorts/4jW8hnJqDXA) | [![User test 2](screenshots/user-test-2-pick.png)](https://youtu.be/mvl010gLZwM) |
-| [▶ Watch on YouTube](https://youtube.com/shorts/4jW8hnJqDXA) — entering the room code and joining the table. | [▶ Watch on YouTube](https://youtu.be/mvl010gLZwM) — ticking dishes and watching the share update. |
+| [▶ Watch on YouTube](https://youtube.com/shorts/4jW8hnJqDXA) | [▶ Watch on YouTube](https://youtu.be/mvl010gLZwM) |
 
-| Joining the table | Picking dishes | Seeing a fair share |
-| --- | --- | --- |
-| ![](screenshots/user-test-1-phone.png) | ![](screenshots/user-test-2-pick.png) | ![](screenshots/user-test-3-share.png) |
-| **At the table** | **The whole group** | **Settled — RM 0.00 owed** |
-| ![](screenshots/user-test-5-table.jpg) | ![](screenshots/user-test-4-group.png) | ![](screenshots/user-test-6-settle.jpg) |
+Photos taken during the test are in [screenshots/](screenshots/) (`user-test-1` to `user-test-6`).
 
 ## What each user did
 
