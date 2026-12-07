@@ -24,11 +24,14 @@ You can do this alone; a second browser stands in for a friend.
 
 With a real receipt, tap **Scan receipt** or **Upload a photo** instead of **Enter manually**.
 
-**[Try a sample receipt (JPG)](https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/013.jpg)** · [Repository copy](docs/hassan-bistro-receipt.jpg)
+**Try a sample receipt.** Save one of these photos, open SplitLah, tap **Upload a photo**, then **Read this receipt**.
 
-Save the photo, open SplitLah and tap **Upload a photo**. The Hassan Bistro receipt has four item lines totalling **RM15.00**.
+| Paper receipt (photo) | Digital receipt (screenshot) |
+| --- | --- |
+| <a href="docs/sample-receipt-paper.jpg"><img src="docs/sample-receipt-paper.jpg" alt="Paper receipt from a Kuala Lumpur izakaya, total RM 742.50" width="200"></a> | <a href="docs/sample-receipt-digital.jpg"><img src="docs/sample-receipt-digital.jpg" alt="Digital receipt screenshot, total 74.28" width="200"></a> |
+| 17 dishes, a free dessert (F.O.C) and a 10% service charge. Total **RM 742.50**. | 11 items, some bought more than once, and 6% tax. Total **74.28** (a US receipt, shown in RM). |
 
-<a href="https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/27be4271b251c256f695acbade9a801bffe85994/data/img/013.jpg"><img src="docs/hassan-bistro-receipt.jpg" alt="Hassan Bistro sample receipt, RM15.00" width="360"></a>
+Check every line against the photo before you continue; tap the pencil to fix a line. On the paper receipt, remove the free Ferrero Lava line, because SplitLah does not read the −25.00 F.O.C line. The AI can also misread a blurry price.
 
 ## Real user test: friends split a real bill
 
