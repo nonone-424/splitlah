@@ -165,7 +165,9 @@ ios/App/App/public/
 ios/App/Pods/
 ios/DerivedData/
 
-# wrangler local cache
+# wrangler local cache and local secrets
 .wrangler/
+.dev.vars
+.dev.vars.*
 
 .DS_Store
