@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker for the Table Split web app.
+ * Cloudflare Worker for the SplitLah web app.
  *
  * Serves the static export from ./out and handles POST /api/receipt with the
  * ILMU vision model. The API key lives in a Worker secret (ILMU_API_KEY) and
