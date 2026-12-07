@@ -38,8 +38,7 @@ install, no help from us. Two of them recorded it.
 
 | User test 1 — on a phone | User test 2 — picking dishes |
 | --- | --- |
-| [![User test 1](docs/screenshots/user-test-1-phone.png)](https://youtube.com/shorts/4jW8hnJqDXA) | [![User test 2](docs/screenshots/user-test-2-pick.png)](https://youtu.be/mvl010gLZwM) |
-| [▶ Watch on YouTube](https://youtube.com/shorts/4jW8hnJqDXA) — entering the room code and joining the table. | [▶ Watch on YouTube](https://youtu.be/mvl010gLZwM) — ticking dishes and watching the share update. |
+| [▶ Watch on YouTube](https://youtube.com/shorts/4jW8hnJqDXA) | [▶ Watch on YouTube](https://youtu.be/mvl010gLZwM) |
 
 <details>
 <summary><b>What each user did, and the result</b></summary>
