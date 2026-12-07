@@ -4,7 +4,7 @@ ILMUcode is our main build tool. The organisers said other AI coding tools are f
 the build if we note where and why (Discord #support, 1 Dec 2026). Non-code work (planning,
 README, demo script) may use any tool and is not logged here.
 
-Add one row every time product code (worker/, shared/, web/) is written or changed with a tool
+Add one row every time product code (worker/, app/, lib/, components/) is written or changed with a tool
 other than ILMUcode, or by hand.
 
 | Date | Who | Tool | Files | What we were trying to do | Why ILMUcode could not do it at the time |
