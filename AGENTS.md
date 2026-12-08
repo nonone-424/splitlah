@@ -9,9 +9,9 @@ AI reads the dishes and prices, friends open a shared link and tick the dishes t
 and the app works out what each person owes. Service charge and SST are split in proportion.
 
 ## Team and ownership
-- nonone-424 (backend) owns: worker/, wrangler.toml. Branch: backend.
-- a215445-coder (frontend) owns: app/, components/, lib/, public/, e2e/, ios/,
-  docs/screenshots/, docs/user-test.md. Branch: frontend.
+- nonone-424 (backend) owns: worker/, wrangler.toml, docs/ (including docs/screenshots/,
+  docs/USER-TEST.md and docs/TOOLS-LOG.md).
+- a215445-coder (frontend) owns: app/, components/, lib/, public/, e2e/, ios/.
 - Both must agree before changing: AGENTS.md, README.md, root package.json, wrangler.toml.
 - Only edit files you own. If a task needs a change in the other person's files,
   STOP and say so. Do not make that change.
@@ -56,19 +56,19 @@ and the app works out what each person owes. Service charge and SST are split in
 - Anything read by AI is labelled in the UI: "Read by AI - please check".
 
 ## Git
-- Branches: main (deployed), frontend, backend. Work on your own branch.
-- When a task is finished, run its checks (npm run build / typecheck), then show a short
+- When a task is finished, run its checks (npm run build / typecheck; skip them when only README.md, AGENTS.md or docs/ changed), then show a short
   summary of what changed and the result. Do not commit or push until the user
   says so (for example "提交并推送" / "commit and push").
 - When asked to commit, stage only the files the task changed, use a clear message,
-  and push to your own branch (origin frontend or origin backend).
+  run git pull first, then commit and push directly to origin main.
 - Never run interactive commands (vim, git rebase -i, git add -p).
-- main is what gets deployed. Changes reach main through a GitHub pull request.
+- main is the only branch. Commit directly to main; do not create branches or pull requests.
 - Only deploy from main: npm run ship (build:ios + wrangler deploy).
-- Every change ships the full chain: commit+push -> PR merge to main -> wrangler deploy
+- Code changes ship the full chain: commit+push to main -> wrangler deploy
   -> rebuild the iOS app and reinstall it on the connected iPhone (device id
   00008140-0004791A22F3001C). Check `xcrun devicectl list devices` first; skip the
   install if the phone is unplugged and tell the user.
+- Changes to README.md, AGENTS.md or docs/ only are committed and pushed to main. No build, no deploy, no iOS rebuild.
 
 ## Release notes (persistent rule)
 
