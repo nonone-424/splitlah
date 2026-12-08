@@ -4,7 +4,7 @@
 
 | Live app | Demo video | Real user test |
 | --- | --- | --- |
-| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** | **[Two real users](#real-user-test-friends-split-a-real-bill)** |
+| **[splitlah.a215445.workers.dev](https://splitlah.a215445.workers.dev)** | **[Watch on YouTube](https://youtu.be/DWK1DBR46yY)** | **[Two real users](docs/USER-TEST.md)** |
 
 | Home | New bill | Room | Settle | History |
 | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ You can do this alone; a second browser stands in for a friend.
 3. Enter your name and tap **Create room**. You get a room code, a QR code and a share link.
 4. Open the room link in a second browser or private window and join as a friend.
    The friend's share appears straight away (RM 15.00 when two people split RM 30).
-5. In the first window tap **View table progress** → **Settle bill** → **Confirm and settle**.
+5. In the first window go back to the home screen and tap **Continue bill** → **Settle bill** → **Confirm and settle**.
 6. The bill is saved under **Bill history** on the home screen.
 
 With a real receipt, tap **Scan receipt** or **Upload a photo** instead of **Enter manually**.
